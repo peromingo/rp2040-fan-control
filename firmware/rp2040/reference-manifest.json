@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "role": "historical-source-reference",
+  "reference_commit": "fbae4896d1f4b0fe6865dbd5e7d1be735e3706bc",
+  "source_path": "firmware/rp2040/main.py",
+  "source_sha256": "1ad0cf8ef9a6b996bdc1c07c799d9c9c72f7aff159b1f933c3cb6ffd8a3e314f",
+  "source_bytes": 18936,
+  "current_device": {
+    "readback_rechecked": false,
+    "micropython_version": null,
+    "boot_file_inventory_verified": false,
+    "recovery_on_actual_board_verified": false
+  },
+  "gpio": {
+    "fan1": 13,
+    "fan2": 19,
+    "sata_first": 14,
+    "sata_second": 24,
+    "button": 5,
+    "oled_reset": 22,
+    "oled_sda": 28,
+    "oled_scl": 29
+  },
+  "pwm": {
+    "frequency_hz": 25000,
+    "reference_startup_percent": 40,
+    "reference_min_applied_percent": 10,
+    "max_percent": 100
+  },
+  "sata_cold_boot_sequence": [
+    {
+      "gpio14": 0,
+      "gpio24": 0,
+      "wait_ms": 200
+    },
+    {
+      "gpio14": 1,
+      "gpio24": 0,
+      "wait_ms": 400
+    },
+    {
+      "gpio14": 1,
+      "gpio24": 1,
+      "wait_ms": 1500
+    }
+  ],
+  "display": {
+    "width": 128,
+    "height": 32,
+    "i2c_address": "0x3c",
+    "i2c_frequency_hz": 100000,
+    "pages": 8
+  },
+  "serial": {
+    "transport": "USB_CDC",
+    "fan_frame_suffix": "@fan1,fan2",
+    "line_terminators": [
+      "LF",
+      "CR"
+    ],
+    "accepted_input_percent": [
+      0,
+      100
+    ],
+    "applied_percent": [
+      10,
+      100
+    ],
+    "modes": [
+      "AUTO",
+      "SILENT",
+      "TURBO"
+    ],
+    "button_request_prefix": "!MODE|",
+    "firmware_ack": false
+  },
+  "reference_communication_watchdog": {
+    "type": "software-main-loop",
+    "startup_grace_ms": 15000,
+    "timeout_ms": 10000,
+    "valid_fan_frame_required": true
+  },
+  "candidate": {
+    "status": "planned-not-written",
+    "hardware_watchdog_enabled_by_this_preparation": false,
+    "hardware_watchdog_release_gate": "Validate MCU reset and SATA line behavior on actual hardware before enabling."
+  }
+}

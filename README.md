@@ -154,6 +154,7 @@ canal preview. El firmware y el control térmico conservan su comportamiento.
 - [Paquete y SHA-256 de RC3](plugin/candidates/source-rc3/README.md)
 - [Resultados y límites de las pruebas de RC3](docs/VALIDATION-RC3.md)
 - [Orden de trabajo y seguimiento](docs/ROADMAP.md)
+- [Preparación del firmware y recuperación](docs/FIRMWARE-PREPARATION.md)
 - [Licencias de terceros](THIRD_PARTY_NOTICES.md)
 
 El candidato requiere el daemon detenido y ENABLE ausente al actualizar. No hay que
