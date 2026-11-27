@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "status": "downloaded-and-inspected-not-hardware-qualified",
+  "version": "1.29.0",
+  "board_build": "RPI_PICO",
+  "release_date": "2026-08-24",
+  "filename": "RPI_PICO-20260824-v1.29.0.uf2",
+  "download_url": "https://micropython.org/resources/firmware/RPI_PICO-20260824-v1.29.0.uf2",
+  "source_page": "https://micropython.org/download/RPI_PICO/",
+  "sha256": "e1160e602e277d85920adb5fe741435edccba9ba6ecadc85fdab75252eeff4e9",
+  "bytes": 680960,
+  "verified_date": "2026-11-27",
+  "hash_provenance": "locally computed from official HTTPS download; not an upstream signature",
+  "uf2": {
+    "blocks": 1330,
+    "block_bytes": 512,
+    "payload_bytes_per_block": 256,
+    "flags": "0x00002000",
+    "family_id": "0xe48bff56",
+    "family": "RP2040",
+    "address_start": "0x10000000",
+    "address_end_exclusive": "0x10053200",
+    "magic_block_numbers_counts_contiguity_verified": true
+  },
+  "embedded_identity_strings": [
+    "MicroPython v1.29.0 on 2026-08-24",
+    "Raspberry Pi Pico with RP2040",
+    "GNU 16.1.0 MinSizeRel"
+  ],
+  "reported_runtime_identity_matches": true,
+  "binary_equivalence_to_installed_runtime": null,
+  "contains_private_application_backup": false,
+  "physical_board_revision_verified": false,
+  "bootsel_entry_and_exit_verified": false,
+  "flash_restore_tested": false,
+  "automatic_device_access": false,
+  "flashed_by_preparation": false
+}

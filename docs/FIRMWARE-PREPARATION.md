@@ -183,3 +183,8 @@ al 100 % y las ocho páginas con modo obligatorio del funcionamiento normal.
 27 pruebas específicas y las 32 anteriores pasan en simulación. Los requisitos
 de recuperación y ejecución real de este documento siguen abiertos; no se ha
 grabado el candidato ni habilitado WDT de hardware.
+
+La [imagen propuesta de recuperación](FIRMWARE-RECOVERY-RUNTIME.md) está descargada
+e inspeccionada con procedencia y hash registrados. Identificación de GPIO del
+host, revisión física y pruebas de entrada/salida BOOTSEL y restauración escrita
+siguen pendientes; no se ha accedido al dispositivo durante esa preparación.

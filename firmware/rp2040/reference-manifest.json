@@ -128,5 +128,13 @@
     "sha256": "ad1cf59438d1e98bc060227a7d4f0d001156c3ac1f0c6399e83df128665d5a5c",
     "hardware_watchdog_implemented": false,
     "current_readback_compatibility_review": "partial-static-review; equivalence and hardware validation pending"
+  },
+  "runtime_recovery": {
+    "manifest_path": "firmware/recovery/RPI_PICO-1.29.0.json",
+    "image_downloaded_and_inspected": true,
+    "physical_board_revision_verified": false,
+    "host_gpio_mapping_verified": false,
+    "bootsel_entry_and_exit_verified": false,
+    "uf2_flash_restore_verified": false
   }
 }

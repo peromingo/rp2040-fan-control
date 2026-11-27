@@ -1,0 +1,72 @@
+# Preparación de recuperación de MicroPython 1.29.0
+
+Fecha: 2026-11-27. Estado: **imagen descargada e inspeccionada; recuperación en
+placa pendiente**. No se ha accedido al USB ni cambiado firmware al preparar estos
+archivos. El PLG RC3 y los candidatos de aplicación permanecen separados.
+
+## Imagen propuesta y procedencia
+
+Se ha descargado desde la [página oficial RPI_PICO](https://micropython.org/download/RPI_PICO/)
+el archivo [RPI_PICO-20260824-v1.29.0.uf2](https://micropython.org/resources/firmware/RPI_PICO-20260824-v1.29.0.uf2).
+Su versión, fecha y cadenas de máquina/compilador coinciden con las comunicadas por
+el intérprete observado. Esto no demuestra igualdad binaria con el instalado ni
+identidad de sus módulos congelados. No es un volcado de la flash del dispositivo.
+
+- Tamaño: 680960 bytes.
+- SHA-256 calculado: `e1160e602e277d85920adb5fe741435edccba9ba6ecadc85fdab75252eeff4e9`.
+- [Manifiesto de procedencia e inspección](../firmware/recovery/RPI_PICO-1.29.0.json).
+
+El hash se calculó sobre la descarga HTTPS oficial; no se presenta como una firma
+del fabricante ni como un checksum publicado por él. El binario no se incorpora al
+repositorio ni al PLG; se conserva en el kit local y puede descargarse del origen.
+
+La inspección comprobó 1330 bloques UF2 de 512 bytes, cabeceras y final, numeración
+y total, familia RP2040 0xe48bff56, payloads de 256 bytes y direcciones contiguas
+sin duplicados en [0x10000000, 0x10053200). No prueba que la imagen arranque ni que
+preserve archivos al instalarla. Debe conservarse la copia privada de los 13
+archivos y verificarse su restauración por separado.
+
+## Vías de entrada y salida que hay que calificar
+
+La [documentación de Radxa X4](https://docs.radxa.com/en/x/x4/software/flash)
+describe un botón BOOTSEL propio de la X4 y una alternativa mediante GPIO del host
+que conmuta reset/BOOTSEL. No es la activación de otro puerto tty ni el botón de
+la OLED. El [tutorial MicroPython de Radxa](https://docs.radxa.com/en/x/x4/software/micro_python)
+remite a imágenes Pico; su recomendación histórica 1.22 no identifica la versión
+real, que se leyó como 1.29.0 durante nuestro mantenimiento.
+
+**No ejecutar literalmente usb.sh ni copiar números gpiochip/línea del ejemplo**:
+primero identificar la revisión física, chips/líneas disponibles y correspondencia
+del kernel de Unraid con las señales. Números de GPIO del host no son GPIO14/24 del
+RP2040 ni números físicos del conector. No se han validado en este equipo.
+
+machine.bootloader() es otra entrada posible desde un intérprete que responda;
+no demuestra recuperación cuando el intérprete está averiado. Ninguna vía se prueba
+en esta preparación. Debe establecerse también la salida del cargador y retorno
+al programa existente antes de entrar: no dejar el equipo sin un método revisado
+de reinicio y con el control de ventilación interrumpido.
+
+Las pruebas físicas requieren array y cargas detenidos, copia externa verificada,
+refrigeración independiente y control del daemon/ENABLE. Reset y reejecución pueden
+afectar SATA. Verificar la identidad del dispositivo antes de cualquier montaje o
+copia; no usar rutas /dev/sdX adivinadas ni herramientas de borrado general.
+
+## Orden de la siguiente comprobación
+
+1. Archivar la imagen y checksum dentro y fuera del equipo. Preparación offline,
+   sin detener servicios ni entrar en BOOTSEL.
+2. Inventariar gpiochips y versiones de herramientas, solo lectura; comprobar la
+   revisión y señales de la placa antes de elegir la vía por GPIO del host.
+3. Preparar una sesión de mantenimiento con un método de entrada **y salida**.
+   Comprobar enumeración del cargador sin copiar UF2 como primera prueba controlada.
+4. Programar por separado una restauración con escritura y validación de los
+   archivos respaldados, arranque del programa, SATA, OLED y ambos ventiladores.
+5. Solo después, decidir pruebas del candidato de aplicación; WDT de hardware
+   permanece desarmado hasta calificar reset/SATA y recuperación.
+
+Este documento no ofrece comandos de GPIO, reset ni escritura de UF2 para el
+servidor activo. La entrada al cargador, salida, regrabación y restauración siguen
+pendientes; una imagen preparada no cierra el paso 5 del [seguimiento](ROADMAP.md).
+
+Referencias de formato: [especificación UF2](https://github.com/microsoft/uf2/blob/master/README.md)
+y [familias UF2](https://github.com/microsoft/uf2/blob/master/utils/uf2families.json).

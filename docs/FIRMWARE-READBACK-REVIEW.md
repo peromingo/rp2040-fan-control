@@ -90,3 +90,8 @@ recuperación. La tabla anterior describe la comparación histórica con safety-
 
 El PLG RC3, preview, referencia histórica y candidato permanecen sin cambios de
 código por este registro. Los pasos 5–7 del [seguimiento](ROADMAP.md) siguen en curso.
+
+La [imagen propuesta de recuperación](FIRMWARE-RECOVERY-RUNTIME.md) está descargada
+e inspeccionada con procedencia y hash registrados. Identificación de GPIO del
+host, revisión física y pruebas de entrada/salida BOOTSEL y restauración escrita
+siguen pendientes; no se ha accedido al dispositivo durante esa preparación.
