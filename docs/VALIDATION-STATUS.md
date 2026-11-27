@@ -1,6 +1,6 @@
 # Estado de validación y tareas pendientes
 
-Actualizado: 2026-11-12. Versión de referencia: **0.8.0-source-rc2**, publicada como [prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc2). Este documento resume el estado actual; los informes de candidatos anteriores conservan su alcance histórico.
+Actualizado: 2026-11-27. Candidato de referencia actual: **0.8.0-source-rc3**, con pruebas funcionales manuales en dos entornos. RC2 continúa publicada como [prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc2) y en el canal preview. La evidencia RC2 se conserva como histórico separado; este documento no promociona RC3 a estable.
 
 ## Alcance de la evidencia
 
@@ -12,6 +12,7 @@ Este resumen no incluye logs, capturas de los servidores, direcciones de red, no
 
 | Paquete | SHA-256 | Alcance |
 | --- | --- | --- |
+| RC3 probado en ambos entornos | `c47776550584061234187ee419c58c4d52353b60d3fb6062e8e325a8ead3d9f2` | Actualización, reinstalación y reinicios con/sin ENABLE; pruebas funcionales con RP2040. |
 | RC2 generado desde el código fuente | `1bfa566f2d378fe25831b87dae5c4753ba095c65cdfe058d007d5cbce935d273` | Base de las pruebas del candidato RC2. |
 | RC2 publicado con metadatos preview | `117be7d210f87bb6041089835d142efd8455f7590edb462ace5928c27400bdfa` | PLG de la prerelease; usado en la instalación limpia y como destino de la actualización desde Plugins. |
 | RC1 original | `69c17dbf3daad74054eaa5f7da914f8156f140fc252cedb0b986ea8cd4971065` | Versión anterior real utilizada para preparar el origen de la prueba de actualización. |
@@ -21,7 +22,15 @@ Nombre de archivo conservado: `rp2040-fan-control-webui-integration-serial-v2-au
 
 El RC2 publicado añade pluginURL y normaliza el nombre interno a `rp2040-fan-control`. El verificador comprueba que revertir solo esos metadatos restaura exactamente el RC2 fuente. Sus scripts y payload son idénticos; no se atribuye a los candidatos históricos auditfix21–24 la correspondencia del nuevo generador.
 
-## Comprobaciones automáticas
+## Validación actual de RC3
+
+El [informe de RC3](VALIDATION-RC3.md) registra las comprobaciones manuales de noviembre de 2026: actualización en ambos entornos, desinstalación/reinstalación conservando datos en el entorno de pruebas, reinicio real sin ENABLE y reinicio real con ENABLE, además de WebUI, modos y comunicación serie con hardware real.
+
+La [CI de push](https://github.com/peromingo/rp2040-fan-control/actions/runs/43328020604) y la [CI de PR](https://github.com/peromingo/rp2040-fan-control/actions/runs/43328028406) del candidato RC3 fueron correctas: 98 pruebas por entorno Python 3.11/3.12, PHP/shell, auditorías, construcción reproducible y arranque simulado. Debe comprobarse la CI de cada nueva revisión.
+
+El firmware sigue siendo el de referencia; su candidato de corrección y los ensayos físicos aplazados permanecen pendientes. La instalación limpia comprobada corresponde a RC2, no se atribuye automáticamente a RC3. El orden de trabajo está en [ROADMAP.md](ROADMAP.md).
+
+## Comprobaciones automáticas de RC2 (histórico)
 
 Las ejecuciones de CI del [commit de referencia](https://github.com/peromingo/rp2040-fan-control/commit/6e25bf52dc77eed4ac4c90c7812d9b249f3a52d1) finalizaron correctamente: [ejecución de push](https://github.com/peromingo/rp2040-fan-control/actions/runs/43230283238) y [ejecución de PR](https://github.com/peromingo/rp2040-fan-control/actions/runs/43230293498). Cada matriz incluye Python 3.11 y 3.12. Las futuras revisiones deben comprobar la CI de su propio commit.
 
@@ -35,7 +44,7 @@ Las ejecuciones de CI del [commit de referencia](https://github.com/peromingo/rp
 
 Las simulaciones no sustituyen a un fallo físico del RP2040 ni a una revisión manual de seguridad.
 
-## Comprobaciones manuales completadas
+## Comprobaciones manuales de RC2 (histórico)
 
 | Prueba | Resultado y límite |
 | --- | --- |
@@ -65,7 +74,8 @@ Las pruebas previas con un puerto virtual y los contratos automáticos no cierra
 ## Pendientes para una versión estable
 
 - [ ] Completar los dos ensayos anteriores.
-- [ ] Revisar el diff completo, procedencia, autoría, licencia, seguridad y privacidad del contenido publicable.
+- [x] Registrar la declaración de autoría propia del mantenedor para su código y firmware; incluir las licencias completas MIT y BSD en RC3.
+- [ ] Cerrar las correcciones y pruebas pendientes de firmware, y completar la revisión final del diff, materiales de terceros y privacidad.
 - [ ] Completar la revisión de compatibilidad y de dependencias para las plataformas que se anuncien como soportadas.
 - [ ] Revisar la PR y decidir la integración en main; la actualización de documentación no constituye una aprobación de merge.
 - [ ] Definir y verificar el canal estable de actualizaciones y preparar su versión y notas de publicación.
@@ -80,8 +90,6 @@ La limpieza de candidatos y borradores antiguos es opcional. Debe conservar las 
 
 Consulta también la [lista de tareas de publicación](PUBLICATION-CHECKLIST.md), el [procedimiento de publicación](GITHUB-PUBLICATION.md) y la [revisión de correspondencia del paquete](SOURCE-PACKAGE-REVIEW.md).
 
-## Candidato posterior: RC3
+## Seguimiento
 
-La preparación de RC3 y sus comprobaciones pendientes se siguen por separado en
-[VALIDATION-RC3.md](VALIDATION-RC3.md). Los resultados de RC2 de este documento no
-se atribuyen a RC3 sin repetir las pruebas afectadas.
+[ROADMAP.md](ROADMAP.md) conserva la tabla de pasos y estados. Los resultados manuales de RC3 se documentan en [VALIDATION-RC3.md](VALIDATION-RC3.md); no se extrapolan a escenarios físicos o candidatos que aún no se han probado.

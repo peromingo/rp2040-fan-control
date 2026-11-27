@@ -17,7 +17,10 @@ normalizado y la URL del canal preview desde el constructor.
 
 El firmware y el comportamiento del control térmico no cambian. RC2 continúa
 publicado y el canal preview conserva RC2 durante la validación de este candidato.
-No es una versión estable. Falta la validación manual de RC3 en Unraid.
+No es una versión estable. Actualizado el 2026-11-27: actualización en ambos entornos,
+desinstalación/reinstalación en el entorno de pruebas, WebUI/modos con RP2040 y
+reinicios reales con/sin ENABLE comprobados. El candidato de firmware y los ensayos
+físicos de fallo siguen pendientes; véase el informe de validación.
 
 Para actualizar, detener el daemon y dejar ENABLE ausente. Guardar previamente el
 PLG registrado y la configuración. No es necesario desinstalar RC2 antes de instalar

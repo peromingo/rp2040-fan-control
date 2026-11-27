@@ -1,0 +1,45 @@
+# Orden de trabajo y seguimiento
+
+Actualizado: 2026-11-27. Esta tabla conserva la numeración acordada para poder
+referenciar cada paso. Un estado completado se limita a su criterio y evidencia;
+no equivale a aprobación de una versión estable.
+
+**Completado**: existe evidencia para ese alcance. **Pendiente**: falta trabajo o
+verificación. Las propuestas de mejora no son funciones implementadas.
+
+| Orden | Paso | Criterio de finalización | Estado |
+| --- | --- | --- | --- |
+| 1 | Validar RC3 en el entorno de pruebas sin RP2040 | Actualizar RC2, desinstalar/reinstalar conservando configuración y logs, y reiniciar con ENABLE ausente. No incluye instalación limpia de RC3. | Completado |
+| 2 | Actualizar RC3 en el entorno con RP2040 real | Paquete y configuración verificados; comunicación serie, temperaturas, modos y refresco de WebUI operativos. | Completado |
+| 3 | Reiniciar con RC3 y ENABLE presente | Reinicio real, arranque automático, un proceso observado, estado reciente y serie conectada, sin recuperación pendiente. | Completado |
+| 4 | Registrar los resultados de RC3 | Actualizar validación, tareas, README y notas del candidato con las pruebas comunicadas y sus límites. | Completado |
+| 5 | Preparar el candidato de firmware | Conservar una copia recuperable del firmware instalado y un procedimiento de restauración; definir compatibilidad con FAN1/FAN2, OLED, botón, protocolo y líneas SATA. | Pendiente — siguiente |
+| 6 | Corregir la seguridad del firmware | Manejar entradas defectuosas, errores y bloqueos, establecer salida segura y evaluar watchdog de hardware considerando los efectos de reiniciar la placa. Generar un candidato separado. | Pendiente |
+| 7 | Validar el firmware corregido | Simulaciones y después pruebas controladas de arranque, errores, bloqueo, comunicación y recuperación; comprobar ambos canales, OLED, botón y efectos sobre la secuencia SATA. | Pendiente |
+| 8 | Añadir confirmación serie e identidad | Diseñar y probar ACK, versión e identificador de placa, adaptar el daemon y distinguir enviado de aceptado, manteniendo una estrategia de compatibilidad. Un ACK no mide RPM. | Pendiente |
+| 9 | Completar pruebas físicas aplazadas | Desconexión/reconexión del RP2040 y pérdida parcial/total de fuentes térmicas, con observación física y recuperación. Usar primero firmware corregido y validado. | Pendiente |
+| 10 | Definir la política de sensores perdidos | Distinguir standby, lectura antigua, sensor ausente y disco activo sin temperatura. Simular alternativas antes de cambiar la política actual de fuentes válidas restantes. | Pendiente |
+| 11 | Añadir histórico gráfico | Mostrar temperaturas, objetivos y comandos de FAN1/FAN2 con límites de memoria y retención; evitar escrituras frecuentes en el USB de arranque. | Pendiente |
+| 12 | Configurar curvas en la WebUI | Exponer parámetros existentes con validación, límites de protección, copia y reversión. Las rampas y la histéresis ya existen. | Pendiente |
+| 13 | Evaluar las temperaturas de Unraid | Comparar discos.ini con SMART, antigüedad, cobertura, standby y latencia; decidir si una solución híbrida mantiene la respuesta térmica necesaria. | Pendiente |
+| 14 | Preparar una versión estable | Cerrar seguridad y pruebas necesarias, revisar compatibilidad, licencias, privacidad, alcance de instalación limpia y PR; decidir canales y publicación por separado. | Pendiente |
+
+## Reglas para actualizar esta tabla
+
+- Registrar fecha, candidato y alcance en [VALIDATION-RC3.md](VALIDATION-RC3.md) o en
+  el informe del futuro candidato antes de dar por cerrada una prueba.
+- Mantener separados el ciclo normal, las simulaciones y los ensayos físicos.
+- Añadir tareas si aparece un fallo o un requisito nuevo, sin convertir propuestas
+  en funciones existentes.
+- Las mejoras de los pasos 10–13 pueden ir en versiones posteriores. No es necesario
+  incluirlas todas para una primera versión estable; sí cerrar los requisitos de
+  seguridad y validación que correspondan a esa versión.
+- Actualizar documentación no cambia PLG, firmware, servidores ni el canal preview.
+
+Las ideas de watchdog, protocolo con confirmación, histórico y lectura de Unraid se
+contrastaron con [Fanbridge](https://github.com/RoBroLabs/fanbridge). No se ha integrado
+su código ni su firmware. Su controlador documentado de un canal no sustituye
+directamente al montaje de dos canales y OLED de este proyecto.
+
+La evidencia detallada está en [VALIDATION-RC3.md](VALIDATION-RC3.md); los requisitos
+de publicación, en [PUBLICATION-CHECKLIST.md](PUBLICATION-CHECKLIST.md).

@@ -1,6 +1,6 @@
 # Diseño del instalador de Unraid
 
-Actualizado: 2026-11-13. El PLG **0.8.0-source-rc2** está publicado como prerelease y su ciclo de instalación, actualización, desinstalación y arranque tiene el alcance descrito en [VALIDATION-STATUS.md](VALIDATION-STATUS.md).
+Actualizado: 2026-11-27. El PLG **0.8.0-source-rc2** está publicado como prerelease y su ciclo de instalación, actualización, desinstalación y arranque tiene el alcance descrito en [VALIDATION-STATUS.md](VALIDATION-STATUS.md).
 
 ## Implementación actual
 
@@ -72,4 +72,6 @@ El directorio IPC nuevo usa modo 0750. Uno existente debe pertenecer a root y no
 
 Las pruebas temporales de instalación/recuperación/arranque y la CI se complementan con los ensayos manuales registrados. Instalación limpia, actualización desde Plugins y reinicio sin ENABLE están cerrados. La desinstalación/reinstalación se comprobó sobre RC2 fuente, con scripts idénticos a los de la variante publicada.
 
-Quedan aplazadas las pruebas físicas de desconexión/reconexión del RP2040 y pérdida de fuentes térmicas. Las revisiones finales y el canal estable están en [PUBLICATION-CHECKLIST.md](PUBLICATION-CHECKLIST.md).
+RC3 añade evidencia propia: actualización en los dos entornos, desinstalación/reinstalación conservando datos en el entorno de pruebas, reinicio sin ENABLE, WebUI y modos con RP2040, y reinicio con ENABLE. Los resultados y fechas están en [VALIDATION-RC3.md](VALIDATION-RC3.md). No se presenta el ciclo de actualización/reinstalación como instalación limpia de RC3.
+
+Quedan aplazadas las pruebas físicas de desconexión/reconexión del RP2040 y pérdida de fuentes térmicas. También queda pendiente un candidato separado de firmware con sus pruebas de seguridad. Las revisiones finales y el canal estable están en [PUBLICATION-CHECKLIST.md](PUBLICATION-CHECKLIST.md).

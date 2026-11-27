@@ -2,7 +2,7 @@
 
 Controlador y WebUI en desarrollo para regular ventiladores mediante un RP2040. El firmware no devuelve confirmaciones serie (ACK): un comando correcto confirma que el daemon ha aceptado la solicitud y completado la escritura por serie; no confirma las RPM físicas de los ventiladores.
 
-El candidato de revisión generado desde el código fuente es **0.8.0-source-rc2**. Combina asignaciones persistentes de discos y CPU en JSON, selección del puerto serie, una WebUI con datos en directo, avisos sobre las fuentes térmicas y arranque automático opcional, con protección contra instancias duplicadas y diagnóstico del intérprete Python. No es una versión estable. El PLG y sus pruebas completadas están documentados en el resumen de validación; siguen pendientes los ensayos físicos de desconexión y pérdida de fuentes térmicas.
+El candidato actual generado desde el código fuente es **0.8.0-source-rc3**; RC2 sigue siendo la prerelease publicada y el destino del canal preview. Combina asignaciones persistentes de discos y CPU en JSON, selección del puerto serie, una WebUI con datos en directo, avisos sobre las fuentes térmicas y arranque automático opcional, con protección contra instancias duplicadas y diagnóstico del intérprete Python. No es una versión estable. El PLG y sus pruebas completadas están documentados en el resumen de validación; siguen pendientes los ensayos físicos de desconexión y pérdida de fuentes térmicas.
 
 ## Estado de pruebas y tareas
 
@@ -10,11 +10,16 @@ Está publicada la [prerelease v0.8.0-source-rc2](https://github.com/peromingo/r
 
 | Prueba del PLG | Estado |
 | --- | --- |
-| Instalación limpia | Completada |
+| Instalación limpia de RC2 | Completada; no extrapolada a RC3 |
 | Actualización RC1 → RC2 desde Plugins, conservando configuración | Completada |
-| Reinicio real sin ENABLE | Completado |
+| Actualización RC2 → RC3 en ambos entornos | Completada |
+| Desinstalación/reinstalación de RC3 conservando configuración y logs | Completada en el entorno de pruebas |
+| WebUI, modos y comunicación serie con RP2040 en RC3 | Completados |
+| Reinicios reales de RC3 sin ENABLE y con ENABLE | Completados |
 | Desconexión/reconexión del RP2040 real | Aplazada |
 | Pérdida de fuentes térmicas y fallback físico | Aplazada |
+
+El [informe de RC3](docs/VALIDATION-RC3.md) recoge los resultados comunicados hasta el 2026-11-27. La [tabla de seguimiento](docs/ROADMAP.md) marca los pasos completados y pendientes; el siguiente es preparar un candidato separado de firmware.
 
 La revisión final y el canal estable siguen pendientes. Consulta la [lista de tareas](docs/PUBLICATION-CHECKLIST.md) y el [procedimiento de publicación](docs/GITHUB-PUBLICATION.md).
 
@@ -85,7 +90,7 @@ El selector guarda la elección en `/boot/config/plugins/rp2040-fan-control/seri
 Con Python 3.11 o posterior:
 
 ```sh
-python3 tools/build_integration_plg.py /tmp/rp2040-source-rc2
+python3 tools/build_integration_plg.py /tmp/rp2040-source-rc3
 ```
 
 El generador descarga, si es necesario, el paquete wheel oficial de pyserial 3.5 y comprueba su SHA-256 fijado antes de empaquetarlo. Para generar el paquete sin conexión, utiliza `--wheel /path/to/pyserial-3.5-py2.py3-none-any.whl`. No se ejecuta ninguna instalación mediante pip en Unraid.
@@ -95,9 +100,9 @@ Los archivos generados incluyen el `.plg` autocontenido, su `.sha256`, `payload.
 Se conserva deliberadamente el nombre histórico `rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg` para mantener la vía de actualización del plugin de integración existente. La versión interna identifica el candidato. No instales copias adicionales con otros nombres de archivo.
 
 ```sh
-python3 tools/build_integration_plg.py /tmp/rp2040-source-rc2 \
+python3 tools/build_integration_plg.py /tmp/rp2040-source-rc3 \
   --wheel /path/to/pyserial-3.5-py2.py3-none-any.whl \
-  --verify /tmp/rp2040-source-rc2/rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg
+  --verify /tmp/rp2040-source-rc3/rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg
 ```
 
 ## Comprobaciones de desarrollo
@@ -108,7 +113,7 @@ Instala las dependencias de `requirements.txt` en un entorno de desarrollo. PHP 
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src/unraid \
   RP2040_TEST_WHEEL=/path/to/pyserial-3.5-py2.py3-none-any.whl \
   python3 -m unittest discover -s tests -v
-python3 tools/test_boot_candidate.py /tmp/rp2040-source-rc2
+python3 tools/test_boot_candidate.py /tmp/rp2040-source-rc3
 ```
 
 Las pruebas utilizan sistemas de archivos temporales y operaciones simuladas del servicio y del puerto serie. No ponen en marcha el control del hardware. La integración continua (CI) ejecuta pruebas con Python 3.11 y 3.12, comprobaciones de sintaxis y protocolo PHP, auditorías del código fuente y del contenido publicable, simulaciones del ciclo de instalación y servicio, verificación del contenido frente al código fuente y comparación de generaciones reproducibles.
@@ -133,7 +138,7 @@ Los archivos antiguos `plugin/rp2040-fan-control.plg.in`, `tools/render_unraid_p
 
 El paquete RC2 revisado también está disponible con los metadatos de comprobación de actualizaciones en `plugin/channels/preview/`. Este es el canal de pruebas. Su `pluginURL` apunta a la propia definición mediante una URL persistente de contenido sin procesar en `source-tree-review`; conserva esa rama mientras las definiciones preview instaladas utilicen esa dirección. Todavía no hay un canal estable habilitado.
 
-`tools/prepare_update_manifest.py` exige el SHA-256 exacto del paquete fuente revisado, añade `pluginURL` y normaliza el atributo interno `name` a `rp2040-fan-control` en la etiqueta de apertura PLUGIN. La verificación rechaza cambios en el código ejecutable, los scripts de instalación y desinstalación, la versión, el checksum o el registro de procedencia. CI compara la definición preview guardada en el repositorio con un paquete recién generado desde el código fuente. El archivo original de source-rc2 se conserva sin cambios.
+`tools/prepare_update_manifest.py` exige el SHA-256 exacto del paquete fuente revisado, añade `pluginURL` y normaliza el atributo interno `name` a `rp2040-fan-control` en la etiqueta de apertura PLUGIN. La verificación rechaza cambios en el código ejecutable, los scripts de instalación y desinstalación, la versión, el checksum o el registro de procedencia. CI verifica la generación reproducible del candidato actual y, por separado, compara la definición preview conservada con su paquete fuente RC2. El archivo original de source-rc2 se conserva sin cambios.
 
 La comprobación de actualizaciones no modifica el daemon en ejecución. Para instalar una actualización ofrecida, sigue siendo necesario detener el servicio y retirar ENABLE mediante el auxiliar; después de instalarla, hay que arrancarlo explícitamente. El instalador rechaza deliberadamente las actualizaciones con el servicio habilitado o en ejecución.
 
@@ -141,12 +146,14 @@ Las notas de la prerelease publicada, la identidad de sus archivos y los límite
 
 ## Candidato RC3
 
-Se prepara **0.8.0-source-rc3** para validar la recuperación de instalaciones y la
-inclusión de licencias completas en el PLG. RC2 continúa siendo el prerelease del
+**0.8.0-source-rc3** incluye recuperación por transacción y licencias completas en
+el PLG; su actualización, reinstalación y arranque se han comprobado en los entornos
+descritos en el informe de validación. RC2 continúa siendo el prerelease del
 canal preview. El firmware y el control térmico conservan su comportamiento.
 
 - [Paquete y SHA-256 de RC3](plugin/candidates/source-rc3/README.md)
-- [Cambios y pruebas pendientes de RC3](docs/VALIDATION-RC3.md)
+- [Resultados y límites de las pruebas de RC3](docs/VALIDATION-RC3.md)
+- [Orden de trabajo y seguimiento](docs/ROADMAP.md)
 - [Licencias de terceros](THIRD_PARTY_NOTICES.md)
 
 El candidato requiere el daemon detenido y ENABLE ausente al actualizar. No hay que
