@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "version": "0.1.0-safety-rc1",
+  "status": "simulation-candidate-not-approved-for-device-installation",
+  "main_py_sha256": "ad1cf59438d1e98bc060227a7d4f0d001156c3ac1f0c6399e83df128665d5a5c",
+  "main_py_bytes": 13713,
+  "reference_sha256": "1ad0cf8ef9a6b996bdc1c07c799d9c9c72f7aff159b1f933c3cb6ffd8a3e314f",
+  "hardware_watchdog_implemented": false,
+  "automatic_mcu_reset": false,
+  "firmware_ack": false,
+  "rx_max_frame_bytes": 1024,
+  "rx_max_bytes_per_step": 128,
+  "rx_budget_ms": 4,
+  "command_timeout_ms": 10000,
+  "startup_pwm_percent_after_sata": 100,
+  "applied_percent_range": [
+    10,
+    100
+  ],
+  "target_micropython_version": null,
+  "hardware_validation": "pending",
+  "recovery_validation_on_actual_board": "pending"
+}

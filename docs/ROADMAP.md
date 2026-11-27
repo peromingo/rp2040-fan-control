@@ -14,8 +14,8 @@ con verificaciones necesarias abiertas. **Pendiente**: falta trabajo o verificac
 | 3 | Reiniciar con RC3 y ENABLE presente | Reinicio real, arranque automático, un proceso observado, estado reciente y serie conectada, sin recuperación pendiente. | Completado |
 | 4 | Registrar los resultados de RC3 | Actualizar validación, tareas, README y notas del candidato con las pruebas comunicadas y sus límites. | Completado |
 | 5 | Preparar el candidato de firmware | Conservar una copia recuperable del firmware instalado y un procedimiento de restauración; definir compatibilidad con FAN1/FAN2, OLED, botón, protocolo y líneas SATA. | En curso — copias de main.py en el equipo y externas verificadas, continuidad confirmada por el mantenedor; recuperación en placa pendiente |
-| 6 | Corregir la seguridad del firmware | Manejar entradas defectuosas, errores y bloqueos, establecer salida segura y evaluar watchdog de hardware considerando los efectos de reiniciar la placa. Generar un candidato separado; habilitar WDT solo después de validar el efecto del reset sobre SATA. | Pendiente |
-| 7 | Validar el firmware corregido | Simulaciones y después pruebas controladas de arranque, errores, bloqueo, comunicación y recuperación; comprobar ambos canales, OLED, botón y efectos sobre la secuencia SATA. | Pendiente |
+| 6 | Corregir la seguridad del firmware | Manejar entradas defectuosas, errores y bloqueos, establecer salida segura y evaluar watchdog de hardware considerando los efectos de reiniciar la placa. Generar un candidato separado; habilitar WDT solo después de validar el efecto del reset sobre SATA. | En curso — safety-rc1 separado, simulaciones correctas; WDT y validación física pendientes |
+| 7 | Validar el firmware corregido | Simulaciones y después pruebas controladas de arranque, errores, bloqueo, comunicación y recuperación; comprobar ambos canales, OLED, botón y efectos sobre la secuencia SATA. | En curso — 32 pruebas de simulación; MicroPython y hardware pendientes |
 | 8 | Añadir confirmación serie e identidad | Diseñar y probar ACK, versión e identificador de placa, adaptar el daemon y distinguir enviado de aceptado, manteniendo una estrategia de compatibilidad. Un ACK no mide RPM. | Pendiente |
 | 9 | Completar pruebas físicas aplazadas | Desconexión/reconexión del RP2040 y pérdida parcial/total de fuentes térmicas, con observación física y recuperación. Usar primero firmware corregido y validado. | Pendiente |
 | 10 | Definir la política de sensores perdidos | Distinguir standby, lectura antigua, sensor ausente y disco activo sin temperatura. Simular alternativas antes de cambiar la política actual de fuentes válidas restantes. | Pendiente |
@@ -50,3 +50,8 @@ La referencia histórica verificada no se presenta como una nueva copia del disp
 El 2026-11-27 quedó fijada la base del programa mediante copias verificadas y la
 declaración de que no hubo cambios. El candidato del paso 6 puede desarrollarse
 offline mientras se completan los requisitos de recuperación previos a grabarlo.
+
+El candidato [safety-rc1](../firmware/candidates/safety-rc1/README.md) solo está
+validado con periféricos simulados. No sustituye a la referencia, no modifica el
+PLG y no habilita el watchdog de hardware. El bloqueo completo del programa y la
+seguridad del reset sobre SATA siguen abiertos.

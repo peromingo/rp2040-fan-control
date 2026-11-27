@@ -2,7 +2,8 @@
 
 Fecha: 2026-11-27. Paso 5 del [seguimiento](ROADMAP.md): **en curso**.
 Esta preparación conserva el firmware de referencia y no graba, reinicia ni
-interrumpe ningún RP2040. El candidato de seguridad del paso 6 todavía no existe.
+interrumpe ningún RP2040. Existe un [candidato separado del paso 6](../firmware/candidates/safety-rc1/README.md),
+validado solo mediante simulación en CPython; no está aprobado para instalar en la placa.
 
 ## Estado de la copia y recuperación
 
@@ -79,7 +80,7 @@ No se debe copiar el umbral de 10 s al constructor WDT: la documentación RP2040
 indica un máximo de 8388 ms, y el WDT no puede detenerse una vez iniciado.
 La versión concreta del intérprete debe verificarse antes de elegir sus parámetros.
 
-## Alcance propuesto para el candidato de seguridad
+## Alcance del candidato de seguridad y pendientes
 
 - Establecer una orden segura en ambos PWM desde que estén disponibles; la propuesta
   de arrancar al máximo debe probarse eléctricamente antes de declararse validada.
@@ -94,7 +95,12 @@ La versión concreta del intérprete debe verificarse antes de elegir sus parám
 - Diseñar una vía de mantenimiento y recuperación antes de armar un WDT que ya no
   pueda detenerse. Su habilitación exige superar la comprobación SATA anterior.
 
-Son requisitos de diseño, no funciones implementadas ni resultados de pruebas.
+El candidato safety-rc1 implementa la validación/recepción acotada, aislamiento de
+OLED y salida segura tras fallos propagados, con 32 pruebas de simulación. Su README
+detalla los cambios de arranque, tiempos y validación de campos respecto a la
+referencia. No implementa ni arma WDT de hardware y no demuestra protección ante
+una llamada bloqueante o un bloqueo total. Las garantías eléctricas, la recuperación
+y la compatibilidad real con MicroPython siguen pendientes.
 
 ## Obtención de copia actual: condiciones previas
 

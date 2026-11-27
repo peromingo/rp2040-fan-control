@@ -159,3 +159,12 @@ canal preview. El firmware y el control térmico conservan su comportamiento.
 
 El candidato requiere el daemon detenido y ENABLE ausente al actualizar. No hay que
 desinstalar RC2 previamente para realizar esa actualización.
+
+## Candidato separado de firmware
+
+[0.1.0-safety-rc1](firmware/candidates/safety-rc1/README.md) incorpora recepción
+serie acotada, validación completa de tramas, aislamiento de fallos OLED e intento
+de salida segura en ambos PWM al salir por error. Tiene 32 pruebas de simulación
+CPython; sigue pendiente validarlo en MicroPython y hardware. No arma WDT de
+hardware ni está aprobado para instalar en el equipo en servicio. El firmware de
+referencia y el PLG RC3 conservan sus bytes.

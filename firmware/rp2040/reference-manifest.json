@@ -86,9 +86,13 @@
     "valid_fan_frame_required": true
   },
   "candidate": {
-    "status": "planned-not-written",
+    "status": "offline-safety-rc1-simulated-not-hardware-qualified",
     "hardware_watchdog_enabled_by_this_preparation": false,
-    "hardware_watchdog_release_gate": "Validate MCU reset and SATA line behavior on actual hardware before enabling."
+    "hardware_watchdog_release_gate": "Validate MCU reset and SATA line behavior on actual hardware before enabling.",
+    "source_path": "firmware/candidates/safety-rc1/main.py",
+    "version": "0.1.0-safety-rc1",
+    "sha256": "ad1cf59438d1e98bc060227a7d4f0d001156c3ac1f0c6399e83df128665d5a5c",
+    "hardware_watchdog_implemented": false
   },
   "application_backups": {
     "scope": "main.py only; not a MicroPython runtime or complete flash backup",

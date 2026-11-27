@@ -27,13 +27,17 @@ jobs:
           echo "c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0  /tmp/rp2040-deps/pyserial-3.5-py2.py3-none-any.whl" | sha256sum -c
           python -m pip install --no-deps /tmp/rp2040-deps/pyserial-3.5-py2.py3-none-any.whl
       - name: Python syntax
-        run: PYTHONPYCACHEPREFIX=/tmp/rp2040-pycache python -m compileall -q src tests tools
+        run: PYTHONPYCACHEPREFIX=/tmp/rp2040-pycache python -m compileall -q src tests tools firmware/candidates
       - name: Unit and integration-contract tests
         env:
           PYTHONPATH: src/unraid
           PYTHONDONTWRITEBYTECODE: "1"
           RP2040_TEST_WHEEL: /tmp/rp2040-deps/pyserial-3.5-py2.py3-none-any.whl
         run: python -m unittest discover -s tests -v
+      - name: Verify separate firmware candidate and historical reference
+        run: |
+          (cd firmware/candidates/safety-rc1 && sha256sum -c main.py.sha256)
+          echo "1ad0cf8ef9a6b996bdc1c07c799d9c9c72f7aff159b1f933c3cb6ffd8a3e314f  firmware/rp2040/main.py" | sha256sum -c
       - name: Publication source audit
         run: python tools/audit_publication.py .
       - name: PHP and shell syntax
