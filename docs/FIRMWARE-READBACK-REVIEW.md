@@ -60,9 +60,24 @@ funcional completa con el programa privado leído, ni prueban rechazo de todas
 las entradas que ese programa rechaza. Debe añadirse esa decisión de contrato
 antes de aprobar un siguiente candidato.
 
+## Resolución de la política de tramas
+
+El candidato posterior [safety-rc2](../firmware/candidates/safety-rc2/README.md)
+conserva la forma observada: arranque exacto de cuatro páginas al 100 % o tramas
+normales de ocho páginas con modo obligatorio. Rechaza campos largos en vez de
+truncarlos, exige alertas completas y vuelve a límites de 512 bytes/64 bytes por
+turno. Conserva el presupuesto temporal de 4 ms y endurece tokens de porcentajes
+sin signos/espacios y caracteres de control. Estas restricciones deliberadas no
+pretenden igualdad con todas las entradas toleradas por el programa actual.
+
+27 pruebas nuevas, más las 32 de safety-rc1, validan la política en simulación y
+las tramas producidas por RC3. Se cierra esa decisión de formato; siguen abiertos
+el contraste completo de funciones, la ejecución en MicroPython y los ensayos de
+recuperación. La tabla anterior describe la comparación histórica con safety-rc1.
+
 ## Qué sigue abierto
 
-1. Completar el contraste de funciones y acordar el contrato de tramas; mantener
+1. Completar el contraste de funciones más allá del contrato de tramas resuelto; mantener
    separadas las mejoras ya existentes y los cambios deliberados del candidato.
 2. Preparar una imagen de recuperación correspondiente al intérprete identificado,
    con procedencia, versión y hash verificados; no asumir copia binaria del instalado.

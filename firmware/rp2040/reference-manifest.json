@@ -94,14 +94,14 @@
     "valid_fan_frame_required": true
   },
   "candidate": {
-    "status": "offline-safety-rc1-simulated-not-hardware-qualified",
+    "status": "offline-safety-rc2-protocol-reviewed-simulated-not-hardware-qualified",
     "hardware_watchdog_enabled_by_this_preparation": false,
     "hardware_watchdog_release_gate": "Validate MCU reset and SATA line behavior on actual hardware before enabling.",
-    "source_path": "firmware/candidates/safety-rc1/main.py",
-    "version": "0.1.0-safety-rc1",
-    "sha256": "ad1cf59438d1e98bc060227a7d4f0d001156c3ac1f0c6399e83df128665d5a5c",
+    "source_path": "firmware/candidates/safety-rc2/main.py",
+    "version": "0.1.0-safety-rc2",
+    "sha256": "1ff121ded7efa8ef97d18bb26a3067a501b3ea89643cad3c4d42752aca28eadd",
     "hardware_watchdog_implemented": false,
-    "current_readback_compatibility_review": "partial-static-review; equivalence and hardware validation pending"
+    "current_readback_compatibility_review": "frame-policy-reviewed; full behavior and hardware validation pending"
   },
   "application_backups": {
     "scope": "main.py only; not a MicroPython runtime or complete flash backup",
@@ -118,5 +118,15 @@
     "duplicate_main_reads_identical": true,
     "verified_date": "2026-11-27",
     "private_source_and_hashes_published": false
+  },
+  "previous_candidate": {
+    "status": "offline-safety-rc1-simulated-not-hardware-qualified",
+    "hardware_watchdog_enabled_by_this_preparation": false,
+    "hardware_watchdog_release_gate": "Validate MCU reset and SATA line behavior on actual hardware before enabling.",
+    "source_path": "firmware/candidates/safety-rc1/main.py",
+    "version": "0.1.0-safety-rc1",
+    "sha256": "ad1cf59438d1e98bc060227a7d4f0d001156c3ac1f0c6399e83df128665d5a5c",
+    "hardware_watchdog_implemented": false,
+    "current_readback_compatibility_review": "partial-static-review; equivalence and hardware validation pending"
   }
 }

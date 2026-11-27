@@ -152,8 +152,8 @@ class Simulation:
         self.events.append(('sleep', seconds))
         self.advance(round(seconds * 1000))
 
-    def load(self):
-        spec = importlib.util.spec_from_file_location('firmware_safety_candidate', CANDIDATE)
+    def load(self, candidate=CANDIDATE):
+        spec = importlib.util.spec_from_file_location('firmware_safety_candidate', candidate)
         module = importlib.util.module_from_spec(spec)
         with patch.dict(sys.modules, self.modules):
             spec.loader.exec_module(module)

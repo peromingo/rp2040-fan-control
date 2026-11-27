@@ -85,3 +85,6 @@ El readback del 2026-11-27 difiere de la referencia usada para diseñar este
 candidato y ya incorpora parte de las mejoras. Debe completarse el contraste de
 compatibilidad antes de instalarlo; las 32 simulaciones no prueban equivalencia
 con esa base. Véase [FIRMWARE-READBACK-REVIEW.md](../../../docs/FIRMWARE-READBACK-REVIEW.md).
+
+La decisión de formatos se resuelve en el candidato posterior
+[safety-rc2](../safety-rc2/README.md), conservando este código para comparación.

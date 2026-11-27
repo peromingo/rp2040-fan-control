@@ -174,3 +174,12 @@ falta completar y comprobar el método de recuperación con el mantenedor.
 Estas fuentes orientan el diseño; no certifican la versión instalada ni el
 comportamiento eléctrico del montaje. Las pruebas físicas se registrarán por
 separado del análisis de código y de las simulaciones.
+
+## Candidato posterior con contrato revisado
+
+[safety-rc2](../firmware/candidates/safety-rc2/README.md) resuelve la política de
+tramas descrita en la comparación: conserva el arranque exacto de cuatro páginas
+al 100 % y las ocho páginas con modo obligatorio del funcionamiento normal.
+27 pruebas específicas y las 32 anteriores pasan en simulación. Los requisitos
+de recuperación y ejecución real de este documento siguen abiertos; no se ha
+grabado el candidato ni habilitado WDT de hardware.

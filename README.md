@@ -172,3 +172,7 @@ referencia y el PLG RC3 conservan sus bytes.
 La [lectura actual y su contraste](docs/FIRMWARE-READBACK-REVIEW.md) identificaron
 MicroPython 1.29.0 y un programa instalado distinto de la referencia histórica.
 El candidato sigue limitado a simulación mientras se resuelven compatibilidad y recuperación.
+
+El candidato posterior [safety-rc2](firmware/candidates/safety-rc2/README.md) adopta
+el contrato de tramas observado y añade 27 pruebas específicas; junto a las 32
+anteriores, son 59 simulaciones. Sigue sin aprobarse su instalación en la placa.
