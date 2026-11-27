@@ -51,8 +51,9 @@ terminar en REPL y requiere mantenimiento. No reinicia automáticamente el progr
 Sin ACK, el daemon puede seguir informando escrituras serie completadas aunque el
 firmware ya no esté procesando órdenes. Los porcentajes no son RPM medidas.
 
-No se han comprobado la versión instalada de MicroPython, consumo de memoria,
-latencias reales, niveles eléctricos, fallos de bus bloqueantes ni comportamiento
+Se ha identificado MicroPython 1.29.0 en la placa, pero este candidato no se ha
+ejecutado en ese intérprete. Siguen sin comprobarse consumo de memoria, latencias
+reales, niveles eléctricos, fallos de bus bloqueantes ni comportamiento
 físico de ventiladores/SATA. La validación es CPython con periféricos simulados,
 no ejecución en un intérprete MicroPython ni en una placa.
 
@@ -77,3 +78,10 @@ versión/runtime, recuperación y mantenimiento de almacenamiento/refrigeración
 Ejecutar main.py desde RAM también ejecutaría la secuencia SATA; no es una prueba
 inocua en un controlador activo. No se ofrecen aquí comandos de instalación o reset.
 Los pasos 5–7 del [seguimiento](../../../docs/ROADMAP.md) conservan sus límites.
+
+## Lectura posterior del programa real
+
+El readback del 2026-11-27 difiere de la referencia usada para diseñar este
+candidato y ya incorpora parte de las mejoras. Debe completarse el contraste de
+compatibilidad antes de instalarlo; las 32 simulaciones no prueban equivalencia
+con esa base. Véase [FIRMWARE-READBACK-REVIEW.md](../../../docs/FIRMWARE-READBACK-REVIEW.md).

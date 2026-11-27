@@ -13,11 +13,11 @@ validado solo mediante simulación en CPython; no está aprobado para instalar e
 | Contrato de pines, protocolo y funciones | Preparado | Extraído del firmware y del gestor serie de RC3. |
 | Localizador de copias en el host | Preparado | Solo lee archivos regulares de las rutas indicadas; no abre USB ni ejecuta los archivos encontrados. |
 | Copias adicionales de main.py | Verificadas | Copia en el equipo y copia externa: 18936 bytes, ambas idénticas al hash público de referencia. |
-| Continuidad del programa instalado | Confirmada por declaración | El mantenedor confirma el 2026-11-27 que no se modificaron main.py ni MicroPython desde la copia recuperada. No se presenta como una lectura nueva del dispositivo. |
-| Nueva lectura del dispositivo | No realizada | El inventario del host y la verificación de la copia externa no acceden al puerto serie. |
-| Inventario de boot.py, módulos y datos | Pendiente | La ausencia o presencia debe comprobarse; no se deduce de main.py. |
-| Versión y compilación de MicroPython | Pendiente | No inferirlas de la versión Python del servidor ni del nombre USB. |
-| Recuperación comprobada en esta placa | Pendiente | Preparar acceso al intérprete y ruta alternativa según la revisión de placa. |
+| Continuidad con la referencia histórica | Descartada por lectura reciente | La declaración inicial queda superada: el main.py leído de la placa es distinto de la referencia de 18936 bytes. |
+| Nueva lectura del dispositivo | Comprobada | Lectura durante mantenimiento y segunda copia fuera del equipo; 13 archivos verificados localmente por SHA-256. |
+| Inventario de boot.py, módulos y datos | Comprobado para la raíz observada | 13 archivos regulares copiados; boot.py ausente en ese listado. No es un volcado de flash ni inventario de módulos congelados. |
+| Versión y compilación de MicroPython | Leídas del intérprete | MicroPython 1.29.0, 2026-08-24, rp2, compilación RPI_PICO. |
+| Recuperación comprobada en esta placa | Parcial | Acceso a REPL, lectura y reejecución del programa existente comprobados; restauración escrita y recuperación BOOTSEL/UF2 siguen pendientes. |
 
 Una copia de main.py no es un volcado completo de firmware. Para restaurar solamente
 el programa sobre un intérprete intacto puede bastar el conjunto de archivos de
@@ -27,25 +27,44 @@ controlador sea adecuado.
 
 ## Base de trabajo confirmada
 
-El 2026-11-27 se comprobó la copia externa de main.py: 18936 bytes y SHA-256
-idéntico a la referencia pública. El mantenedor confirma que no ha cambiado el
-programa ni ha reinstalado MicroPython desde la recuperación histórica. Esta
-declaración permite fijar la base del desarrollo sin interrumpir el controlador.
+El 2026-11-27 se verificó primero una copia histórica idéntica a la referencia
+pública y se recibió una declaración de continuidad. Una lectura posterior del
+RP2040 durante mantenimiento mostró un main.py de **27650 bytes**, distinto de
+esa referencia. La lectura directa prevalece sobre la declaración anterior.
 
-La copia de aplicación queda conservada dentro y fuera del equipo. Sigue sin ser
-un volcado completo de flash o una imagen del intérprete. La versión de MicroPython,
-el inventario de arranque y la recuperación en la placa no se han verificado de
-nuevo. Estos límites siguen abiertos antes de una intervención o grabación.
+Se copiaron los 13 archivos de la raíz, incluidos módulos y archivos auxiliares,
+al equipo y fuera de él. Se verificaron todos los hashes de la copia externa y la
+igualdad entre las dos lecturas de main.py. El código se inspeccionó estáticamente;
+no se ejecutó en el ordenador. El material bruto, hashes privados y datos del
+equipo no se publican automáticamente.
 
-Puede avanzarse en el candidato y sus simulaciones offline sin dar por completadas
-las condiciones de recuperación del paso 5 ni las pruebas físicas del paso 7.
+El intérprete informa MicroPython **v1.29.0**, fecha **2026-08-24**, puerto **rp2**,
+compilación **RPI_PICO** y máquina Raspberry Pi Pico with RP2040. Esto identifica
+lo que comunica el intérprete; no demuestra igualdad binaria con un UF2 descargado.
 
-## Contrato que debe conservarse
+Con el array detenido y refrigeración externa, se accedió con mpremote 1.26.0,
+resume y puerto explícito. El programa quedó interrumpido; se ordenó el máximo a
+ambos objetos PWM existentes. Después se reejecutó el mismo main.py almacenado,
+incluida su secuencia SATA, y se inició de nuevo el daemon RC3. Se observó estado
+reciente en AUTO, serie conectada sin fail-safe; el mantenedor confirmó OLED y
+ventiladores funcionando. No se escribió firmware ni se instaló el candidato.
+No se infiere que el array se haya iniciado después de esa confirmación.
+
+La reejecución no prueba una restauración mediante escritura, un arranque en frío
+ni la recuperación de un intérprete averiado. La copia de archivos tampoco incluye
+MicroPython ni toda la flash. Continúan pendientes la imagen de recuperación y
+la vía BOOTSEL/reset en la revisión física de la placa.
+
+La [comparación con el programa actual](FIRMWARE-READBACK-REVIEW.md) registra mejoras
+ya presentes y diferencias que deben revisarse antes de aprobar safety-rc1. Las
+simulaciones existentes no acreditan equivalencia con esta nueva base observada.
+
+## Contrato de la referencia histórica
 
 La referencia verificable y legible por herramientas está en
 [reference-manifest.json](../firmware/rp2040/reference-manifest.json).
 
-| Función | Contrato actual |
+| Función | Contrato de la referencia histórica |
 | --- | --- |
 | FAN1 / FAN2 | GPIO13 / GPIO19, PWM de 25 kHz; dos salidas independientes. |
 | SATA | GPIO14 y GPIO24 bajos, 200 ms; GPIO14 alto, 400 ms; GPIO24 alto, 1500 ms de estabilización. |
@@ -140,8 +159,8 @@ recuperación; no se publicará automáticamente como evidencia del repositorio.
   arranque del programa, dos ventiladores, comunicación, OLED, botón y modos.
 
 No se incluyen todavía comandos de escritura, reset o BOOTSEL para el equipo en
-servicio. El paso 5 se cerrará cuando la copia actual y el método de recuperación
-estén identificados y comprobados con el mantenedor.
+servicio. El paso 5 sigue abierto: la copia actual y el intérprete ya se identificaron;
+falta completar y comprobar el método de recuperación con el mantenedor.
 
 ## Fuentes y límites
 

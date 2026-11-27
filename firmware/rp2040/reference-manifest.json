@@ -6,15 +6,23 @@
   "source_sha256": "1ad0cf8ef9a6b996bdc1c07c799d9c9c72f7aff159b1f933c3cb6ffd8a3e314f",
   "source_bytes": 18936,
   "current_device": {
-    "readback_rechecked": false,
-    "micropython_version": null,
-    "boot_file_inventory_verified": false,
+    "readback_rechecked": true,
+    "micropython_version": "1.29.0",
+    "boot_file_inventory_verified": true,
     "recovery_on_actual_board_verified": false,
     "application_continuity": {
-      "basis": "maintainer declaration: no main.py or MicroPython changes since the recovered reference",
+      "basis": "fresh readback supersedes prior declaration; current application differs from historical reference",
       "confirmed_date": "2026-11-27",
-      "fresh_device_readback": false
-    }
+      "fresh_device_readback": true
+    },
+    "micropython_build": "RPI_PICO",
+    "micropython_build_date": "2026-08-24",
+    "root_boot_py_present": false,
+    "current_main_matches_historical_reference": false,
+    "current_main_bytes": 27650,
+    "readback_date": "2026-11-27",
+    "existing_application_reexecution_verified": true,
+    "filesystem_write_restore_verified": false
   },
   "gpio": {
     "fan1": 13,
@@ -92,7 +100,8 @@
     "source_path": "firmware/candidates/safety-rc1/main.py",
     "version": "0.1.0-safety-rc1",
     "sha256": "ad1cf59438d1e98bc060227a7d4f0d001156c3ac1f0c6399e83df128665d5a5c",
-    "hardware_watchdog_implemented": false
+    "hardware_watchdog_implemented": false,
+    "current_readback_compatibility_review": "partial-static-review; equivalence and hardware validation pending"
   },
   "application_backups": {
     "scope": "main.py only; not a MicroPython runtime or complete flash backup",
@@ -100,5 +109,14 @@
     "off_host_copy_matches_reference": true,
     "off_host_copy_bytes": 18936,
     "verified_date": "2026-11-27"
+  },
+  "current_application_backups": {
+    "scope": "13 regular files from observed root; not runtime or full flash",
+    "file_count": 13,
+    "host_checksums_verified": true,
+    "off_host_checksums_verified": true,
+    "duplicate_main_reads_identical": true,
+    "verified_date": "2026-11-27",
+    "private_source_and_hashes_published": false
   }
 }

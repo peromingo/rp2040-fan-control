@@ -168,3 +168,7 @@ de salida segura en ambos PWM al salir por error. Tiene 32 pruebas de simulació
 CPython; sigue pendiente validarlo en MicroPython y hardware. No arma WDT de
 hardware ni está aprobado para instalar en el equipo en servicio. El firmware de
 referencia y el PLG RC3 conservan sus bytes.
+
+La [lectura actual y su contraste](docs/FIRMWARE-READBACK-REVIEW.md) identificaron
+MicroPython 1.29.0 y un programa instalado distinto de la referencia histórica.
+El candidato sigue limitado a simulación mientras se resuelven compatibilidad y recuperación.
