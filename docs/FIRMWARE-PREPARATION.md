@@ -11,7 +11,9 @@ interrumpe ningún RP2040. El candidato de seguridad del paso 6 todavía no exis
 | Referencia histórica de main.py | Verificada | Hash público y tamaño comprobados; archivo conservado byte por byte. |
 | Contrato de pines, protocolo y funciones | Preparado | Extraído del firmware y del gestor serie de RC3. |
 | Localizador de copias en el host | Preparado | Solo lee archivos regulares de las rutas indicadas; no abre USB ni ejecuta los archivos encontrados. |
-| Copia reciente del dispositivo | Pendiente | Una copia encontrada en el host no prueba por sí sola que coincida con lo instalado actualmente. |
+| Copias adicionales de main.py | Verificadas | Copia en el equipo y copia externa: 18936 bytes, ambas idénticas al hash público de referencia. |
+| Continuidad del programa instalado | Confirmada por declaración | El mantenedor confirma el 2026-11-27 que no se modificaron main.py ni MicroPython desde la copia recuperada. No se presenta como una lectura nueva del dispositivo. |
+| Nueva lectura del dispositivo | No realizada | El inventario del host y la verificación de la copia externa no acceden al puerto serie. |
 | Inventario de boot.py, módulos y datos | Pendiente | La ausencia o presencia debe comprobarse; no se deduce de main.py. |
 | Versión y compilación de MicroPython | Pendiente | No inferirlas de la versión Python del servidor ni del nombre USB. |
 | Recuperación comprobada en esta placa | Pendiente | Preparar acceso al intérprete y ruta alternativa según la revisión de placa. |
@@ -21,6 +23,21 @@ el programa sobre un intérprete intacto puede bastar el conjunto de archivos de
 la aplicación; la recuperación de un intérprete dañado necesita además un método
 y una imagen compatibles con la placa. No se presupone que un UF2 de otro
 controlador sea adecuado.
+
+## Base de trabajo confirmada
+
+El 2026-11-27 se comprobó la copia externa de main.py: 18936 bytes y SHA-256
+idéntico a la referencia pública. El mantenedor confirma que no ha cambiado el
+programa ni ha reinstalado MicroPython desde la recuperación histórica. Esta
+declaración permite fijar la base del desarrollo sin interrumpir el controlador.
+
+La copia de aplicación queda conservada dentro y fuera del equipo. Sigue sin ser
+un volcado completo de flash o una imagen del intérprete. La versión de MicroPython,
+el inventario de arranque y la recuperación en la placa no se han verificado de
+nuevo. Estos límites siguen abiertos antes de una intervención o grabación.
+
+Puede avanzarse en el candidato y sus simulaciones offline sin dar por completadas
+las condiciones de recuperación del paso 5 ni las pruebas físicas del paso 7.
 
 ## Contrato que debe conservarse
 

@@ -13,6 +13,11 @@ Tamaño: 18936 bytes. La preparación del siguiente candidato no modifica este a
 
 La coincidencia histórica con el readback aportado no sustituye a una comprobación
 reciente del dispositivo ni identifica la versión de MicroPython que está instalada.
+El 2026-11-27 se verificaron copias de main.py en el equipo y fuera de él, idénticas
+al hash público y al tamaño de esta referencia. El mantenedor confirma que no ha
+modificado main.py ni reinstalado MicroPython desde la recuperación histórica.
+La continuidad se basa en esa declaración, no en una lectura reciente por USB.
+
 Este archivo es una referencia de código fuente, no un UF2 ni una copia completa de
 la memoria flash o del sistema de archivos del RP2040.
 

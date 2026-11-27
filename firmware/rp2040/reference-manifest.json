@@ -9,7 +9,12 @@
     "readback_rechecked": false,
     "micropython_version": null,
     "boot_file_inventory_verified": false,
-    "recovery_on_actual_board_verified": false
+    "recovery_on_actual_board_verified": false,
+    "application_continuity": {
+      "basis": "maintainer declaration: no main.py or MicroPython changes since the recovered reference",
+      "confirmed_date": "2026-11-27",
+      "fresh_device_readback": false
+    }
   },
   "gpio": {
     "fan1": 13,
@@ -84,5 +89,12 @@
     "status": "planned-not-written",
     "hardware_watchdog_enabled_by_this_preparation": false,
     "hardware_watchdog_release_gate": "Validate MCU reset and SATA line behavior on actual hardware before enabling."
+  },
+  "application_backups": {
+    "scope": "main.py only; not a MicroPython runtime or complete flash backup",
+    "host_copy_matches_reference": true,
+    "off_host_copy_matches_reference": true,
+    "off_host_copy_bytes": 18936,
+    "verified_date": "2026-11-27"
   }
 }
