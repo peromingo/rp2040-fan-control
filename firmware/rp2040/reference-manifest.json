@@ -145,10 +145,19 @@
     "bootsel_entry_requires_working_interpreter": true,
     "independent_bootsel_entry_verified": false,
     "full_flash_backup_verified_by_picotool": true,
-    "full_flash_backup_off_host_verified": false,
-    "full_flash_backup_offline_inspection_verified": false,
+    "full_flash_backup_off_host_verified": true,
+    "full_flash_backup_offline_inspection_verified": true,
     "reported_flash_bytes": 2097152,
     "reported_full_flash_uf2_bytes": 4194304,
-    "cycle_date": "2026-11-30"
+    "cycle_date": "2026-11-30",
+    "full_flash_uf2_blocks": 8192,
+    "full_flash_address_start": "0x10000000",
+    "full_flash_address_end_exclusive": "0x10200000",
+    "official_runtime_payload_matching_bytes": 340480,
+    "official_runtime_payload_differing_bytes": 0,
+    "filesystem_file_count": 13,
+    "all_files_match_prior_readback": true,
+    "offline_filesystem_write_callbacks_used": false,
+    "offline_inspection_date": "2026-11-30"
   }
 }

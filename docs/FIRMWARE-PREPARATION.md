@@ -197,3 +197,13 @@ picotool al programa existente, seguido del arranque de RC3. No se grabó firmwa
 La [validación detallada](FIRMWARE-RECOVERY-VALIDATION.md) mantiene pendientes la
 segunda copia del volcado, su inspección offline, entrada independiente del
 intérprete y restauración escrita. Los candidatos siguen sin ejecución en placa.
+
+## Copia completa externa inspeccionada
+
+El 2026-11-30 se verificaron el checksum y la estructura del UF2 completo fuera del
+NAS, la igualdad de la región de intérprete con el UF2 oficial y la coincidencia
+byte por byte de sus 13 archivos con el readback anterior. El
+[informe de validación](FIRMWARE-RECOVERY-VALIDATION.md) detalla la lectura offline
+sin escrituras ni ejecución del firmware. La copia externa del volcado queda
+completada; siguen abiertos entrada independiente del intérprete y restauración
+por escritura. No se ha probado el candidato en MicroPython o hardware.

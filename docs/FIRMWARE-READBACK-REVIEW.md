@@ -100,7 +100,8 @@ siguen pendientes; no se ha accedido al dispositivo durante esa preparación.
 
 El [ciclo del 2026-11-30](FIRMWARE-RECOVERY-VALIDATION.md) verificó entrada BOOTSEL
 por MicroPython, lectura completa de 2048 KiB de flash con picotool y retorno al
-programa existente. El archivo generado aún debe verificarse fuera del equipo y
-compararse offline; no se asume que los archivos del 2026-11-27 sean idénticos a
-los contenidos en ese volcado. No se ha probado escritura/restauración ni se ha
-ejecutado un candidato safety en hardware.
+programa existente. La copia externa pasó checksum y estructura UF2. La inspección
+offline confirmó que los 13 archivos coinciden byte por byte con el readback
+anterior y que todos los bytes cubiertos por el UF2 oficial de MicroPython 1.29.0
+coinciden en las mismas direcciones del volcado completo. No se ha probado
+escritura/restauración ni ejecutado un candidato safety en hardware.

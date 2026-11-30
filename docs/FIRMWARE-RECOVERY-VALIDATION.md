@@ -14,23 +14,23 @@ instaló ninguno de los candidatos safety.
 | Entrada BOOTSEL | Identificada tras machine.bootloader desde MicroPython | Requiere intérprete que responda; no prueba rescate de uno averiado |
 | Tipo y capacidad | RP2040, flash de 2048 KiB | No identifica la revisión de la X4 |
 | Copia completa | picotool save -a -v terminó con verificación OK | No es una prueba de escritura/restauración |
-| Archivo UF2 generado | 4194304 bytes; renombrado de parcial a final tras éxito | Estructura, contenido y copia externa aún no inspeccionados en el equipo de revisión |
+| Archivo UF2 generado | 4194304 bytes; renombrado de parcial a final tras éxito | Copia externa, estructura y contenido inspeccionados posteriormente; véase resultado offline |
 | Salida del cargador | picotool reboot -a y puerto serie recuperado | Ejecuta el programa existente y su secuencia SATA |
 | Recuperación del daemon RC3 | Proceso activo, serie conectada, fail-safe desactivado y lecturas térmicas en el primer ciclo | Sin ACK del firmware ni RPM medidas; observación física tras este ciclo por confirmar |
 
 El formato UF2 añade cabeceras y relleno por bloque. El tamaño comunicado de 4 MiB
 es consistente con 2 MiB de flash usando bloques de 512 bytes con 256 de payload;
-no significa que la capacidad física sea 4 MiB. Esta consistencia no sustituye a
-inspeccionar el archivo copiado ni a verificar su checksum fuera del equipo.
+no significa que la capacidad física sea 4 MiB. La inspección posterior confirmó además esos bloques y cobertura completa;
+la consistencia de tamaño por sí sola no habría sido suficiente.
 
 La copia incluye la flash completa del dispositivo, a diferencia del UF2 oficial
 que contiene el intérprete para recuperación. Debe conservarse como material
 privado: puede contener aplicación, módulos, datos y configuración. No se publica
 su binario, hash, identificador de flash ni logs brutos en GitHub.
 
-El script generó un SHA-256 local del archivo final. La segunda copia fuera del
-NAS y su verificación siguen pendientes hasta recibir evidencia; no se deducen de
-las copias anteriores de los 13 archivos ni del éxito de picotool.
+El script generó un SHA-256 local del archivo final. Posteriormente se recibió
+evidencia de transferencia y checksum correcto fuera del NAS, y se comprobó
+directamente esa copia externa durante la inspección siguiente.
 
 ## Vías de recuperación y pendientes
 
@@ -48,9 +48,9 @@ los escenarios de bloqueo o pérdida de alimentación.
 
 Orden siguiente:
 
-1. Copiar fuera del NAS el directorio del ciclo y verificar full-flash.uf2.sha256.
-2. Inspeccionar offline la estructura del UF2 completo y preservar su relación con
-   los 13 archivos leídos anteriormente; no asumir igualdad sin comparación.
+1. Copia externa y checksum: completados el 2026-11-30.
+2. Inspección offline y comparación con los 13 archivos anteriores: completadas
+   el 2026-11-30; se conserva el material bruto privado.
 3. Definir la vía independiente de MicroPython para un fallo del intérprete y una
    sesión de restauración escrita separada; no regrabar como parte de copiar/verificar.
 4. Mantener los candidatos limitados a simulación y WDT de hardware desarmado hasta
@@ -58,3 +58,31 @@ Orden siguiente:
 
 Véanse [imagen propuesta](FIRMWARE-RECOVERY-RUNTIME.md),
 [preparación](FIRMWARE-PREPARATION.md) y [seguimiento](ROADMAP.md).
+
+## Inspección offline completada el 2026-11-30
+
+Se comprobó directamente el archivo transferido fuera del NAS, sin ejecutar el
+firmware ni acceder al dispositivo:
+
+- Checksum de la copia externa correcto; UF2 de 4194304 bytes.
+- 8192 bloques con cabeceras/final UF2 válidos, familia RP2040, 256 bytes de
+  payload, orden y total correctos, sin duplicados ni huecos. Cobertura exacta de
+  [0x10000000, 0x10200000): 2097152 bytes de flash.
+- Todos los 340480 bytes de payload de los 1330 bloques del UF2 oficial
+  RPI_PICO-20260824-v1.29.0 coinciden byte por byte con las mismas direcciones del
+  volcado. La igualdad se limita a la región que proporciona la imagen oficial;
+  no se afirma que el UF2 oficial contenga todo el sistema de archivos.
+- Se pudo montar el LittleFS desde una copia en memoria a partir del offset de
+  flash 0xA0000, bloques de 4096 bytes y 352 bloques. Se usó littlefs-python 0.19.0
+  en un entorno temporal aislado, con montaje explícito sin autoformato y callbacks
+  de programación/borrado que rechazaban cualquier intento. No se llamó a esos
+  callbacks y se comprobó que la imagen en memoria conservaba sus bytes.
+- Los 13 archivos recuperados son idénticos byte por byte a las copias leídas
+  directamente del dispositivo el 2026-11-27. main.py conserva 27650 bytes; boot.py
+  no está en la raíz. No se ejecutaron los archivos extraídos.
+- Los binarios, archivos de aplicación y sus hashes privados siguen fuera de
+  GitHub. El informe público conserva solo el método, resultados agregados y límites.
+
+Esta evidencia da una copia completa e inspeccionada del intérprete y archivos,
+dentro y fuera del NAS. **No prueba aún una restauración escrita ni una entrada
+independiente del intérprete**, y no valida el candidato safety en hardware.

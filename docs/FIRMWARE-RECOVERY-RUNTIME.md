@@ -82,3 +82,12 @@ El paquete picotool-2.3.1-x86_64-lin.tar.gz pasó el SHA-256 publicado por GitHu
 `878a1a1e7d8336b8be60300c7218f366d9790c0d3a211b181d6d172e80b1248e`.
 Su versión/ayuda se ejecutaron en el host y después se usó para el ciclo documentado.
 No se integró en el PLG ni se usaron load, erase o comandos de escritura de firmware.
+
+## Comparación posterior con la flash instalada
+
+La [inspección de la copia externa del 2026-11-30](FIRMWARE-RECOVERY-VALIDATION.md)
+confirmó que los 340480 bytes cubiertos por los 1330 bloques de esta imagen oficial
+coinciden con las mismas direcciones de la flash respaldada. Se acota así la
+igualdad binaria a la región del intérprete incluida en el UF2 oficial; el sistema
+de archivos se preserva mediante el volcado completo y la copia de 13 archivos.
+Esto no equivale a haber instalado ni probado restaurar el UF2 oficial.
