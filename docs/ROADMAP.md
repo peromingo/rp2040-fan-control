@@ -1,6 +1,6 @@
 # Orden de trabajo y seguimiento
 
-Actualizado: 2026-11-27. Esta tabla conserva la numeración acordada para poder
+Actualizado: 2026-11-30. Esta tabla conserva la numeración acordada para poder
 referenciar cada paso. Un estado completado se limita a su criterio y evidencia;
 no equivale a aprobación de una versión estable.
 
@@ -13,7 +13,7 @@ con verificaciones necesarias abiertas. **Pendiente**: falta trabajo o verificac
 | 2 | Actualizar RC3 en el entorno con RP2040 real | Paquete y configuración verificados; comunicación serie, temperaturas, modos y refresco de WebUI operativos. | Completado |
 | 3 | Reiniciar con RC3 y ENABLE presente | Reinicio real, arranque automático, un proceso observado, estado reciente y serie conectada, sin recuperación pendiente. | Completado |
 | 4 | Registrar los resultados de RC3 | Actualizar validación, tareas, README y notas del candidato con las pruebas comunicadas y sus límites. | Completado |
-| 5 | Preparar el candidato de firmware | Conservar una copia recuperable del firmware instalado y un procedimiento de restauración; definir compatibilidad con FAN1/FAN2, OLED, botón, protocolo y líneas SATA. | En curso — lectura actual de 13 archivos y MicroPython 1.29.0 verificados; reejecución comprobada, UF2 oficial descargado e inspeccionado; BOOTSEL y restauración escrita pendientes |
+| 5 | Preparar el candidato de firmware | Conservar una copia recuperable del firmware instalado y un procedimiento de restauración; definir compatibilidad con FAN1/FAN2, OLED, botón, protocolo y líneas SATA. | En curso — lectura de archivos/runtime y ciclo BOOTSEL por MicroPython con copia completa verificada; copia externa del volcado, entrada independiente y restauración escrita pendientes |
 | 6 | Corregir la seguridad del firmware | Manejar entradas defectuosas, errores y bloqueos, establecer salida segura y evaluar watchdog de hardware considerando los efectos de reiniciar la placa. Generar un candidato separado; habilitar WDT solo después de validar el efecto del reset sobre SATA. | En curso — safety-rc2 separado con contrato de tramas revisado; equivalencia completa, WDT y validación física pendientes |
 | 7 | Validar el firmware corregido | Simulaciones y después pruebas controladas de arranque, errores, bloqueo, comunicación y recuperación; comprobar ambos canales, OLED, botón y efectos sobre la secuencia SATA. | En curso — 59 pruebas simuladas (32 RC1 + 27 RC2); ejecución del candidato en MicroPython y hardware pendientes |
 | 8 | Añadir confirmación serie e identidad | Diseñar y probar ACK, versión e identificador de placa, adaptar el daemon y distinguir enviado de aceptado, manteniendo una estrategia de compatibilidad. Un ACK no mide RPM. | Pendiente |
@@ -68,3 +68,7 @@ recuperación ni pruebas físicas de los pasos 5–7.
 La [preparación de imagen de recuperación](FIRMWARE-RECOVERY-RUNTIME.md) conserva
 separadas la inspección offline del UF2 y las pruebas físicas aún pendientes.
 No se han ejecutado las líneas GPIO del ejemplo del fabricante en el servidor.
+
+La [prueba del 2026-11-30](FIRMWARE-RECOVERY-VALIDATION.md) completó el ciclo de
+entrada/salida BOOTSEL por software y lectura verificada de flash. No se confunde
+con una recuperación de un intérprete averiado ni con una restauración escrita.

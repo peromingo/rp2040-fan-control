@@ -95,3 +95,12 @@ La [imagen propuesta de recuperación](FIRMWARE-RECOVERY-RUNTIME.md) está desca
 e inspeccionada con procedencia y hash registrados. Identificación de GPIO del
 host, revisión física y pruebas de entrada/salida BOOTSEL y restauración escrita
 siguen pendientes; no se ha accedido al dispositivo durante esa preparación.
+
+## Evidencia posterior de flash completa
+
+El [ciclo del 2026-11-30](FIRMWARE-RECOVERY-VALIDATION.md) verificó entrada BOOTSEL
+por MicroPython, lectura completa de 2048 KiB de flash con picotool y retorno al
+programa existente. El archivo generado aún debe verificarse fuera del equipo y
+compararse offline; no se asume que los archivos del 2026-11-27 sean idénticos a
+los contenidos en ese volcado. No se ha probado escritura/restauración ni se ha
+ejecutado un candidato safety en hardware.

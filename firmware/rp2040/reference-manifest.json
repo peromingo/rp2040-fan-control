@@ -22,7 +22,13 @@
     "current_main_bytes": 27650,
     "readback_date": "2026-11-27",
     "existing_application_reexecution_verified": true,
-    "filesystem_write_restore_verified": false
+    "filesystem_write_restore_verified": false,
+    "bootsel_cycle_verified": true,
+    "bootsel_entry_method": "working MicroPython machine.bootloader",
+    "bootsel_exit_method": "picotool reboot -a",
+    "bootsel_cycle_date": "2026-11-30",
+    "post_cycle_daemon_serial_operation_reported": true,
+    "post_cycle_physical_fan_oled_observation_verified": false
   },
   "gpio": {
     "fan1": 13,
@@ -134,7 +140,15 @@
     "image_downloaded_and_inspected": true,
     "physical_board_revision_verified": false,
     "host_gpio_mapping_verified": false,
-    "bootsel_entry_and_exit_verified": false,
-    "uf2_flash_restore_verified": false
+    "bootsel_entry_and_exit_verified": true,
+    "uf2_flash_restore_verified": false,
+    "bootsel_entry_requires_working_interpreter": true,
+    "independent_bootsel_entry_verified": false,
+    "full_flash_backup_verified_by_picotool": true,
+    "full_flash_backup_off_host_verified": false,
+    "full_flash_backup_offline_inspection_verified": false,
+    "reported_flash_bytes": 2097152,
+    "reported_full_flash_uf2_bytes": 4194304,
+    "cycle_date": "2026-11-30"
   }
 }

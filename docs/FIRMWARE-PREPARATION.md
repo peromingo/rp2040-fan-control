@@ -17,7 +17,7 @@ validado solo mediante simulación en CPython; no está aprobado para instalar e
 | Nueva lectura del dispositivo | Comprobada | Lectura durante mantenimiento y segunda copia fuera del equipo; 13 archivos verificados localmente por SHA-256. |
 | Inventario de boot.py, módulos y datos | Comprobado para la raíz observada | 13 archivos regulares copiados; boot.py ausente en ese listado. No es un volcado de flash ni inventario de módulos congelados. |
 | Versión y compilación de MicroPython | Leídas del intérprete | MicroPython 1.29.0, 2026-08-24, rp2, compilación RPI_PICO. |
-| Recuperación comprobada en esta placa | Parcial | Acceso a REPL, lectura y reejecución del programa existente comprobados; restauración escrita y recuperación BOOTSEL/UF2 siguen pendientes. |
+| Recuperación comprobada en esta placa | Parcial | Acceso a REPL, entrada BOOTSEL por MicroPython, copia completa verificada y retorno al programa comprobados; restauración escrita y entrada independiente del intérprete pendientes. |
 
 Una copia de main.py no es un volcado completo de firmware. Para restaurar solamente
 el programa sobre un intérprete intacto puede bastar el conjunto de archivos de
@@ -188,3 +188,12 @@ La [imagen propuesta de recuperación](FIRMWARE-RECOVERY-RUNTIME.md) está desca
 e inspeccionada con procedencia y hash registrados. Identificación de GPIO del
 host, revisión física y pruebas de entrada/salida BOOTSEL y restauración escrita
 siguen pendientes; no se ha accedido al dispositivo durante esa preparación.
+
+## Ciclo posterior de BOOTSEL y lectura de flash
+
+El 2026-11-30 se comprobó la entrada desde MicroPython al cargador, selección por
+la misma conexión USB, copia completa de flash con verificación y retorno mediante
+picotool al programa existente, seguido del arranque de RC3. No se grabó firmware.
+La [validación detallada](FIRMWARE-RECOVERY-VALIDATION.md) mantiene pendientes la
+segunda copia del volcado, su inspección offline, entrada independiente del
+intérprete y restauración escrita. Los candidatos siguen sin ejecución en placa.

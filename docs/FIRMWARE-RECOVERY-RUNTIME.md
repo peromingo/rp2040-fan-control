@@ -1,6 +1,6 @@
 # Preparación de recuperación de MicroPython 1.29.0
 
-Fecha: 2026-11-27. Estado: **imagen descargada e inspeccionada; recuperación en
+Fecha: 2026-11-27. Estado: **imagen descargada e inspeccionada; recuperación escrita en
 placa pendiente**. No se ha accedido al USB ni cambiado firmware al preparar estos
 archivos. El PLG RC3 y los candidatos de aplicación permanecen separados.
 
@@ -65,8 +65,20 @@ copia; no usar rutas /dev/sdX adivinadas ni herramientas de borrado general.
    permanece desarmado hasta calificar reset/SATA y recuperación.
 
 Este documento no ofrece comandos de GPIO, reset ni escritura de UF2 para el
-servidor activo. La entrada al cargador, salida, regrabación y restauración siguen
-pendientes; una imagen preparada no cierra el paso 5 del [seguimiento](ROADMAP.md).
+servidor activo. La entrada desde MicroPython y salida por picotool se comprobaron posteriormente
+el 2026-11-30, con copia completa de flash verificada en el dispositivo. La
+[validación del ciclo](FIRMWARE-RECOVERY-VALIDATION.md) distingue ese resultado de
+la regrabación/restauración y de una vía independiente del intérprete, aún pendientes.
+La preparación no cierra el paso 5 del [seguimiento](ROADMAP.md).
 
 Referencias de formato: [especificación UF2](https://github.com/microsoft/uf2/blob/master/README.md)
 y [familias UF2](https://github.com/microsoft/uf2/blob/master/utils/uf2families.json).
+
+## Herramienta de mantenimiento verificada
+
+picotool 2.3.1, Linux x86-64, se descargó de los
+[binarios oficiales de Raspberry Pi](https://github.com/raspberrypi/pico-sdk-tools/releases/tag/v2.3.1-0).
+El paquete picotool-2.3.1-x86_64-lin.tar.gz pasó el SHA-256 publicado por GitHub:
+`878a1a1e7d8336b8be60300c7218f366d9790c0d3a211b181d6d172e80b1248e`.
+Su versión/ayuda se ejecutaron en el host y después se usó para el ciclo documentado.
+No se integró en el PLG ni se usaron load, erase o comandos de escritura de firmware.
