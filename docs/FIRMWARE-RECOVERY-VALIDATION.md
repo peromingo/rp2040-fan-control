@@ -41,9 +41,9 @@ secuencia GPIO del ejemplo del fabricante. Esta observación no demuestra ausenc
 física de señales ni imposibilidad con otro kernel.
 
 La entrada por MicroPython y salida por picotool ya están comprobadas en el equipo.
-Siguen sin comprobarse botón BOOTSEL físico o control externo independiente cuando
-MicroPython no responda, recuperación por escritura, revisión de la placa y efectos
-eléctricos de reset sobre SATA. Un retorno funcional observado no califica todos
+El botón BOOTSEL físico se comprobó posteriormente sin usar comandos del
+intérprete para entrar; véase el ciclo siguiente. Siguen sin comprobarse recuperación
+por escritura, revisión de la placa y efectos eléctricos de reset sobre SATA. Un retorno funcional observado no califica todos
 los escenarios de bloqueo o pérdida de alimentación.
 
 Orden siguiente:
@@ -51,8 +51,8 @@ Orden siguiente:
 1. Copia externa y checksum: completados el 2026-11-30.
 2. Inspección offline y comparación con los 13 archivos anteriores: completadas
    el 2026-11-30; se conserva el material bruto privado.
-3. Definir la vía independiente de MicroPython para un fallo del intérprete y una
-   sesión de restauración escrita separada; no regrabar como parte de copiar/verificar.
+3. Vía independiente por botón físico: comprobada en el ciclo posterior. Preparar
+   una sesión de restauración escrita separada; no regrabar como parte de copiar/verificar.
 4. Mantener los candidatos limitados a simulación y WDT de hardware desarmado hasta
    cerrar recuperación y ensayos físicos relevantes.
 
@@ -84,5 +84,29 @@ firmware ni acceder al dispositivo:
   GitHub. El informe público conserva solo el método, resultados agregados y límites.
 
 Esta evidencia da una copia completa e inspeccionada del intérprete y archivos,
-dentro y fuera del NAS. **No prueba aún una restauración escrita ni una entrada
-independiente del intérprete**, y no valida el candidato safety en hardware.
+dentro y fuera del NAS. **No prueba una restauración escrita** ni valida el candidato safety en hardware.
+La entrada física independiente se comprobó después, como se detalla a continuación.
+
+## Entrada física independiente comprobada el 2026-11-30
+
+El mantenedor localizó BOOTSEL en la propia X4 y ejecutó el comprobador preparado:
+
+1. El bloque exigía array detenido, preservaba configuración/ENABLE y detenía el
+   daemon antes de esperar la pulsación. Se indicó refrigeración externa.
+2. El comprobador capturó la conexión USB del puerto serie explícito. No abrió
+   REPL, no ejecutó machine.bootloader ni conmutó GPIO del host para entrar.
+3. Al pulsar y soltar BOOTSEL se observó el cargador RP2040 en esa misma conexión.
+   Se leyó información con picotool, restringido por bus/dirección e identidad USB.
+4. picotool reboot -a devolvió el dispositivo al programa existente; se comprobó
+   la vuelta de la identidad USB inicial y del puerto serie, y se inició RC3.
+5. La salida comunicada mostró proceso activo, serie conectada sin fail-safe y
+   lecturas SMART/objetivos de los dos grupos en el primer ciclo.
+
+La prueba cierra el acceso físico al cargador sin depender de una orden de
+MicroPython. No se corrompió deliberadamente el intérprete, no se escribió flash,
+no se instaló un candidato y no se calificaron niveles eléctricos o fallos de
+alimentación/SATA. La observación física de OLED/ventiladores tras este ciclo aún
+requiere confirmación del mantenedor; los comandos serie no son medidas de RPM.
+
+El paso 5.5 queda completado. El paso 5.6 —restauración por escritura— sigue
+pendiente y debe distinguirse de todos los ciclos de lectura/reinicio anteriores.

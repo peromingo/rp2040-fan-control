@@ -35,13 +35,15 @@
   "flash_restore_tested": false,
   "automatic_device_access": false,
   "flashed_by_preparation": false,
-  "bootsel_entry_method": "working MicroPython machine.bootloader",
+  "bootsel_entry_method": "physical X4 BOOTSEL button; working MicroPython method also verified",
   "bootsel_exit_method": "picotool reboot -a",
   "bootsel_cycle_date": "2026-11-30",
-  "independent_bootsel_entry_verified": false,
+  "independent_bootsel_entry_verified": true,
   "binary_equivalence_scope": "All 340480 payload bytes in this official UF2 match the same addresses in the complete backup; not whole-flash equivalence.",
   "binary_comparison_date": "2026-11-30",
   "binary_comparison_differing_bytes": 0,
   "full_flash_off_host_checksum_and_structure_verified": true,
-  "all_13_application_files_match_prior_readback": true
+  "all_13_application_files_match_prior_readback": true,
+  "independent_bootsel_entry_method": "physical X4 BOOTSEL button",
+  "physical_bootsel_cycle_date": "2026-11-30"
 }

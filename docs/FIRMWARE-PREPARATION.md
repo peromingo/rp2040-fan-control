@@ -17,7 +17,7 @@ validado solo mediante simulación en CPython; no está aprobado para instalar e
 | Nueva lectura del dispositivo | Comprobada | Lectura durante mantenimiento y segunda copia fuera del equipo; 13 archivos verificados localmente por SHA-256. |
 | Inventario de boot.py, módulos y datos | Comprobado para la raíz observada | 13 archivos regulares copiados; boot.py ausente en ese listado. No es un volcado de flash ni inventario de módulos congelados. |
 | Versión y compilación de MicroPython | Leídas del intérprete | MicroPython 1.29.0, 2026-08-24, rp2, compilación RPI_PICO. |
-| Recuperación comprobada en esta placa | Parcial | Acceso a REPL, entrada BOOTSEL por MicroPython, copia completa verificada y retorno al programa comprobados; restauración escrita y entrada independiente del intérprete pendientes. |
+| Recuperación comprobada en esta placa | Parcial | Acceso a REPL, BOOTSEL por MicroPython y por botón físico, copia completa verificada y retorno al programa comprobados; restauración escrita pendiente. |
 
 Una copia de main.py no es un volcado completo de firmware. Para restaurar solamente
 el programa sobre un intérprete intacto puede bastar el conjunto de archivos de
@@ -207,3 +207,11 @@ byte por byte de sus 13 archivos con el readback anterior. El
 sin escrituras ni ejecución del firmware. La copia externa del volcado queda
 completada; siguen abiertos entrada independiente del intérprete y restauración
 por escritura. No se ha probado el candidato en MicroPython o hardware.
+
+## Acceso físico independiente completado
+
+El ciclo físico del 2026-11-30 identificó BOOTSEL tras pulsar el botón de la propia
+X4 y volvió al programa existente mediante picotool. La entrada no usó REPL ni
+GPIO del host. Se completa el paso 5.5; el paso 5.6 de restauración escrita sigue
+abierto. El [informe](FIRMWARE-RECOVERY-VALIDATION.md) conserva los límites y la
+evidencia de recuperación del servicio. Los candidatos continúan sin instalarse.

@@ -91,3 +91,11 @@ coinciden con las mismas direcciones de la flash respaldada. Se acota así la
 igualdad binaria a la región del intérprete incluida en el UF2 oficial; el sistema
 de archivos se preserva mediante el volcado completo y la copia de 13 archivos.
 Esto no equivale a haber instalado ni probado restaurar el UF2 oficial.
+
+## Vía física comprobada
+
+Posteriormente, el 2026-11-30, se observó entrada en BOOTSEL mediante el botón de la
+X4, sin órdenes de entrada desde MicroPython ni GPIO del host. picotool devolvió
+la placa al programa existente y RC3 recuperó comunicación/lecturas térmicas.
+La [validación](FIRMWARE-RECOVERY-VALIDATION.md) cierra esa vía independiente;
+restauración por escritura y calificación eléctrica de SATA continúan pendientes.

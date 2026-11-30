@@ -105,3 +105,8 @@ offline confirmó que los 13 archivos coinciden byte por byte con el readback
 anterior y que todos los bytes cubiertos por el UF2 oficial de MicroPython 1.29.0
 coinciden en las mismas direcciones del volcado completo. No se ha probado
 escritura/restauración ni ejecutado un candidato safety en hardware.
+
+La entrada BOOTSEL independiente se comprobó también el 2026-11-30 mediante el
+botón físico de la X4, seguida de retorno y recuperación del servicio. Se cierra
+esa parte de la preparación; restauración escrita y pruebas de candidatos siguen
+pendientes. Véase [el ciclo físico](FIRMWARE-RECOVERY-VALIDATION.md).
