@@ -75,3 +75,9 @@ sin repetir SATA ni armar WDT. El código del dispositivo no se usa como fixture
 
 Seguir [preparación y recuperación](../../../docs/FIRMWARE-PREPARATION.md) y el
 [orden de trabajo](../../../docs/ROADMAP.md) antes de cualquier ensayo físico.
+
+El intento de preparación del 2026-12-01 dejó temporalmente discos ausentes en
+BOOTSEL y recuperó su detección al volver al programa existente. Ese caso no
+califica los efectos de un reset breve por WDT: la protección de SATA sigue
+pendiente y el candidato no lo arma. La [incidencia y procedimiento revisado](../../../docs/FIRMWARE-RESTORE-PROCEDURE.md)
+no instalaron este candidato ni completaron restauración escrita.

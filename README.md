@@ -176,3 +176,8 @@ El candidato sigue limitado a simulación mientras se resuelven compatibilidad y
 El candidato posterior [safety-rc2](firmware/candidates/safety-rc2/README.md) adopta
 el contrato de tramas observado y añade 27 pruebas específicas; junto a las 32
 anteriores, son 59 simulaciones. Sigue sin aprobarse su instalación en la placa.
+
+El [controlador experimental de restauración](docs/FIRMWARE-RESTORE-PROCEDURE.md)
+prepara ensayos separados de lectura y escritura del mismo respaldo. No se
+incluye en el PLG; su revisión 0.2.0 tiene 36 pruebas simuladas y sigue pendiente
+el ensayo real sin escritura antes de repetir la restauración.

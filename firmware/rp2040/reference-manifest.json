@@ -167,6 +167,18 @@
     "offline_inspection_date": "2026-11-30",
     "independent_bootsel_entry_method": "physical X4 BOOTSEL button",
     "physical_bootsel_cycle_date": "2026-11-30",
-    "deliberately_corrupted_interpreter_tested": false
+    "deliberately_corrupted_interpreter_tested": false,
+    "bootloader_usb_serial_matches_application": false,
+    "restore_attempt_date": "2026-12-01",
+    "restore_attempt_reached_flash_write": false,
+    "post_aborted_attempt_storage_redetected": true,
+    "post_aborted_attempt_array_state": "STOPPED",
+    "persistent_disk_assignments_after_incident_verified": false,
+    "bootsel_observed_array_state": "ERROR:TOO_MANY_MISSING_DISKS",
+    "maintenance_controller_path": "tools/restore_same_snapshot.py",
+    "maintenance_controller_version": "0.2.0",
+    "maintenance_controller_simulated_tests": 36,
+    "maintenance_controller_rehearsal_hardware_verified": false,
+    "maintenance_controller_flash_write_hardware_verified": false
   }
 }

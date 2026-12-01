@@ -215,3 +215,12 @@ X4 y volvió al programa existente mediante picotool. La entrada no usó REPL ni
 GPIO del host. Se completa el paso 5.5; el paso 5.6 de restauración escrita sigue
 abierto. El [informe](FIRMWARE-RECOVERY-VALIDATION.md) conserva los límites y la
 evidencia de recuperación del servicio. Los candidatos continúan sin instalarse.
+
+## Revisión del procedimiento de restauración
+
+El intento del 2026-12-01 se canceló antes de leer/escribir flash por una suposición
+incorrecta de identidad USB. Mientras el RP2040 permanecía en BOOTSEL se observó
+un error de discos ausentes; al recuperar el programa existente reaparecieron los
+discos y STOPPED. La [incidencia](FIRMWARE-RECOVERY-VALIDATION.md) y el
+[controlador revisado](FIRMWARE-RESTORE-PROCEDURE.md) separan identidad física,
+series USB por modo y estado de mantenimiento. Restauración escrita sigue pendiente.

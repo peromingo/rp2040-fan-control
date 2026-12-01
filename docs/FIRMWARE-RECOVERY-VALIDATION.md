@@ -110,3 +110,31 @@ requiere confirmación del mantenedor; los comandos serie no son medidas de RPM.
 
 El paso 5.5 queda completado. El paso 5.6 —restauración por escritura— sigue
 pendiente y debe distinguirse de todos los ciclos de lectura/reinicio anteriores.
+
+## Intento cancelado antes de escritura y recuperación, 2026-12-01
+
+El primer controlador de restauración pasó comprobaciones iniciales con STOPPED,
+pero rechazó el cargador porque asumía que su serie USB sería igual a la serie en
+MicroPython. La evidencia posterior mostró el dispositivo en BOOTSEL con otra
+serie USB. El resultado mantuvo before_read_matches_snapshot=false y
+write_may_have_started=false: no se había emitido una carga de firmware.
+
+Durante esa permanencia en BOOTSEL, Unraid mostró
+ERROR:TOO_MANY_MISSING_DISKS, sin puerto serie y con el daemon detenido. Un bloque
+que exigía estrictamente STOPPED abortó antes de recuperar el programa. Después
+se seleccionó la conexión USB identificada, se leyó con picotool el identificador
+físico de flash esperado y se reinició al programa existente sin load/erase.
+Volvieron el puerto y el daemon; Unraid informó STOPPED y se detectaron los cinco
+HDD y el NVMe. Las letras /dev/sdX habían cambiado. Las asignaciones persistentes
+y el estado de los sistemas de archivos no se deducen de ese listado de dispositivos.
+
+La recuperación observada no prueba que una restauración escrita funcione ni que
+los resets sean seguros para SATA con el array activo. El incidente refuerza la
+necesidad de refrigeración y almacenamiento en mantenimiento; no habilita WDT.
+No se modificaron las asignaciones mediante estos comandos ni se aplicó un candidato.
+
+La [revisión 0.2.0 del controlador](FIRMWARE-RESTORE-PROCEDURE.md) sustituye la
+suposición de series iguales por conexión seleccionada e identificador físico,
+y distingue el estado inicial de la transición de BOOTSEL. Tiene 36 pruebas
+simuladas; ensayo real sin escritura y restauración escrita siguen pendientes.
+No debe repetirse el bloque del controlador anterior.

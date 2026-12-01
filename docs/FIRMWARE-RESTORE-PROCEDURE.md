@@ -1,0 +1,92 @@
+# Controlador experimental de restauración del mismo respaldo
+
+Actualizado: 2026-12-01. Herramienta: [restore_same_snapshot.py](../tools/restore_same_snapshot.py),
+versión 0.2.0. No forma parte del PLG y no instala un candidato safety.
+La escritura real sigue pendiente de validar. Primero debe completarse un ensayo
+real de entrada, identificación, lectura y retorno **sin escribir flash**.
+
+## Motivo de la revisión
+
+El primer intento de restauración se canceló antes de leer o escribir la flash:
+la serie USB del cargador era distinta de la que comunicaba MicroPython. El
+comprobador anterior asumía igualdad entre ambas y también exigía STOPPED para
+salir del cargador. Durante BOOTSEL se observó ERROR:TOO_MANY_MISSING_DISKS, por lo
+que ese segundo control impidió el retorno automático. Se recuperó el equipo
+leyendo el identificador físico de flash con picotool y reiniciando la placa al
+programa existente. Reaparecieron cinco HDD y un NVMe, y Unraid volvió a STOPPED.
+
+No se debe eliminar el control de identidad ni aceptar cualquier estado de Unraid.
+La revisión separa la serie USB de cada modo, el identificador físico de flash,
+la conexión USB seleccionada y el estado de mantenimiento.
+
+## Condiciones y protecciones
+
+- Copia completa fuera del NAS, checksum y estructura UF2 previamente verificados.
+  La herramienta acepta solo un volcado completo RP2040 de 2 MiB de flash: 8192
+  bloques UF2 contiguos, 256 bytes de payload y hash fijado por el operador.
+- Inicio estricto con STOPPED y sin volúmenes locales de datos montados, incluidos
+  discos del array, Unassigned Devices y pools. No desmonta nada automáticamente.
+  Las comprobaciones de montajes siguen activas durante toda la sesión.
+- Refrigeración externa, almacenamiento en mantenimiento y daemon detenido antes
+  de pulsar BOOTSEL. La herramienta no detiene ni inicia servicios automáticamente.
+- Puerto explícito y misma conexión USB física, con VID/PID, bus/dirección y serie
+  USB propios del modo seleccionado. No exige que la serie de BOOTSEL coincida con
+  la de MicroPython ni la trata como identificador físico de la flash.
+- Antes de leer, escribir o reiniciar: picotool debe confirmar RP2040, capacidad
+  2048K e identificador físico de flash esperado. La selección se mantiene ligada
+  a la conexión y descriptor verificados; un cambio de dirección o descriptor se rechaza.
+- El error concreto TOO_MANY_MISSING_DISKS solo se admite **después** de comprobar
+  STOPPED, entrar en BOOTSEL y verificar la flash correcta, manteniendo desmontados
+  los volúmenes locales de datos. No permite comenzar una sesión desde ese error,
+  un array STARTED ni otros estados desconocidos.
+- Se guarda una lectura completa nueva antes de cualquier escritura. Debe ser
+  idéntica en sus 2 MiB de payload al respaldo fijado. Si difiere, no se escribe:
+  hay que preservar y revisar el cambio, no descartar datos más recientes.
+- Una escritura futura requiere la opción explícita --write-same-snapshot. Usa
+  load -v y después otra lectura completa comparada con el respaldo. No usa la
+  opción de omitir sectores iguales como sustituto de probar la escritura.
+- Ante una escritura iniciada pero no verificada, no reinicia automáticamente ni
+  arranca el daemon: conserva BOOTSEL para recuperación controlada. Si no se había
+  escrito, solo vuelve al programa tras comprobar de nuevo identidad y condiciones.
+
+El reinicio sigue ejecutando el programa almacenado y su secuencia SATA. El ciclo
+puede ocultar temporalmente discos y reordenar letras /dev/sdX. Deben comprobarse
+las asignaciones por identificación persistente en Unraid antes de iniciar el array.
+Esto no autoriza cambios de asignaciones, New Config o formateo.
+
+## Modos separados
+
+La herramienta exige exactamente una de estas opciones:
+
+| Modo | Acción | Escritura de flash |
+| --- | --- | --- |
+| --check-only | Comprueba imagen/hash, estado/montajes, herramienta y puerto; no entra en REPL ni BOOTSEL | Ninguna |
+| --verify-cycle-only | Espera botón físico, identifica flash, lee/compara el respaldo actual y vuelve al programa | Ninguna |
+| --write-same-snapshot | Mismo ciclo, seguido de escritura verificada y lectura completa posterior si todo coincide | Sí; modo aún sin validar en placa |
+
+Los argumentos requieren puerto explícito, ruta a picotool 2.3.1, respaldo,
+SHA-256 fijado, identificador físico de flash conocido y directorio nuevo de salida.
+No se publican hashes privados del volcado ni IDs del equipo en ejemplos.
+La herramienta no descubre ni instala dependencias y no cambia ENABLE/config.json.
+
+El resultado JSON separa operation, cycle_check_complete, write_may_have_started,
+load_verified, after_read_matches_snapshot, returned_to_application y complete.
+Un ensayo sin escritura puede tener cycle_check_complete=true, pero complete
+permanece false: no acredita la restauración por escritura del paso 5.6.
+
+## Pruebas y estado
+
+36 pruebas simuladas cubren formato/checksum, imagen idéntica/diferente, cambio de
+identidad, series USB distintas entre modos, lectura del identificador físico,
+estados STOPPED/error/STARTED, montajes locales, fallo/interrupción de carga,
+lectura posterior distinta, cambios de entrada y retorno al programa.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:src/unraid \
+  python3 -m unittest discover -s tests -p test_restore_same_snapshot.py -v
+```
+
+Estas pruebas no son una ejecución real de la revisión 0.2.0 ni prueban tolerancia
+a pérdida de alimentación. Deben registrarse por separado el ensayo real sin
+escritura y, solo después de revisarlo, la restauración escrita. Véanse
+[validación](FIRMWARE-RECOVERY-VALIDATION.md) y [seguimiento](ROADMAP.md).

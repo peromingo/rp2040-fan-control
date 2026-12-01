@@ -45,5 +45,10 @@
   "full_flash_off_host_checksum_and_structure_verified": true,
   "all_13_application_files_match_prior_readback": true,
   "independent_bootsel_entry_method": "physical X4 BOOTSEL button",
-  "physical_bootsel_cycle_date": "2026-11-30"
+  "physical_bootsel_cycle_date": "2026-11-30",
+  "usb_serial_equality_between_modes_required": false,
+  "restore_attempt_reached_flash_write": false,
+  "restore_attempt_date": "2026-12-01",
+  "restore_controller_path": "tools/restore_same_snapshot.py",
+  "restore_controller_version": "0.2.0"
 }

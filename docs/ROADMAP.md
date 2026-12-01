@@ -1,6 +1,6 @@
 # Orden de trabajo y seguimiento
 
-Actualizado: 2026-11-30. Esta tabla conserva la numeración acordada para poder
+Actualizado: 2026-12-01. Esta tabla conserva la numeración acordada para poder
 referenciar cada paso. Un estado completado se limita a su criterio y evidencia;
 no equivale a aprobación de una versión estable.
 
@@ -87,8 +87,13 @@ con el botón físico. El paso 5 sigue en curso por la restauración escrita pen
 | 5.3 | Preparar intérprete de recuperación | Completado: imagen oficial inspeccionada y todos sus bytes de payload coincidentes con el volcado. |
 | 5.4 | BOOTSEL por software y copia completa | Completado: entrada desde MicroPython, flash completa leída/verificada, copia externa inspeccionada y retorno al programa. |
 | 5.5 | BOOTSEL independiente del intérprete | Completado: botón físico de la X4 detectado sin orden REPL, retorno por picotool y recuperación del servicio el 2026-11-30. |
-| 5.6 | Probar restauración por escritura | Pendiente: los ciclos anteriores leyeron y reiniciaron; no escribieron firmware. |
+| 5.6 | Probar restauración por escritura | Pendiente: primer intento cancelado antes de escribir; controlador 0.2.0 con 36 pruebas simuladas, ensayo real sin escritura pendiente antes de repetir. |
 
 Estos resultados no instalan el candidato safety ni habilitan WDT de hardware.
 La revisión física de placa y las garantías eléctricas de reset/SATA siguen sin
 calificar; un ciclo funcional no cubre fallos de alimentación ni todos los bloqueos.
+
+El [controlador experimental de restauración](FIRMWARE-RESTORE-PROCEDURE.md) corrige
+los supuestos de identidad/estado detectados en el intento del 2026-12-01. No se
+había escrito flash; el programa y la detección de discos se recuperaron. Se exige
+primero un ensayo real sin escritura de la revisión corregida, separado de 5.6.

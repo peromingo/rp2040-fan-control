@@ -99,3 +99,9 @@ X4, sin órdenes de entrada desde MicroPython ni GPIO del host. picotool devolvi
 la placa al programa existente y RC3 recuperó comunicación/lecturas térmicas.
 La [validación](FIRMWARE-RECOVERY-VALIDATION.md) cierra esa vía independiente;
 restauración por escritura y calificación eléctrica de SATA continúan pendientes.
+
+La incidencia del 2026-12-01 confirmó que la serie USB de BOOTSEL no debe asumirse
+igual a la de MicroPython. La selección e identidad para restauración se describen
+en [el controlador revisado](FIRMWARE-RESTORE-PROCEDURE.md). El intento se canceló
+antes de escribir y el retorno al programa existente recuperó los discos; no
+constituye una prueba de instalación de esta imagen oficial.
