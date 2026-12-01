@@ -176,9 +176,10 @@
     "persistent_disk_assignments_after_incident_verified": false,
     "bootsel_observed_array_state": "ERROR:TOO_MANY_MISSING_DISKS",
     "maintenance_controller_path": "tools/restore_same_snapshot.py",
-    "maintenance_controller_version": "0.2.0",
-    "maintenance_controller_simulated_tests": 36,
+    "maintenance_controller_version": "0.2.1",
+    "maintenance_controller_simulated_tests": 41,
     "maintenance_controller_rehearsal_hardware_verified": false,
-    "maintenance_controller_flash_write_hardware_verified": false
+    "maintenance_controller_flash_write_hardware_verified": false,
+    "auxiliary_tmpfs_preflight_fix": true
   }
 }

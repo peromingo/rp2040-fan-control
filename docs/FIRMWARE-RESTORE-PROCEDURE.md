@@ -1,7 +1,7 @@
 # Controlador experimental de restauración del mismo respaldo
 
 Actualizado: 2026-12-01. Herramienta: [restore_same_snapshot.py](../tools/restore_same_snapshot.py),
-versión 0.2.0. No forma parte del PLG y no instala un candidato safety.
+versión 0.2.1. No forma parte del PLG y no instala un candidato safety.
 La escritura real sigue pendiente de validar. Primero debe completarse un ensayo
 real de entrada, identificación, lectura y retorno **sin escribir flash**.
 
@@ -27,6 +27,10 @@ la conexión USB seleccionada y el estado de mantenimiento.
 - Inicio estricto con STOPPED y sin volúmenes locales de datos montados, incluidos
   discos del array, Unassigned Devices y pools. No desmonta nada automáticamente.
   Las comprobaciones de montajes siguen activas durante toda la sesión.
+- Los soportes tmpfs exactamente en /mnt/disks, /mnt/remotes, /mnt/addons y
+  /mnt/rootshare se admiten como directorios auxiliares. Cada montaje hijo se
+  revisa de forma independiente; un XFS/Btrfs/ZFS en esas rutas o debajo se rechaza.
+  No se permite cualquier sistema de archivos por llamarse /mnt/disks.
 - Refrigeración externa, almacenamiento en mantenimiento y daemon detenido antes
   de pulsar BOOTSEL. La herramienta no detiene ni inicia servicios automáticamente.
 - Puerto explícito y misma conexión USB física, con VID/PID, bus/dirección y serie
@@ -76,17 +80,28 @@ permanece false: no acredita la restauración por escritura del paso 5.6.
 
 ## Pruebas y estado
 
-36 pruebas simuladas cubren formato/checksum, imagen idéntica/diferente, cambio de
+41 pruebas simuladas cubren formato/checksum, imagen idéntica/diferente, cambio de
 identidad, series USB distintas entre modos, lectura del identificador físico,
 estados STOPPED/error/STARTED, montajes locales, fallo/interrupción de carga,
-lectura posterior distinta, cambios de entrada y retorno al programa.
+lectura posterior distinta, cambios de entrada y retorno al programa. Cinco casos
+adicionales cubren los soportes tmpfs reales, volúmenes hijos y sistemas de datos
+en rutas auxiliares, incluidos el arranque ZFS y el ciclo de lectura con error transitorio.
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:src/unraid \
   python3 -m unittest discover -s tests -p test_restore_same_snapshot.py -v
 ```
 
-Estas pruebas no son una ejecución real de la revisión 0.2.0 ni prueban tolerancia
+Estas pruebas no son una ejecución real de la revisión 0.2.1 ni prueban tolerancia
 a pérdida de alimentación. Deben registrarse por separado el ensayo real sin
 escritura y, solo después de revisarlo, la restauración escrita. Véanse
 [validación](FIRMWARE-RECOVERY-VALIDATION.md) y [seguimiento](ROADMAP.md).
+
+## Ajuste de montajes auxiliares, 2026-12-01
+
+El check-only de 0.2.0 se canceló antes de acceder al dispositivo porque trataba
+/mnt/disks como datos persistentes sin distinguir su tipo. El inventario aportado
+mostró soportes tmpfs en los cuatro directorios auxiliares, rootfs en /mnt y ZFS
+en /boot; no mostró volúmenes de datos bajo /mnt en ese momento. La revisión
+0.2.1 admite solo esos soportes tmpfs exactos y sigue recorriendo todos los hijos.
+El ensayo real de esta revisión y la restauración escrita siguen pendientes.

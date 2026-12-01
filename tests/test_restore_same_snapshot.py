@@ -357,4 +357,51 @@ class MaintenanceGuardTests(unittest.TestCase):
         self.assertNotIn('reboot',board.events)
 
 
+class AuxiliaryTmpfsTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory();self.root=Path(self.temp.name)
+        self.state=self.root/'state';self.state.write_text('mdState="STOPPED"\n')
+        self.mounts=self.root/'mounts'
+        self.fixture=('1 0 0:1 / /boot rw - zfs bootpool/boot rw\n'
+                      '2 0 0:2 / /mnt rw - rootfs rootfs rw\n'
+                      '3 0 0:3 / /mnt/disks rw - tmpfs tmpfs rw\n'
+                      '4 0 0:4 / /mnt/remotes rw - tmpfs tmpfs rw\n'
+                      '5 0 0:5 / /mnt/addons rw - tmpfs tmpfs rw\n'
+                      '6 0 0:6 / /mnt/rootshare rw - tmpfs tmpfs rw\n')
+        self.mounts.write_text(self.fixture)
+        self.guard=mod.MaintenanceGuard(self.state,self.mounts)
+
+    def tearDown(self):self.temp.cleanup()
+
+    def test_auxiliary_tmpfs_roots_with_zfs_boot_are_allowed(self):
+        self.guard()
+        self.assertTrue(self.guard.initial_stopped)
+
+    def test_real_child_volume_is_not_hidden_by_accepted_tmpfs_parent(self):
+        self.mounts.write_text(self.fixture+'7 0 8:1 / /mnt/disks/data rw - xfs /dev/sdb1 rw\n')
+        with self.assertRaises(RuntimeError):self.guard()
+
+    def test_real_filesystems_at_auxiliary_paths_are_still_rejected(self):
+        for path in ('/mnt/disks','/mnt/remotes','/mnt/addons','/mnt/rootshare'):
+            for filesystem in ('xfs','btrfs','zfs'):
+                with self.subTest(path=path,filesystem=filesystem):
+                    self.mounts.write_text('1 0 8:1 / %s rw - %s data/source rw\n' % (path,filesystem))
+                    with self.assertRaises(RuntimeError):self.guard()
+
+    def test_unknown_tmpfs_data_child_remains_blocked(self):
+        self.mounts.write_text(self.fixture+'7 0 0:9 / /mnt/disks/temporary-data rw - tmpfs tmpfs rw\n')
+        with self.assertRaises(RuntimeError):self.guard()
+
+    def test_auxiliary_roots_work_through_expected_error_and_read_only_return(self):
+        data=image();board=FakeBoard(data)
+        board.on_enter=lambda:self.state.write_text('mdState="ERROR:TOO_MANY_MISSING_DISKS"\n')
+        board.on_return=lambda:self.state.write_text('mdState="STOPPED"\n')
+        out=self.root/'out';out.mkdir()
+        result=mod.restore(board,data,out,self.guard,write=False)
+        self.assertTrue(result['cycle_check_complete'])
+        self.assertTrue(result['transient_missing_disk_error_accepted'])
+        self.assertFalse(result['write_may_have_started'])
+        self.assertFalse(any(isinstance(e,tuple) and e[0]=='load' for e in board.events))
+
+
 if __name__=='__main__':unittest.main()

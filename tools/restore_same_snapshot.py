@@ -14,7 +14,7 @@ import subprocess
 import sys
 import time
 
-CONTROLLER_VERSION = "0.2.0"
+CONTROLLER_VERSION = "0.2.1"
 FLASH_BYTES = 2 * 1024 * 1024
 
 
@@ -59,7 +59,11 @@ class MaintenanceGuard:
             mountpoint, source = fields[4], fields[separator + 2]
             filesystem = fields[separator + 1]
             remote_or_virtual = {'cifs', 'smb3', 'nfs', 'nfs4', 'fuse.shfs', 'autofs'}
-            local_data = mountpoint.startswith('/mnt/') and filesystem not in remote_or_virtual
+            auxiliary_tmpfs = (filesystem == 'tmpfs' and mountpoint in {
+                '/mnt/disks', '/mnt/remotes', '/mnt/addons', '/mnt/rootshare'
+            })
+            local_data = (mountpoint.startswith('/mnt/')
+                          and filesystem not in remote_or_virtual and not auxiliary_tmpfs)
             if (local_data or re.match(r'^/mnt/disk[0-9]+(?:/|$)', mountpoint)
                     or re.match(r'^/dev/(?:mapper/)?md(?:[0-9]+(?:p[0-9]+)?|/[^/]+)$', source)):
                 raise RuntimeError('Hay un volumen local de datos montado; no se continúa: ' + mountpoint)

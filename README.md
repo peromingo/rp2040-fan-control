@@ -179,5 +179,5 @@ anteriores, son 59 simulaciones. Sigue sin aprobarse su instalación en la placa
 
 El [controlador experimental de restauración](docs/FIRMWARE-RESTORE-PROCEDURE.md)
 prepara ensayos separados de lectura y escritura del mismo respaldo. No se
-incluye en el PLG; su revisión 0.2.0 tiene 36 pruebas simuladas y sigue pendiente
+incluye en el PLG; su revisión 0.2.1 tiene 41 pruebas simuladas y sigue pendiente
 el ensayo real sin escritura antes de repetir la restauración.

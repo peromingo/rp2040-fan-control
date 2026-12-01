@@ -138,3 +138,11 @@ suposición de series iguales por conexión seleccionada e identificador físico
 y distingue el estado inicial de la transición de BOOTSEL. Tiene 36 pruebas
 simuladas; ensayo real sin escritura y restauración escrita siguen pendientes.
 No debe repetirse el bloque del controlador anterior.
+
+El preflight de la revisión 0.2.0 se canceló también antes de acceder a la placa al
+clasificar /mnt/disks como datos. Un inventario posterior mostró tmpfs en ese
+soporte y en /mnt/remotes, /mnt/addons y /mnt/rootshare, rootfs en /mnt y ZFS en
+/boot. No se observaron montajes de datos bajo las rutas /mnt consultadas. La
+revisión 0.2.1 distingue por tipo y ruta esos soportes y mantiene la comprobación
+de cada volumen hijo, con cinco regresiones adicionales (41 pruebas del controlador).
+No se ha aplicado una imagen ni completado todavía el ensayo real corregido.

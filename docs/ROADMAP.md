@@ -87,7 +87,7 @@ con el botón físico. El paso 5 sigue en curso por la restauración escrita pen
 | 5.3 | Preparar intérprete de recuperación | Completado: imagen oficial inspeccionada y todos sus bytes de payload coincidentes con el volcado. |
 | 5.4 | BOOTSEL por software y copia completa | Completado: entrada desde MicroPython, flash completa leída/verificada, copia externa inspeccionada y retorno al programa. |
 | 5.5 | BOOTSEL independiente del intérprete | Completado: botón físico de la X4 detectado sin orden REPL, retorno por picotool y recuperación del servicio el 2026-11-30. |
-| 5.6 | Probar restauración por escritura | Pendiente: primer intento cancelado antes de escribir; controlador 0.2.0 con 36 pruebas simuladas, ensayo real sin escritura pendiente antes de repetir. |
+| 5.6 | Probar restauración por escritura | Pendiente: primer intento cancelado antes de escribir; controlador 0.2.1 con 41 pruebas simuladas, ensayo real sin escritura pendiente antes de repetir. |
 
 Estos resultados no instalan el candidato safety ni habilitan WDT de hardware.
 La revisión física de placa y las garantías eléctricas de reset/SATA siguen sin
@@ -97,3 +97,7 @@ El [controlador experimental de restauración](FIRMWARE-RESTORE-PROCEDURE.md) co
 los supuestos de identidad/estado detectados en el intento del 2026-12-01. No se
 había escrito flash; el programa y la detección de discos se recuperaron. Se exige
 primero un ensayo real sin escritura de la revisión corregida, separado de 5.6.
+
+El preflight posterior identificó soportes tmpfs auxiliares, que la revisión 0.2.1
+admite sin excluir los posibles volúmenes de datos hijos. No se accedió a la placa
+en ese preflight cancelado; ensayo real sin escritura y 5.6 siguen pendientes.
