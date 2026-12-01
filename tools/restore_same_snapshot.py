@@ -14,7 +14,7 @@ import subprocess
 import sys
 import time
 
-CONTROLLER_VERSION = "0.2.1"
+CONTROLLER_VERSION = "0.2.2"
 FLASH_BYTES = 2 * 1024 * 1024
 
 
@@ -168,8 +168,11 @@ class Board:
         bus, address = self.usb_location()
         if self.boot_location is not None and (bus, address) != self.boot_location:
             raise RuntimeError('Cambió la dirección USB del dispositivo verificado.')
+        # picotool 2.3.1 interprets --ser as the FLASH ID for RP2040 BOOTSEL,
+        # not its USB serial descriptor. Use the proven bus/address selection;
+        # verify_identity separately validates flash ID, chip and capacity.
         return ['--bus', bus, '--address', address, '--vid', '0x2e8a',
-                '--pid', '0x0003', '--ser', (self.usb / 'serial').read_text().strip()]
+                '--pid', '0x0003']
 
     def command(self, args, log, timeout=180):
         if not args or args[0] not in ('info', 'save', 'load', 'reboot'):

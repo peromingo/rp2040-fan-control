@@ -1,7 +1,7 @@
 # Controlador experimental de restauración del mismo respaldo
 
 Actualizado: 2026-12-01. Herramienta: [restore_same_snapshot.py](../tools/restore_same_snapshot.py),
-versión 0.2.1. No forma parte del PLG y no instala un candidato safety.
+versión 0.2.2. No forma parte del PLG y no instala un candidato safety.
 La escritura real sigue pendiente de validar. Primero debe completarse un ensayo
 real de entrada, identificación, lectura y retorno **sin escribir flash**.
 
@@ -80,7 +80,7 @@ permanece false: no acredita la restauración por escritura del paso 5.6.
 
 ## Pruebas y estado
 
-41 pruebas simuladas cubren formato/checksum, imagen idéntica/diferente, cambio de
+44 pruebas simuladas cubren formato/checksum, imagen idéntica/diferente, cambio de
 identidad, series USB distintas entre modos, lectura del identificador físico,
 estados STOPPED/error/STARTED, montajes locales, fallo/interrupción de carga,
 lectura posterior distinta, cambios de entrada y retorno al programa. Cinco casos
@@ -92,7 +92,7 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:src/unraid \
   python3 -m unittest discover -s tests -p test_restore_same_snapshot.py -v
 ```
 
-Estas pruebas no son una ejecución real de la revisión 0.2.1 ni prueban tolerancia
+Estas pruebas no son una ejecución real de la revisión 0.2.2 ni prueban tolerancia
 a pérdida de alimentación. Deben registrarse por separado el ensayo real sin
 escritura y, solo después de revisarlo, la restauración escrita. Véanse
 [validación](FIRMWARE-RECOVERY-VALIDATION.md) y [seguimiento](ROADMAP.md).
@@ -105,3 +105,28 @@ mostró soportes tmpfs en los cuatro directorios auxiliares, rootfs en /mnt y ZF
 en /boot; no mostró volúmenes de datos bajo /mnt en ese momento. La revisión
 0.2.1 admite solo esos soportes tmpfs exactos y sigue recorriendo todos los hijos.
 El ensayo real de esta revisión y la restauración escrita siguen pendientes.
+
+
+## Corrección de selección USB, 2026-12-01
+
+El ensayo real de 0.2.1 entró en BOOTSEL, pero picotool no encontró el dispositivo
+con la selección suministrada. No se realizó la lectura previa ni se escribió
+flash; el retorno automático tampoco se completó. Una recuperación manual sin
+el filtro --ser verificó el identificador físico, volvió al programa existente
+y recuperó el daemon y los discos. El usuario confirmó después el array iniciado
+y funcionando; esto no constituye una comprobación de integridad del almacenamiento.
+
+La causa está confirmada en la [implementación oficial de picotool 2.3.1](https://github.com/raspberrypi/picotool/blob/2.3.1/picoboot_connection/picoboot_connection.c):
+para RP2040 en BOOTSEL, --ser se compara con el identificador de flash, no con el
+descriptor de serie USB. El controlador pasaba este último y rechazaba su propia
+placa. Esta suposición del controlador no estaba cubierta correctamente por las
+pruebas anteriores.
+
+La revisión 0.2.2 retira --ser y conserva bus, dirección, VID/PID y la conexión
+física seleccionada. Antes de save/load/reboot sigue siendo obligatorio comprobar
+el identificador físico esperado, RP2040 y capacidad de 2048K mediante info -d.
+También se conserva el rechazo de cambios de descriptor y dirección tras verificar.
+No se han añadido reintentos de escritura ni se han relajado las condiciones del array.
+Tres regresiones nuevas comprueban los argumentos reales enviados a subprocess,
+la verificación sin ese filtro y el bloqueo de operaciones ante un ID incorrecto.
+Son 44 pruebas simuladas; el ensayo físico completo de 0.2.2 sigue pendiente.

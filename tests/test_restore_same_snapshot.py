@@ -217,8 +217,8 @@ class BoardSelectionTests(unittest.TestCase):
         for name,value in (('idVendor','2e8a'),('idProduct',pid),('serial',serial)):
             (self.board.usb/name).write_text(value)
 
-    def test_target_requires_bootsel_same_serial_and_preserves_exact_serial_for_picotool(self):
-        self.assertEqual(self.board.target(),['--bus','1','--address','9','--vid','0x2e8a','--pid','0x0003','--ser','FiXtUrE'])
+    def test_target_uses_bus_address_and_rejects_descriptor_changes_after_verification(self):
+        self.assertEqual(self.board.target(),['--bus','1','--address','9','--vid','0x2e8a','--pid','0x0003'])
         self.board.boot_descriptor=self.board.descriptor()
         self.board.boot_location=self.board.usb_location()
         self.set_device('0003','other')
@@ -226,6 +226,44 @@ class BoardSelectionTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):self.board.command(['info'],self.root/'log')
         command.assert_not_called()
         self.assertFalse((self.root/'log').exists())
+
+    def test_all_picotool_operations_omit_bootrom_serial_filter(self):
+        self.set_device('0003','ROM_DIFFERENT_FROM_FLASH_ID')
+        self.board.boot_descriptor=self.board.descriptor()
+        self.board.boot_location=self.board.usb_location()
+        for action in (['info','-d'],['save','-a','-v','snapshot.uf2'],
+                       ['load','-v','snapshot.uf2'],['reboot','-a']):
+            with self.subTest(action=action),patch.object(mod.subprocess,'run') as command:
+                command.return_value.returncode=0
+                self.board.command(action,self.root/'command.log')
+                self.assertEqual(command.call_args.args[0],
+                                 ['unused',*action,'--bus','1','--address','9',
+                                  '--vid','0x2e8a','--pid','0x0003'])
+
+    def test_identity_verification_runs_selection_without_usb_serial_filter(self):
+        self.set_device('0003','ROM_DIFFERENT_FROM_FLASH_ID')
+        def info(command,**kwargs):
+            self.assertNotIn('--ser',command)
+            kwargs['stdout'].write('type: RP2040\nflash size: 2048K\nflash id: 0xABC123\n')
+            return type('Result',(),{'returncode':0})()
+        with patch.object(mod.subprocess,'run',side_effect=info):
+            self.board.verify_identity(self.root/'identity.log')
+        self.assertEqual(self.board.boot_descriptor,('2e8a','0003','rom_different_from_flash_id'))
+        self.assertEqual(self.board.boot_location,('1','9'))
+
+    def test_wrong_physical_id_leaves_operations_blocked_without_serial_filter(self):
+        def info(command,**kwargs):
+            self.assertEqual(command[1:3],['info','-d'])
+            self.assertNotIn('--ser',command)
+            kwargs['stdout'].write('type: RP2040\nflash size: 2048K\nflash id: 0x1234\n')
+            return type('Result',(),{'returncode':0})()
+        with patch.object(mod.subprocess,'run',side_effect=info) as command:
+            with self.assertRaises(RuntimeError):self.board.verify_identity(self.root/'identity.log')
+            for action in ('save','load','reboot'):
+                with self.assertRaises(RuntimeError):self.board.command([action],self.root/'blocked.log')
+            self.assertEqual(command.call_count,1)
+        self.assertIsNone(self.board.boot_descriptor)
+        self.assertIsNone(self.board.boot_location)
 
     def test_save_write_and_reboot_require_verified_physical_identity(self):
         for action in ('save','load','reboot','erase'):

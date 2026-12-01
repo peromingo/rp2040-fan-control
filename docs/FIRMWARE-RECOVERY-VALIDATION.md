@@ -146,3 +146,20 @@ soporte y en /mnt/remotes, /mnt/addons y /mnt/rootshare, rootfs en /mnt y ZFS en
 revisión 0.2.1 distingue por tipo y ruta esos soportes y mantiene la comprobación
 de cada volumen hijo, con cinco regresiones adicionales (41 pruebas del controlador).
 No se ha aplicado una imagen ni completado todavía el ensayo real corregido.
+
+
+### Ensayo 0.2.1 y recuperación, 2026-12-01
+
+El ensayo sin escritura alcanzó BOOTSEL, pero falló en info -d y en el retorno:
+la selección incluía --ser con el descriptor USB del cargador, mientras picotool
+2.3.1 compara ese argumento con el identificador físico de flash en RP2040.
+No hubo lectura previa ni escritura de flash. Se recuperó con selección por
+conexión/bus/dirección, comprobación del ID físico y reboot -a sin --ser.
+Volvieron el puerto, el daemon y los cinco discos USB más el NVMe; el usuario
+confirmó después el arranque del array y funcionamiento normal de momento.
+No se deduce de ello una verificación de integridad de archivos o paridad.
+
+El [controlador 0.2.2](FIRMWARE-RESTORE-PROCEDURE.md) corrige ese argumento y añade
+tres regresiones (44 pruebas simuladas). Su ensayo real completo sin escritura
+y la restauración por escritura siguen pendientes. El PLG RC3 y el firmware
+instalado permanecen sin cambios por esta corrección.

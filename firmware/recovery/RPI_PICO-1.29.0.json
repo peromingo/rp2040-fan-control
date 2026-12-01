@@ -50,5 +50,5 @@
   "restore_attempt_reached_flash_write": false,
   "restore_attempt_date": "2026-12-01",
   "restore_controller_path": "tools/restore_same_snapshot.py",
-  "restore_controller_version": "0.2.1"
+  "restore_controller_version": "0.2.2"
 }
