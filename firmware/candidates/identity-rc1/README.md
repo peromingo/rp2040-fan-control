@@ -1,6 +1,6 @@
 # Candidato 0.1.0-identity-rc1
 
-Estado: **preparado offline y simulado; no instalado ni aprobado para la placa**.
+Estado: **addon validado en MicroPython Unix; no instalado ni aprobado para la placa**.
 Fecha: 2026-12-03. Incremento de identidad sobre la copia real, independiente de
 safety-rc1/rc2 y del PLG RC3. No modifica canales de actualización ni releases.
 
@@ -83,7 +83,10 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src/unraid \
   python3 -m unittest discover -s tests -p test_firmware_identity_candidate.py -v
 ```
 
-Pendientes: ejecutar en MicroPython aislado, comprobar POLLOUT y tiempos, contrastar
+El addon pasó [18 comprobaciones en MicroPython 1.29.0 Unix](../../../docs/IDENTITY-MICROPYTHON-VALIDATION.md),
+incluido POLLOUT real de stdout Unix. No se ejecutó el main.py privado completo.
+
+Pendientes: comprobar POLLOUT de USB CDC y tiempos en RPI_PICO, contrastar
 entrada fragmentada/CRLF en el receptor real y realizar una instalación controlada
 con copia externa, array detenido y refrigeración independiente. Después comprobar
 consulta, control anterior, ambos ventiladores, OLED y botón. ACK y presentación

@@ -82,3 +82,17 @@ jobs:
             dist/preview/manifest.json
           if-no-files-found: error
           retention-days: 14
+  identity-micropython:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build pinned isolated MicroPython Unix 1.29.0
+        run: |
+          git clone --depth 1 --branch v1.29.0 https://github.com/micropython/micropython.git "$RUNNER_TEMP/identity-micropython"
+          test "$(git -C "$RUNNER_TEMP/identity-micropython" rev-parse HEAD)" = "0fd6c573ea815774668bbb16b8e197c8822368b2"
+          make -j2 -C "$RUNNER_TEMP/identity-micropython/ports/unix" VARIANT=standard MICROPY_PY_FFI=0 MICROPY_PY_SSL=0 MICROPY_PY_BTREE=0 FROZEN_MANIFEST=
+      - name: Validate public identity addon in MicroPython Unix
+        run: python tools/validate_identity_micropython.py --micropython "$RUNNER_TEMP/identity-micropython/ports/unix/build-standard/micropython"

@@ -187,5 +187,11 @@ el puerto serie. La validación no acredita candidatos nuevos ni cortes de alime
 El siguiente incremento es [identity-rc1](firmware/candidates/identity-rc1/README.md):
 consulta de versión preparada como parche local sobre la copia real, sin cambiar
 control térmico, SATA ni protocolo anterior. Tiene 21 pruebas simuladas y preparación
-local con conservación del AST original; no está instalado ni probado en MicroPython.
+local con conservación del AST original. El addon pasó además 18 comprobaciones
+en [MicroPython 1.29.0 Unix](docs/IDENTITY-MICROPYTHON-VALIDATION.md); no se ha probado
+el programa completo ni instalado en la placa.
 ACK e integración en el daemon siguen pendientes.
+
+La [espera de almacenamiento](docs/STORAGE-READINESS.md) está preparada con
+17 pruebas simuladas: identidad persistente de discos, STOPPED y daemon reciente
+deben coincidir en tres muestras. Sigue pendiente validarla en el N100.

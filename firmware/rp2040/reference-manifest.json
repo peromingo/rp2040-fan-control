@@ -191,6 +191,10 @@
     "post_restore_array_start_reported": true,
     "post_restore_array_operation_verified": false,
     "storage_return_exceeded_wrapper_wait": true,
-    "storage_identity_wait_implemented": false
+    "storage_identity_wait_implemented": true,
+    "storage_identity_wait_path": "tools/wait_for_storage.py",
+    "storage_identity_wait_simulated_tests": 17,
+    "storage_identity_wait_hardware_verified": false,
+    "storage_identity_wait_wrapper_integrated": false
   }
 }

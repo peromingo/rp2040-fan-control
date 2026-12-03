@@ -207,3 +207,10 @@ Hay que sustituir la pausa fija del bloque de mantenimiento por una espera acota
 que compare los identificadores persistentes capturados antes de BOOTSEL, confirme
 STOPPED y verifique estado reciente del daemon. No se ha implementado esa espera
 en 0.2.2. No usar letras /dev/sdX ni iniciar el array automáticamente.
+
+## Espera preparada tras la restauración
+
+La [herramienta de espera de almacenamiento](STORAGE-READINESS.md) ya está
+implementada por separado con 17 pruebas simuladas. El controlador 0.2.2 no cambia:
+complete sigue acreditando flash y puerto, no SATA. Captura/espera en el N100 e
+integración en los bloques de mantenimiento siguen pendientes.

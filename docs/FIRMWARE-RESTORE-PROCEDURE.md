@@ -144,3 +144,10 @@ Véase la [evidencia y mejora pendiente](FIRMWARE-RECOVERY-VALIDATION.md).
 Pulsar y soltar BOOTSEL una sola vez cuando se solicite; después esperar sin tocar
 el botón. Una segunda pulsación puede interrumpir una operación en curso.
 No repetir intentos de escritura ni reiniciar tras una carga no verificada.
+
+## Espera preparada tras la restauración
+
+La [herramienta de espera de almacenamiento](STORAGE-READINESS.md) ya está
+implementada por separado con 17 pruebas simuladas. El controlador 0.2.2 no cambia:
+complete sigue acreditando flash y puerto, no SATA. Captura/espera en el N100 e
+integración en los bloques de mantenimiento siguen pendientes.
