@@ -105,3 +105,12 @@ igual a la de MicroPython. La selección e identidad para restauración se descr
 en [el controlador revisado](FIRMWARE-RESTORE-PROCEDURE.md). El intento se canceló
 antes de escribir y el retorno al programa existente recuperó los discos; no
 constituye una prueba de instalación de esta imagen oficial.
+
+
+## Actualización del 2026-12-03
+
+Se completó la [restauración de la misma copia completa](FIRMWARE-RECOVERY-VALIDATION.md),
+con carga verificada, segunda lectura idéntica, retorno y recuperación posterior
+de los discos. No fue una instalación aislada del UF2 oficial ni una prueba de
+arranque con intérprete deliberadamente corrupto. La preparación histórica queda
+superada solo para el alcance de restauración de esa imagen privada.

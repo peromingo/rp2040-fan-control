@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "downloaded-and-inspected-not-hardware-qualified",
+  "status": "same-private-snapshot-restore-verified-not-standalone-runtime-flash-tested",
   "version": "1.29.0",
   "board_build": "RPI_PICO",
   "release_date": "2026-08-24",
@@ -32,7 +32,7 @@
   "contains_private_application_backup": false,
   "physical_board_revision_verified": false,
   "bootsel_entry_and_exit_verified": true,
-  "flash_restore_tested": false,
+  "flash_restore_tested": true,
   "automatic_device_access": false,
   "flashed_by_preparation": false,
   "bootsel_entry_method": "physical X4 BOOTSEL button; working MicroPython method also verified",
@@ -50,5 +50,10 @@
   "restore_attempt_reached_flash_write": false,
   "restore_attempt_date": "2026-12-01",
   "restore_controller_path": "tools/restore_same_snapshot.py",
-  "restore_controller_version": "0.2.2"
+  "restore_controller_version": "0.2.2",
+  "flash_restore_date": "2026-12-03",
+  "flash_restore_scope": "Same private complete flash snapshot: pre-read match, verified load, independent post-read match, application return and subsequent storage redetection.",
+  "official_runtime_standalone_flash_tested": false,
+  "storage_return_exceeded_wrapper_wait": true,
+  "storage_identity_wait_implemented": false
 }

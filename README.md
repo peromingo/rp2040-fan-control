@@ -179,5 +179,13 @@ anteriores, son 59 simulaciones. Sigue sin aprobarse su instalación en la placa
 
 El [controlador experimental de restauración](docs/FIRMWARE-RESTORE-PROCEDURE.md)
 prepara ensayos separados de lectura y escritura del mismo respaldo. No se
-incluye en el PLG; su revisión 0.2.2 tiene 44 pruebas simuladas y sigue pendiente
-el ensayo real sin escritura antes de repetir la restauración.
+incluye en el PLG; su revisión 0.2.2 tiene 44 pruebas simuladas. El 2026-12-03 se
+completaron el ensayo sin escritura y la restauración de la misma copia, con
+verificación y lectura posterior idéntica; los HDD tardaron más en reaparecer que
+el puerto serie. La validación no acredita candidatos nuevos ni cortes de alimentación.
+
+El siguiente incremento es [identity-rc1](firmware/candidates/identity-rc1/README.md):
+consulta de versión preparada como parche local sobre la copia real, sin cambiar
+control térmico, SATA ni protocolo anterior. Tiene 21 pruebas simuladas y preparación
+local con conservación del AST original; no está instalado ni probado en MicroPython.
+ACK e integración en el daemon siguen pendientes.

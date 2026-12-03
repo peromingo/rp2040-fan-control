@@ -1,9 +1,12 @@
 # Controlador experimental de restauración del mismo respaldo
 
-Actualizado: 2026-12-01. Herramienta: [restore_same_snapshot.py](../tools/restore_same_snapshot.py),
+Actualizado: 2026-12-03. Herramienta: [restore_same_snapshot.py](../tools/restore_same_snapshot.py),
 versión 0.2.2. No forma parte del PLG y no instala un candidato safety.
-La escritura real sigue pendiente de validar. Primero debe completarse un ensayo
-real de entrada, identificación, lectura y retorno **sin escribir flash**.
+El 2026-12-03 se completaron el ensayo sin escritura y la restauración de la
+misma copia con verificación de carga y segunda lectura. El retorno de todos los
+discos tardó más que el puerto serie; sigue pendiente una espera por identidad
+persistente. La [validación](FIRMWARE-RECOVERY-VALIDATION.md) registra el alcance.
+Las secciones históricas siguientes conservan los fallos y correcciones previos.
 
 ## Motivo de la revisión
 
@@ -130,3 +133,14 @@ No se han añadido reintentos de escritura ni se han relajado las condiciones de
 Tres regresiones nuevas comprueban los argumentos reales enviados a subprocess,
 la verificación sin ese filtro y el bloqueo de operaciones ante un ID incorrecto.
 Son 44 pruebas simuladas; el ensayo físico completo de 0.2.2 sigue pendiente.
+
+
+## Resultado posterior y regla de operación
+
+El ensayo sin escritura y la restauración escrita del 2026-12-03 terminaron
+correctamente con 0.2.2; el programa original y daemon volvieron. Los HDD tardaron
+más que los 15 segundos del bloque de mantenimiento y se confirmaron después.
+Véase la [evidencia y mejora pendiente](FIRMWARE-RECOVERY-VALIDATION.md).
+Pulsar y soltar BOOTSEL una sola vez cuando se solicite; después esperar sin tocar
+el botón. Una segunda pulsación puede interrumpir una operación en curso.
+No repetir intentos de escritura ni reiniciar tras una carga no verificada.

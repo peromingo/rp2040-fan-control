@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "version": "0.1.0-identity-rc1",
+  "status": "offline-prepared-simulation-only-not-installed",
+  "addon": "identity.py",
+  "sha256": "199e4eb790980d980a1c097028e4530c57e2e7d6b622e17251334b2fbc9282c5",
+  "builder": "tools/prepare_identity_candidate.py",
+  "simulated_tests": 21,
+  "private_current_base_preparation_verified": true,
+  "original_base_ast_preserved": true,
+  "private_base_published": false,
+  "micropython_execution_tested": false,
+  "hardware_tested": false,
+  "installed": false,
+  "ack_implemented": false,
+  "hardware_wdt_enabled": false,
+  "plg_modified": false
+}

@@ -1,6 +1,8 @@
 # Preparación del candidato de firmware
 
-Fecha: 2026-11-27. Paso 5 del [seguimiento](ROADMAP.md): **en curso**.
+Actualizado: 2026-12-03. Recuperación por restauración de la misma copia
+**completada**; preparación y validación de nuevos candidatos **en curso**.
+Las secciones históricas conservan sus fechas y limitaciones.
 Esta preparación conserva el firmware de referencia y no graba, reinicia ni
 interrumpe ningún RP2040. Existe un [candidato separado del paso 6](../firmware/candidates/safety-rc1/README.md),
 validado solo mediante simulación en CPython; no está aprobado para instalar en la placa.
@@ -17,7 +19,7 @@ validado solo mediante simulación en CPython; no está aprobado para instalar e
 | Nueva lectura del dispositivo | Comprobada | Lectura durante mantenimiento y segunda copia fuera del equipo; 13 archivos verificados localmente por SHA-256. |
 | Inventario de boot.py, módulos y datos | Comprobado para la raíz observada | 13 archivos regulares copiados; boot.py ausente en ese listado. No es un volcado de flash ni inventario de módulos congelados. |
 | Versión y compilación de MicroPython | Leídas del intérprete | MicroPython 1.29.0, 2026-08-24, rp2, compilación RPI_PICO. |
-| Recuperación comprobada en esta placa | Parcial | Acceso a REPL, BOOTSEL por MicroPython y por botón físico, copia completa verificada y retorno al programa comprobados; restauración escrita pendiente. |
+| Recuperación comprobada en esta placa | Misma imagen restaurada | Lectura previa, carga verificada, segunda lectura idéntica y retorno comprobados el 2026-12-03. Los discos se confirmaron después; no prueba recuperación tras corte de alimentación. |
 
 Una copia de main.py no es un volcado completo de firmware. Para restaurar solamente
 el programa sobre un intérprete intacto puede bastar el conjunto de archivos de
@@ -224,3 +226,12 @@ un error de discos ausentes; al recuperar el programa existente reaparecieron lo
 discos y STOPPED. La [incidencia](FIRMWARE-RECOVERY-VALIDATION.md) y el
 [controlador revisado](FIRMWARE-RESTORE-PROCEDURE.md) separan identidad física,
 series USB por modo y estado de mantenimiento. Restauración escrita sigue pendiente.
+
+
+## Actualización del 2026-12-03
+
+La [restauración completa de la misma imagen](FIRMWARE-RECOVERY-VALIDATION.md)
+quedó verificada. La espera del almacenamiento debe ampliarse por condición en
+vez de una pausa fija. El candidato [identity-rc1](../firmware/candidates/identity-rc1/README.md)
+es un incremento independiente generado sobre la copia real, sin cambios safety;
+no se ha instalado. Las declaraciones de pendientes anteriores son históricas.

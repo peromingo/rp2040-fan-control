@@ -39,6 +39,7 @@ jobs:
           for candidate in firmware/candidates/safety-*; do
             (cd "$candidate" && sha256sum -c main.py.sha256)
           done
+          (cd firmware/candidates/identity-rc1 && sha256sum -c identity.py.sha256)
           echo "1ad0cf8ef9a6b996bdc1c07c799d9c9c72f7aff159b1f933c3cb6ffd8a3e314f  firmware/rp2040/main.py" | sha256sum -c
       - name: Publication source audit
         run: python tools/audit_publication.py .

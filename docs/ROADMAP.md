@@ -1,6 +1,6 @@
 # Orden de trabajo y seguimiento
 
-Actualizado: 2026-12-01. Esta tabla conserva la numeración acordada para poder
+Actualizado: 2026-12-03. Esta tabla conserva la numeración acordada para poder
 referenciar cada paso. Un estado completado se limita a su criterio y evidencia;
 no equivale a aprobación de una versión estable.
 
@@ -13,16 +13,19 @@ con verificaciones necesarias abiertas. **Pendiente**: falta trabajo o verificac
 | 2 | Actualizar RC3 en el entorno con RP2040 real | Paquete y configuración verificados; comunicación serie, temperaturas, modos y refresco de WebUI operativos. | Completado |
 | 3 | Reiniciar con RC3 y ENABLE presente | Reinicio real, arranque automático, un proceso observado, estado reciente y serie conectada, sin recuperación pendiente. | Completado |
 | 4 | Registrar los resultados de RC3 | Actualizar validación, tareas, README y notas del candidato con las pruebas comunicadas y sus límites. | Completado |
-| 5 | Preparar el candidato de firmware | Conservar una copia recuperable del firmware instalado y un procedimiento de restauración; definir compatibilidad con FAN1/FAN2, OLED, botón, protocolo y líneas SATA. | En curso — copia completa externa inspeccionada, BOOTSEL por software y botón físico verificados; restauración escrita pendiente |
+| 5 | Preparar el candidato de firmware | Conservar una copia recuperable del firmware instalado y un procedimiento de restauración; definir compatibilidad con FAN1/FAN2, OLED, botón, protocolo y líneas SATA. | Recuperación de la misma imagen completada el 2026-12-03; preparación específica de candidatos y espera de SATA en curso |
 | 6 | Corregir la seguridad del firmware | Manejar entradas defectuosas, errores y bloqueos, establecer salida segura y evaluar watchdog de hardware considerando los efectos de reiniciar la placa. Generar un candidato separado; habilitar WDT solo después de validar el efecto del reset sobre SATA. | En curso — safety-rc2 separado con contrato de tramas revisado; equivalencia completa, WDT y validación física pendientes |
 | 7 | Validar el firmware corregido | Simulaciones y después pruebas controladas de arranque, errores, bloqueo, comunicación y recuperación; comprobar ambos canales, OLED, botón y efectos sobre la secuencia SATA. | En curso — 59 pruebas simuladas (32 RC1 + 27 RC2); ejecución del candidato en MicroPython y hardware pendientes |
-| 8 | Añadir confirmación serie e identidad | Diseñar y probar ACK, versión e identificador de placa, adaptar el daemon y distinguir enviado de aceptado, manteniendo una estrategia de compatibilidad. Un ACK no mide RPM. | Pendiente |
+| 8 | Añadir confirmación serie e identidad | Diseñar y probar ACK, versión e identificador de placa, adaptar el daemon y distinguir enviado de aceptado, manteniendo una estrategia de compatibilidad. Un ACK no mide RPM. | En curso — identity-rc1 añade consulta de versión como parche separado sobre la copia real; simulación y preparación AST local, sin instalación ni ACK |
 | 9 | Completar pruebas físicas aplazadas | Desconexión/reconexión del RP2040 y pérdida parcial/total de fuentes térmicas, con observación física y recuperación. Usar primero firmware corregido y validado. | Pendiente |
 | 10 | Definir la política de sensores perdidos | Distinguir standby, lectura antigua, sensor ausente y disco activo sin temperatura. Simular alternativas antes de cambiar la política actual de fuentes válidas restantes. | Pendiente |
 | 11 | Añadir histórico gráfico | Mostrar temperaturas, objetivos y comandos de FAN1/FAN2 con límites de memoria y retención; evitar escrituras frecuentes en el USB de arranque. | Pendiente |
 | 12 | Configurar curvas en la WebUI | Exponer parámetros existentes con validación, límites de protección, copia y reversión. Las rampas y la histéresis ya existen. | Pendiente |
 | 13 | Evaluar las temperaturas de Unraid | Comparar discos.ini con SMART, antigüedad, cobertura, standby y latencia; decidir si una solución híbrida mantiene la respuesta térmica necesaria. | Pendiente |
 | 14 | Preparar una versión estable | Cerrar seguridad y pruebas necesarias, revisar compatibilidad, licencias, privacidad, alcance de instalación limpia y PR; decidir canales y publicación por separado. | Pendiente |
+
+Las notas fechadas anteriores al 2026-12-03 conservan estados históricos; para
+el estado actual, consultar la tabla y el resultado del 2026-12-03 al final.
 
 ## Reglas para actualizar esta tabla
 
@@ -87,7 +90,7 @@ con el botón físico. El paso 5 sigue en curso por la restauración escrita pen
 | 5.3 | Preparar intérprete de recuperación | Completado: imagen oficial inspeccionada y todos sus bytes de payload coincidentes con el volcado. |
 | 5.4 | BOOTSEL por software y copia completa | Completado: entrada desde MicroPython, flash completa leída/verificada, copia externa inspeccionada y retorno al programa. |
 | 5.5 | BOOTSEL independiente del intérprete | Completado: botón físico de la X4 detectado sin orden REPL, retorno por picotool y recuperación del servicio el 2026-11-30. |
-| 5.6 | Probar restauración por escritura | Pendiente: primer intento cancelado antes de escribir; controlador 0.2.2 con 44 pruebas simuladas, ensayo real sin escritura pendiente antes de repetir. |
+| 5.6 | Probar restauración por escritura | Completado el 2026-12-03: lectura previa idéntica, carga verificada, segunda lectura idéntica y retorno; recuperación posterior de los discos confirmada. |
 
 Estos resultados no instalan el candidato safety ni habilitan WDT de hardware.
 La revisión física de placa y las garantías eléctricas de reset/SATA siguen sin
@@ -109,3 +112,17 @@ servicio, detección de discos y posterior arranque del array confirmados por el
 usuario. Causa revisada en picotool 2.3.1 y corregida en el controlador 0.2.2;
 44 pruebas simuladas. El ensayo físico completo sin escritura sigue pendiente,
 así como 5.6. Esta corrección no modifica el PLG ni el firmware instalado.
+
+
+## Resultado del 2026-12-03 y siguiente incremento
+
+La [restauración de la misma copia](FIRMWARE-RECOVERY-VALIDATION.md) completa 5.6.
+Los HDD reaparecieron después de la pausa fija; añadir espera acotada por
+identificadores persistentes y estado STOPPED es una tarea pendiente del bloque
+de mantenimiento, no una función implementada por el firmware.
+
+El [candidato identity-rc1](../firmware/candidates/identity-rc1/README.md) prepara
+la parte de versión del paso 8 sin incorporar los cambios safety. Se genera
+localmente sobre la copia privada actual, conserva su AST original y no se
+instala ni ejecuta. Son 21 pruebas simuladas de la ampliación y del preparador.
+ACK, integración del daemon, ejecución en MicroPython y hardware siguen pendientes.

@@ -178,8 +178,19 @@
     "maintenance_controller_path": "tools/restore_same_snapshot.py",
     "maintenance_controller_version": "0.2.2",
     "maintenance_controller_simulated_tests": 44,
-    "maintenance_controller_rehearsal_hardware_verified": false,
-    "maintenance_controller_flash_write_hardware_verified": false,
-    "auxiliary_tmpfs_preflight_fix": true
+    "maintenance_controller_rehearsal_hardware_verified": true,
+    "maintenance_controller_flash_write_hardware_verified": true,
+    "auxiliary_tmpfs_preflight_fix": true,
+    "same_snapshot_restore_date": "2026-12-03",
+    "same_snapshot_restore_load_verified": true,
+    "same_snapshot_restore_post_read_matches": true,
+    "same_snapshot_restore_returned_to_application": true,
+    "post_restore_storage_redetected": true,
+    "post_restore_array_state": "STOPPED",
+    "post_restore_host_status_fresh": true,
+    "post_restore_array_start_reported": true,
+    "post_restore_array_operation_verified": false,
+    "storage_return_exceeded_wrapper_wait": true,
+    "storage_identity_wait_implemented": false
   }
 }

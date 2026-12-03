@@ -110,3 +110,13 @@ La entrada BOOTSEL independiente se comprobó también el 2026-11-30 mediante el
 botón físico de la X4, seguida de retorno y recuperación del servicio. Se cierra
 esa parte de la preparación; restauración escrita y pruebas de candidatos siguen
 pendientes. Véase [el ciclo físico](FIRMWARE-RECOVERY-VALIDATION.md).
+
+
+## Actualización del 2026-12-03
+
+La [restauración escrita de la misma imagen](FIRMWARE-RECOVERY-VALIDATION.md) ya
+se comprobó con retorno al programa y recuperación posterior de todos los discos.
+El incremento [identity-rc1](../firmware/candidates/identity-rc1/README.md) se preparó
+localmente sobre el readback privado sin ejecutarlo: su AST original se conserva
+al retirar las tres adiciones de identidad. No incorpora los cambios safety ni
+publica el readback. Instalación, prueba en MicroPython y consulta real pendientes.

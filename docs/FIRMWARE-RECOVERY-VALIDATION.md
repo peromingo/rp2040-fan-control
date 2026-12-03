@@ -1,4 +1,8 @@
-# Validación de acceso al cargador y copia de flash
+# Validación de acceso, copia y restauración de flash
+
+**Estado actual, 2026-12-03:** ensayo sin escritura y restauración de la misma
+copia completa comprobados con 0.2.2. Véase el resultado al final. Las secciones
+fechadas anteriores conservan la evidencia y límites de cada intervención.
 
 Fecha de la prueba comunicada: **2026-11-30**. Alcance: entrada desde un intérprete
 operativo, lectura de flash y retorno al programa existente. No se grabó UF2 ni se
@@ -163,3 +167,43 @@ El [controlador 0.2.2](FIRMWARE-RESTORE-PROCEDURE.md) corrige ese argumento y a�
 tres regresiones (44 pruebas simuladas). Su ensayo real completo sin escritura
 y la restauración por escritura siguen pendientes. El PLG RC3 y el firmware
 instalado permanecen sin cambios por esta corrección.
+
+
+## Restauración completa comprobada, 2026-12-03
+
+El controlador 0.2.2 completó un ensayo sin escritura y después la restauración de
+la misma copia privada de flash. Se verificaron identidad física, tipo y capacidad;
+la lectura previa coincidió con el respaldo; load -v terminó con OK; una segunda
+lectura completa coincidió con el contenido respaldado. El informe devolvió
+load_verified=true, after_read_matches_snapshot=true, returned_to_application=true,
+complete=true, error=null y salida 0. Hubo escritura de la copia original, sin
+instalar safety-rc1, safety-rc2 ni un firmware nuevo.
+
+El puerto serie y el daemon volvieron antes que todos los discos SATA. La pausa
+fija de 15 segundos terminó con dos HDD todavía ausentes y el estado transitorio
+ERROR:TOO_MANY_MISSING_DISKS. Una consulta posterior confirmó STOPPED, los cuatro
+HDD del HAT, el quinto disco USB y el NVMe, estado del controlador de 0,2 s, serie
+conectada sin fail-safe, sin avisos de fuentes y órdenes PWM de 55/30 %. El usuario
+comunicó después que había iniciado el array para comprobarlo; el funcionamiento
+completo tras ese arranque y OLED/botón no se deducen de ese mensaje.
+
+Se conservan los intentos previos cancelados antes de escribir. El usuario aclaró
+que había pulsado BOOTSEL dos veces también en el ensayo inicialmente descrito
+como de una sola pulsación. No se clasifica como fallo USB espontáneo demostrado;
+la relación causal exacta no se midió. La instrucción es pulsar y soltar una vez
+al aparecer PREPARADO y no volver a tocarlo durante lectura, carga o verificación.
+
+La restauración escrita de esta misma imagen queda comprobada en esta placa.
+No equivale a recuperación tras corte de alimentación, intérprete deliberadamente
+corrupto, arranque en frío o validación de los candidatos. WDT de hardware sigue
+sin habilitarse. Las copias completas, sus hashes, identificadores físicos y logs
+brutos permanecen privados.
+
+### Pendiente del procedimiento: esperar al almacenamiento
+
+El resultado complete del controlador acredita restauración de flash y retorno
+del puerto, no disponibilidad de SATA ni integridad de sus sistemas de archivos.
+Hay que sustituir la pausa fija del bloque de mantenimiento por una espera acotada
+que compare los identificadores persistentes capturados antes de BOOTSEL, confirme
+STOPPED y verifique estado reciente del daemon. No se ha implementado esa espera
+en 0.2.2. No usar letras /dev/sdX ni iniciar el array automáticamente.
