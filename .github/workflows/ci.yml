@@ -52,6 +52,7 @@ jobs:
           sh -n plugin/src/usr/local/emhttp/plugins/rp2040-fan-control/event/startup/rp2040-autostart
           bash -n plugin/templates/integration-install.sh.in
           bash -n plugin/templates/integration-remove.sh.in
+          bash -n tools/run_oled_controls_ram_test.sh
       - name: Build source PLG and verify payload
         run: |
           python tools/build_integration_plg.py dist/ci-a --wheel /tmp/rp2040-deps/pyserial-3.5-py2.py3-none-any.whl

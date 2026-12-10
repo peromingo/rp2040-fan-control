@@ -136,3 +136,10 @@ Pendiente: revisión y ensayo RAM durante mantenimiento, medición en placa y pr
 del botón físico; después protocolo del daemon, IPC/WebUI, instalación y candidato
 PLG. No enviar estas órdenes desde una segunda aplicación serie con el array
 activo. Ninguno de los botones nuevos está disponible en el plugin instalado.
+
+El [ensayo RAM y cliente de mantenimiento](../../../docs/OLED-CONTROLS.md) están
+preparados con diez regresiones de serie/periféricos artificiales. Usan bloqueo
+compartido con el daemon, tramas de mantenimiento al 100 % y verificación de
+aceptación/final de cada orden. Su ejecución real sigue pendiente; no se atribuyen
+resultados del adaptador anterior a estas nuevas órdenes. Las propuestas de
+[gráficos/animaciones](../../../docs/OLED-VISUALS.md) se mantienen independientes.

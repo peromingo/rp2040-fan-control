@@ -31,5 +31,9 @@
   "hardware_wdt_enabled": false,
   "capability_query_implemented": true,
   "acceptance_and_completion_distinguished": true,
-  "thermal_frame_ack_implemented": false
+  "thermal_frame_ack_implemented": false,
+  "serial_maintenance_check_prepared": true,
+  "serial_maintenance_check_simulated_tests": 10,
+  "native_serial_hardware_tested": false,
+  "ram_test_orchestrator": "tools/run_oled_controls_ram_test.sh"
 }

@@ -94,6 +94,7 @@ con el botón físico. El paso 5 sigue en curso por la restauración escrita pen
 | 5.7 | Esperar recuperación de almacenamiento | Herramienta preparada con 24 pruebas simuladas; espera por identidad persistente, STOPPED y daemon reciente. Captura y espera reales comprobadas en el primer ensayo OLED en RAM; integración general y otros escenarios pendientes. |
 | 5.8 | Recuperación aislada de OLED | oled-recovery-rc1 con 26 pruebas CPython y 16 checks MicroPython Unix simulados. Completadas recuperación manual y automática ante excepción I2C simulada, conservación de apagado, instalación permanente y arranque desde main.py tras reinicio MCU. Observación prolongada y fallos eléctricos reales pendientes. |
 | 5.9 | Controles OLED en el plugin | Órdenes de firmware oled-controls-rc1 preparadas offline: 38 pruebas y 19 checks MicroPython Unix, conservación AST sobre copia privada. Prueba en placa, daemon, IPC y WebUI pendientes; ver [contrato](OLED-CONTROLS.md). |
+| 5.10 | Gráficos y animaciones OLED | Propuesta pendiente: resumen con barras, histórico acotado en RAM e indicador de datos nuevos; animaciones opcionales después de medir carga. Separado del histórico WebUI y del ensayo de órdenes; ver [propuesta](OLED-VISUALS.md). |
 
 Estos resultados no instalan el candidato safety ni habilitan WDT de hardware.
 La revisión física de placa y las garantías eléctricas de reset/SATA siguen sin

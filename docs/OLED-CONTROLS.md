@@ -79,3 +79,36 @@ acotadas y prioridad de alerta/botón físico. La preparación sobre la copia re
 conserva todo el AST de oled-recovery-rc1 al retirar las cuatro adiciones; no la
 ejecuta ni instala. Las garantías temporales y eléctricas requieren ensayo en
 placa. El firmware instalado y el plugin siguen sin estos controles nuevos.
+
+## Ensayo RAM preparado, aún sin ejecución física
+
+[run_oled_controls_ram_test.sh](../tools/run_oled_controls_ram_test.sh) descarga
+herramientas fijadas por checksum desde un commit explícito. Requiere array
+STOPPED, puerto by-id explícito, copia local verificada del main.py instalado,
+referencia de discos y herramientas aisladas. Conserva una lectura fresca y no
+escribe archivos de la placa. Ejecutar el candidato y volver al instalado repite
+la secuencia SATA: solo durante mantenimiento, nunca con el array activo.
+
+La [comprobación serie](../tools/check_oled_commands_serial.py) toma el bloqueo del
+daemon, comprueba STOPPED/ausencia del daemon antes de escribir y envía mensajes
+reales por CDC, sin REPL: CAPS/STATUS, OFF, RECOVER apagada, ON y RECOVER encendida.
+Espera aceptación y final de la misma sesión/ID y verifica estado, con pausas
+visibles. Durante el ensayo envía cada segundo la trama de arranque exacta que la
+base acepta con ambos ventiladores al 100 %. Esto renueva intencionadamente el
+watchdog térmico mediante tramas válidas; las órdenes OLED por sí solas no lo hacen.
+No se inventan temperaturas ni se introducen nuevos comandos PWM del protocolo.
+
+Diez regresiones del cliente usan periféricos/serie artificiales: flujo completo,
+respuestas ausentes/incorrectas, DONE sin aceptación, fallo de escritura, límites
+de entrada, puerta de mantenimiento y exclusión por bloqueo sin truncarlo. No
+constituyen evidencia de funcionamiento de USB/I2C en el hardware real.
+
+Después del ensayo correcto se compara la topología USB, se relee main.py sin
+cambios y se vuelve a ejecutar la lectura instalada mediante mpremote run; se
+recupera el daemon y se esperan los discos por identidad. Hay que confirmar
+visualmente páginas actualizadas y ventiladores regulando antes de arrancar el
+array. Una ejecución fallida se detiene, conserva la fase/registros y requiere
+revisión; no repite acciones, no pulsa BOOTSEL ni restaura flash automáticamente.
+
+Los [gráficos y animaciones OLED](OLED-VISUALS.md) quedan registrados como otro
+incremento. No se añaden a este ensayo para poder valorar los controles por separado.
