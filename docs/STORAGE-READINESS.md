@@ -1,7 +1,7 @@
 # Espera de discos tras mantenimiento del RP2040
 
-Preparado el 2026-12-03. Herramienta: [wait_for_storage.py](../tools/wait_for_storage.py).
-**17 pruebas simuladas; ejecución en el N100 pendiente.** No es una modificación
+Preparado el 2026-12-03; actualizado el 2026-12-10, herramienta 0.1.1. Herramienta: [wait_for_storage.py](../tools/wait_for_storage.py).
+**24 pruebas simuladas; captura/espera satisfactoria en el N100 pendiente.** No es una modificación
 del firmware, del controlador 0.2.2 ni del PLG. No se ha usado con el array activo.
 
 ## Motivo y alcance
@@ -62,7 +62,7 @@ paridad, montaje correcto de cada volumen ni seguridad ante corte eléctrico.
 
 ## Pruebas y estado
 
-Las 17 pruebas usan inventarios y reloj artificiales: cambios de letras/orden,
+Las 24 pruebas usan inventarios y reloj artificiales: cambios de letras/orden,
 WWN frente a serie de puente, normalización, identificadores ausentes/duplicados,
 discos tardíos, error transitorio del array, tres muestras estables, sustitución o
 adición de discos, array activo, estado antiguo/futuro, fail-safe/desconexión,
@@ -77,3 +77,26 @@ Pendiente: comprobar captura y espera en Linux/Unraid con los identificadores
 reales durante una sesión acordada; después incorporar esos puntos a los bloques
 de mantenimiento que sustituyen la pausa fija. No se han ejecutado esas órdenes
 en el servidor ni se declara cerrada la validación física de esta mejora.
+
+## Primer preflight en Unraid y zram, 2026-12-10
+
+La captura real se canceló antes de crear la referencia porque lsblk informa
+zram0 como TYPE=disk, sin modelo, serie ni WWN. La consulta del kernel confirmó
+su enlace a /sys/devices/virtual/block/zram0. Estaban presentes los seis discos
+persistentes y el daemon seguía activo con el array STOPPED. No se entró en REPL,
+no se ejecutó el candidato OLED y no se escribió firmware por ese bloque.
+
+La herramienta 0.1.1 excluye solo nombres zram seguidos de dígitos cuya ruta de
+/sys/class/block resuelva exactamente al directorio virtual correspondiente del
+kernel. No basta el nombre, tamaño cero, TYPE=disk o falta de identificadores.
+Si sysfs no puede comprobarse, se mantiene la exigencia de identidad; ningún
+otro dispositivo virtual o disco físico sin ID se omite por esta corrección.
+También se excluye un zram configurado de tamaño no cero: sigue siendo memoria,
+no un disco persistente que deba volver tras BOOTSEL. La referencia continúa
+requiriendo al menos un disco persistente y no acepta duplicados.
+
+Siete regresiones nuevas cubren el inventario de seis discos más zram tipado
+como disk, zram configurado, nombres semejantes, rutas físicas, sysfs ausente o
+roto, discos físicos de tamaño cero y un inventario compuesto solo por zram.
+No se publican las series/WWN ni la referencia de producción. La captura y espera
+completas deben repetirse en el host antes de interrumpir el daemon.

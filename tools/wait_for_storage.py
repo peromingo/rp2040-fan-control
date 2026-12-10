@@ -10,24 +10,44 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import subprocess
 import time
 
 ARRAY = Path('/var/local/emhttp/var.ini')
 STATUS = Path('/var/run/rp2040-fan-control/status.json')
+TOOL_VERSION = '0.1.1'
 
 
 def clean(value):
     return ' '.join((value or '').split()).casefold()
 
 
-def disk_ids(document):
+def verified_virtual_zram(name, sys_root=Path('/sys')):
+    """Exclude only a kernel zram name resolving to its exact virtual path.
+
+    Neither TYPE=disk, size zero, missing IDs nor the name alone is sufficient.
+    An unavailable or different sysfs target is not silently excluded.
+    """
+    if not isinstance(name, str) or not re.fullmatch(r'zram[0-9]+', name):
+        return False
+    try:
+        root = Path(sys_root).resolve(strict=True)
+        actual = (root / 'class' / 'block' / name).resolve(strict=True)
+        return actual == root / 'devices' / 'virtual' / 'block' / name
+    except (OSError, RuntimeError):
+        return False
+
+
+def disk_ids(document, sys_root=Path('/sys')):
     devices = document.get('blockdevices')
     if not isinstance(devices, list):
         raise ValueError('Inventario de discos no reconocido.')
     identities = []
     for device in devices:
         if device.get('type') != 'disk':
+            continue
+        if verified_virtual_zram(device.get('name'), sys_root):
             continue
         wwn = clean(device.get('wwn'))
         serial, model = clean(device.get('serial')), clean(device.get('model'))
@@ -114,10 +134,12 @@ def capture(path):
     # Recheck state after enumeration; do not capture during an array transition.
     if not array_stopped(ARRAY.read_text()):
         raise RuntimeError('El estado del array cambió durante la captura.')
-    data = {'schema_version': 1, 'daemon_version': status['daemon']['version'],
+    data = {'schema_version': 1, 'captured_with': TOOL_VERSION,
+            'daemon_version': status['daemon']['version'],
             'devices': devices, 'private_do_not_publish': True}
     write_private(path, data)
-    return {'captured_disks': len(devices), 'private_baseline_created': True}
+    return {'tool_version': TOOL_VERSION, 'captured_disks': len(devices),
+            'private_baseline_created': True}
 
 
 def wait_ready(baseline, timeout=120, interval=2, stable_samples=3,
@@ -132,7 +154,8 @@ def wait_ready(baseline, timeout=120, interval=2, stable_samples=3,
     start = monotonic()
     deadline = start + timeout
     consecutive = 0
-    report = {'schema_version': 1, 'storage_ready': False, 'array_stopped': False,
+    report = {'schema_version': 1, 'tool_version': TOOL_VERSION,
+              'storage_ready': False, 'array_stopped': False,
               'daemon_ready': False, 'expected_disks': len(expected),
               'present_disks': 0, 'missing_disks': len(expected), 'extra_disks': 0,
               'stable_samples': 0, 'error': None}

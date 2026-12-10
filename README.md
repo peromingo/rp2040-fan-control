@@ -193,7 +193,7 @@ el programa completo ni instalado en la placa.
 ACK e integración en el daemon siguen pendientes.
 
 La [espera de almacenamiento](docs/STORAGE-READINESS.md) está preparada con
-17 pruebas simuladas: identidad persistente de discos, STOPPED y daemon reciente
+24 pruebas simuladas: identidad persistente de discos, STOPPED y daemon reciente
 deben coincidir en tres muestras. Sigue pendiente validarla en el N100.
 
 La [recuperación OLED](docs/OLED-RECOVERY.md) se prepara por separado en

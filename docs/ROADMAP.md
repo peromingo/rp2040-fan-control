@@ -91,7 +91,7 @@ con el botón físico. El paso 5 sigue en curso por la restauración escrita pen
 | 5.4 | BOOTSEL por software y copia completa | Completado: entrada desde MicroPython, flash completa leída/verificada, copia externa inspeccionada y retorno al programa. |
 | 5.5 | BOOTSEL independiente del intérprete | Completado: botón físico de la X4 detectado sin orden REPL, retorno por picotool y recuperación del servicio el 2026-11-30. |
 | 5.6 | Probar restauración por escritura | Completado el 2026-12-03: lectura previa idéntica, carga verificada, segunda lectura idéntica y retorno; recuperación posterior de los discos confirmada. |
-| 5.7 | Esperar recuperación de almacenamiento | Herramienta preparada con 17 pruebas simuladas; espera por identidad persistente, STOPPED y daemon reciente. Captura/espera real en Unraid pendiente. |
+| 5.7 | Esperar recuperación de almacenamiento | Herramienta preparada con 24 pruebas simuladas; espera por identidad persistente, STOPPED y daemon reciente. Captura/espera real en Unraid pendiente. |
 | 5.8 | Recuperación aislada de OLED | OLED original recuperada manualmente; candidato oled-recovery-rc1 preparado con 26 pruebas CPython y 16 checks MicroPython Unix simulados. Instalación, I2C real, tiempos y botón del plugin pendientes. |
 
 Estos resultados no instalan el candidato safety ni habilitan WDT de hardware.
@@ -134,7 +134,7 @@ ACK, integración del daemon, ejecución en MicroPython y hardware siguen pendie
 El addon identity-rc1 pasó [18 comprobaciones en MicroPython Unix](IDENTITY-MICROPYTHON-VALIDATION.md).
 No se ha ejecutado el programa privado completo ni validado USB CDC de RPI_PICO.
 La [herramienta de espera](STORAGE-READINESS.md) está implementada aparte del
-controlador de flash, con 17 pruebas simuladas; validación en Unraid e integración
+controlador de flash, con 24 pruebas simuladas; validación en Unraid e integración
 en los bloques de mantenimiento pendientes. No se ha interrumpido el NAS.
 
 ## Recuperación OLED, 2026-12-10
@@ -146,3 +146,10 @@ recuperación automática limitada y API manual, con 26 pruebas CPython y 16 che
 MicroPython Unix de IO simulado. No está instalado y no modifica el PLG. Prueba
 física y tiempos pendientes. El botón Recuperar OLED es una tarea posterior:
 protocolo con capacidad/confirmación y envío por el daemon, sin REPL ni reinicio.
+
+## Corrección de zram, 2026-12-10
+
+El primer intento de captura de discos en Unraid se canceló por zram0 tipado
+como disk. La [herramienta 0.1.1](STORAGE-READINESS.md) comprueba su ruta virtual
+en sysfs antes de excluirlo; 24 pruebas simuladas, validación de captura/espera
+completas pendiente. Daemon activo y candidato OLED todavía sin ejecutar.

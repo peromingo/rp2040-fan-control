@@ -43,10 +43,69 @@ class StorageReadinessTests(unittest.TestCase):
         first=mod.disk_ids({'blockdevices':[device]});device['serial']='bridge-b'
         self.assertEqual(first,mod.disk_ids({'blockdevices':[device]}))
 
-    def test_loop_and_zram_are_not_physical_disks(self):
+    def test_non_disk_entries_are_not_physical_disks(self):
         doc={'blockdevices':[{'type':'loop'},{'type':'rom'},
               {'type':'disk','serial':'SERIAL-A','model':'MODEL A'}]}
         self.assertEqual(mod.disk_ids(doc),[A])
+
+    def sysfs_fixture(self, root, name='zram0', virtual=True):
+        target=root/('devices/virtual/block' if virtual else 'devices/pci0000:00/block')/name
+        target.mkdir(parents=True)
+        link=root/'class/block'/name;link.parent.mkdir(parents=True,exist_ok=True)
+        link.symlink_to(target,target_is_directory=True)
+        return target
+
+    def test_actual_disk_typed_virtual_zram_is_excluded_from_six_disk_inventory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);self.sysfs_fixture(root)
+            disks=[{'name':'sd'+str(i),'type':'disk','model':'model '+str(i),'serial':'fixture-'+str(i)} for i in range(6)]
+            zram={'name':'zram0','type':'disk','size':0,'model':None,'serial':None,'wwn':None}
+            self.assertEqual(len(mod.disk_ids({'blockdevices':disks+[zram]},root)),6)
+            self.assertTrue(mod.verified_virtual_zram('zram0',root))
+
+    def test_configured_nonzero_virtual_zram_is_also_memory_not_a_physical_disk(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);self.sysfs_fixture(root,'zram12')
+            doc={'blockdevices':[{'type':'disk','serial':'serial-a','model':'model a'},
+                                 {'name':'zram12','type':'disk','size':1024**3}]}
+            self.assertEqual(mod.disk_ids(doc,root),[A])
+
+    def test_zram_name_resolving_to_physical_path_is_not_excluded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);self.sysfs_fixture(root,virtual=False)
+            disk={'name':'zram0','type':'disk','serial':'serial-a','model':'model a'}
+            self.assertFalse(mod.verified_virtual_zram('zram0',root))
+            self.assertEqual(mod.disk_ids({'blockdevices':[disk]},root),[A])
+            disk['serial']=None
+            with self.assertRaises(ValueError):mod.disk_ids({'blockdevices':[disk]},root)
+
+    def test_zram_name_with_missing_or_broken_sysfs_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);link=root/'class/block/zram0';link.parent.mkdir(parents=True)
+            for broken in (False,True):
+                if broken:link.symlink_to(root/'missing')
+                with self.subTest(broken=broken):
+                    self.assertFalse(mod.verified_virtual_zram('zram0',root))
+                    with self.assertRaises(ValueError):mod.disk_ids({'blockdevices':[{'name':'zram0','type':'disk','size':0}]},root)
+
+    def test_zero_size_physical_disk_and_other_virtual_disk_keep_id_requirement(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);self.sysfs_fixture(root,'sda',virtual=False)
+            self.sysfs_fixture(root,'unknown0')
+            for name in ('sda','unknown0'):
+                with self.subTest(name=name),self.assertRaises(ValueError):
+                    mod.disk_ids({'blockdevices':[{'name':name,'type':'disk','size':0}]},root)
+
+    def test_zram_only_inventory_is_not_a_valid_baseline(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);self.sysfs_fixture(root)
+            with self.assertRaises(ValueError):mod.disk_ids({'blockdevices':[{'name':'zram0','type':'disk'}]},root)
+
+    def test_zram_filter_does_not_accept_name_prefixes_or_path_traversal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            for name in ('zram','zram0extra','../zram0','/dev/zram0',None,0):
+                with self.subTest(name=name):self.assertFalse(mod.verified_virtual_zram(name,root))
 
     def test_duplicate_missing_or_empty_identifiers_fail_closed(self):
         disk={'type':'disk','serial':'same','model':'same'}
