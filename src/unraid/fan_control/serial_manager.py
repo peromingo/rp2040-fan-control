@@ -19,6 +19,7 @@ import glob
 import os
 import time
 import serial
+from .oled_channel import OLEDChannel
 
 
 MODE_AUTO = "AUTO"
@@ -57,6 +58,7 @@ class SerialManager:
         self.connected = False
         self.fail_safe = False
         self.rx_buffer = ""
+        self.rx_discarding = False
 
         self.last_tx_ok = 0
         self.last_connect_attempt = 0
@@ -69,6 +71,7 @@ class SerialManager:
         self.disconnect_count = 0
         self.reconnect_count = 0
         self.recovery_pending = False
+        self.oled = OLEDChannel()
 
     def _log_info(self, category, message):
         if self.log_info is not None:
@@ -137,6 +140,9 @@ class SerialManager:
         return None
 
     def mark_disconnected(self, reason=None):
+        if getattr(self, "oled", None) is not None:
+            self.oled.disconnect()
+        self.rx_discarding = False
         if self.port is not None:
             try:
                 self.port.close()
@@ -200,6 +206,11 @@ class SerialManager:
                 write_timeout=2,
             )
 
+            try:
+                self.oled.connect()
+            except Exception as error:
+                self.oled.disconnect()
+                self._log_warning("OLED", "No se pudo iniciar el canal opcional: %s" % error)
             self.last_device = device
             self.state = "RECONNECTING"
 
@@ -301,9 +312,12 @@ class SerialManager:
                 except Exception:
                     pass
 
+            if getattr(self, "oled", None) is not None:
+                self.oled.disconnect()
             self.port = None
             self.connected = False
             self.rx_buffer = ""
+            self.rx_discarding = False
 
             self.fail_safe = True
             self.state = "FAIL-SAFE"
@@ -355,34 +369,32 @@ class SerialManager:
             if waiting <= 0:
                 return []
 
-            data = self.port.read(waiting)
-
+            data = self.port.read(min(waiting, 4096))
             if not data:
                 return []
-
-            self.rx_buffer += data.decode(
-                "ascii",
-                errors="ignore",
-            )
-
             modes = []
-
-            while "\n" in self.rx_buffer:
-                line, self.rx_buffer = self.rx_buffer.split(
-                    "\n",
-                    1,
-                )
-
-                line = line.strip()
-
-                if line == "!MODE|AUTO":
-                    modes.append(MODE_AUTO)
-
-                elif line == "!MODE|SILENT":
-                    modes.append(MODE_SILENT)
-
-                elif line == "!MODE|TURBO":
-                    modes.append(MODE_TURBO)
+            for char in data.decode("ascii", errors="replace"):
+                if char == "\n":
+                    if not getattr(self, "rx_discarding", False):
+                        line = self.rx_buffer.strip()
+                        if line in ("!MODE|AUTO", "!MODE|SILENT", "!MODE|TURBO"):
+                            modes.append(line.split("|", 1)[1])
+                        elif getattr(self, "oled", None) is not None:
+                            try:
+                                self.oled.handle_line(line)
+                            except Exception as error:
+                                # An optional decoder bug must not discard physical modes
+                                # or claim that the thermal serial transport has failed.
+                                self.oled.disconnect()
+                                self._log_warning("OLED", "Respuesta OLED rechazada: %s" % error)
+                    self.rx_buffer = ""
+                    self.rx_discarding = False
+                elif not getattr(self, "rx_discarding", False):
+                    if len(self.rx_buffer) >= 512:
+                        self.rx_buffer = ""
+                        self.rx_discarding = True
+                    else:
+                        self.rx_buffer += char
 
             return modes
 
@@ -392,3 +404,25 @@ class SerialManager:
             )
 
             return []
+
+    def service_oled(self):
+        """One optional write after the thermal packet; no second serial owner."""
+        if self.port is None or not self.connected or self.fail_safe:
+            self.oled.disconnect()
+            return
+        self.oled.service(self._send_oled)
+
+    def _send_oled(self, line):
+        if self.port is None or not self.connected or self.fail_safe:
+            return False
+        try:
+            data = line.encode("ascii")
+            if len(data) > 80 or self.port.write(data) != len(data):
+                raise serial.SerialTimeoutException("Escritura OLED incompleta")
+            # Never refresh last_tx_ok or clear fail_safe for optional traffic.
+            return True
+        except Exception as error:
+            self.mark_disconnected("OLED TX: %s" % error)
+            self.fail_safe = True
+            self.state = "FAIL-SAFE"
+            return False

@@ -1,0 +1,84 @@
+# Botones OLED: candidato de plugin
+
+Fecha: 2026-12-10. Candidato **0.8.0-source-rc4-oled-buttons**, preparado para
+revisión y pruebas. No instalado en los servidores, no publicado como release y
+sin cambiar el canal preview. El PLG no instala ni modifica firmware de la placa.
+
+## Comportamiento
+
+- Pantalla OLED muestra estado confirmado Encendida, Apagada o Desconocido.
+- Recuperar OLED solicita RECOVER y conserva intención de apagado del firmware.
+- El otro botón muestra Apagar OLED o Encender OLED según la intención reciente
+  confirmada. Envía OFF/ON explícito, no TOGGLE. El doble clic exterior se mantiene
+  y su efecto llega a la UI mediante STATUS.
+- El firmware debe anunciar oled-controls-rc1 y devolver estado reciente. Sin ello
+  los botones permanecen deshabilitados con explicación. CONNECTED, por sí solo,
+  no habilita controles. El firmware persistente del equipo de pruebas aún es
+  oled-recovery-rc1, por lo que allí se espera este estado deshabilitado.
+- Alerta activa: apagar/encender deshabilitado; recuperar sigue conservando la
+  alerta. Estado caducado, desconexión, respuesta ausente o fallo del refresco web
+  deshabilitan controles y no inventan que la pantalla está encendida/apagada.
+- Formulario protegido por el gateway CSRF de Unraid; POST directo al endpoint
+  PHP prohibido. La publicación conserva link atómico sin sobrescribir pendientes
+  y la navegación GET después de POST evita la página en blanco/reenvío del form.
+
+## Propiedad de serie y control térmico
+
+El [canal OLED](../src/unraid/fan_control/oled_channel.py) no abre puertos, reinicia
+servicios ni ejecuta REPL. SerialManager conserva un único dueño del puerto y
+multiplexa MODE/OLED en recepción con límites de bytes y línea. Tras enviar la
+trama térmica puede transmitir como máximo una línea OLED opcional por vuelta.
+Las escrituras OLED no actualizan last_tx_ok ni limpian fail-safe térmico.
+Un error real de escritura serie invalida conexión/capacidad; no se reenvía la
+acción. Un error del decodificador opcional no debe eliminar los modos físicos.
+No se añade WDT, reset MCU ni modificación de PWM/SATA por los botones.
+
+CAPS se consulta como máximo cada 20 s y STATUS cada 2 s, según las vueltas del
+bucle existente. No hay sleeps ni espera síncrona de respuestas en el canal.
+La escritura nativa conserva write_timeout del gestor y puede demorar el bucle;
+no se promete latencia absoluta ni equivalencia temporal sin medida en placa.
+El tráfico se limita a firmware que confirme capacidad; un firmware antiguo solo
+recibe la consulta opcional inocua y sigue recibiendo las tramas térmicas normales.
+
+Sesión nueva por conexión; estado/capacidad invalidado al desconectar. Consultas
+caducan en 20 s; capacidad a los 45 s y estado a los 15 s. La aceptación no implica
+terminación; DONE exige sesión, ID y acción coincidentes y ACCEPTED previo.
+El host permite hasta 35 s por los tiempos de SMART/observación del bucle; el
+límite de operación del firmware sigue siendo 5 s. Respuestas fuera de plazo o
+sesión se ignoran, no se reintenta automáticamente y se muestra resultado
+DESCONOCIDO. Después de DONE/ERROR se vuelve a consultar STATUS.
+
+## IPC separado
+
+| Canal | Petición | Resultado | Repeticiones |
+| --- | --- | --- | --- |
+| Modos existentes | command.json | command-result.json | seen-requests.json |
+| OLED | oled-command.json | oled-result.json | oled-seen-requests.json |
+
+Se conservan permisos y validación de directorio root sin escritura de grupo/otros.
+Una petición OLED incluye versión 1, ID, tiempo, set_oled, comando y sesión; ON/OFF
+además incluyen intención previa. El daemon vuelve a validar sesión/frescura/estado
+antes de enviar. Las respuestas usan solo campos acotados, sin publicar errores
+arbitrarios del firmware. Una publicación fallida se reintenta sin repetir la
+orden. Una espera o fallo de resultado OLED no ocupa el IPC de TURBO/AUTO/SILENT.
+
+## Validación
+
+- Pruebas del canal: capacidad/estado, firmware antiguo, sesión incorrecta,
+  entrada malformada, aceptación/final, plazo, reconexión, estado físico/alerta,
+  caché de resultado, aislamiento del watchdog, límite de RX e IPC separado.
+- Simulación que une el IPC real, SerialManager, controlador de firmware público
+  y periféricos artificiales; una operación OLED no bloquea la petición de modo.
+- Ejecución del JavaScript real en DOM artificial: etiqueta ON/OFF, estado viejo,
+  firmware no compatible, fallo de fetch y deshabilitado al enviar.
+- Contratos PHP ejecutados en CI: gates, publicación aislada, formulario completo,
+  resultado correcto sin anunciar un cambio de modo, caducidad acumulada y POST
+  directo rechazado. No equivalen a una prueba visual dentro de Unraid.
+- PLG construido desde fuentes y wheel fijada, verificación de payload, licencias,
+  hashes y construcción reproducible. Revisar la CI del commit concreto.
+
+Pendiente: instalar el candidato del plugin durante mantenimiento, comprobar con
+firmware antiguo que los controles quedan deshabilitados y probarlos en Unraid
+con oled-controls-rc1 activo. Confirmar visualmente apagado/encendido, recuperación,
+botón físico, alertas, ventiladores y discos. El ensayo UART previo no sustituye
+esa prueba del plugin. Los gráficos/animaciones siguen en otro incremento.

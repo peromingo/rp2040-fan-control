@@ -1,7 +1,7 @@
 # Controles OLED del plugin
 
-Actualizado: 2026-12-10. **Órdenes de firmware preparadas en candidato separado,
-sin prueba en placa ni instalación.** El adaptador oled-recovery-rc1 ya está instalado y su arranque desde
+Actualizado: 2026-12-10. **Órdenes probadas en RAM por serie y botones integrados en candidato del plugin;
+sin instalación persistente de las órdenes ni prueba real de los botones.** El adaptador oled-recovery-rc1 ya está instalado y su arranque desde
 main.py está comprobado en una unidad, pero no entiende órdenes UART para estos
 controles. Mostrar botones activos sobre ese firmware daría una confirmación falsa.
 
@@ -59,11 +59,11 @@ vigente, sin borrar ni renovar la alerta, ni modificar sus tiempos.
 | 1 | Registrar ensayo, instalación y arranque del adaptador | Completado; [evidencia](OLED-RECOVERY.md). |
 | 2 | Definir acciones, compatibilidad, estados, alarmas y límites | Diseño documentado aquí. |
 | 3 | Candidato de protocolo sobre la aplicación con oled-recovery-rc1 | Preparado offline: [oled-controls-rc1](../firmware/candidates/oled-controls-rc1/README.md), con checksum y conservación AST sobre copia privada. Sin instalación ni mezcla con identity/safety. |
-| 4 | Canal del daemon, recepción de capacidad/resultados y estado | Pendiente; propiedad única de serie, reconexión y tiempos límite. |
-| 5 | IPC validado y WebUI con Recuperar y Apagar/Encender | Pendiente; protección CSRF, controles deshabilitados sin soporte y render después de POST. |
-| 6 | Simulaciones y MicroPython Unix | Firmware: 38 pruebas CPython y 19 checks MicroPython 1.29.0 Unix con IO artificial, completados. Integración del daemon/IPC/UI todavía pendiente. |
-| 7 | Prueba del candidato en placa | Pendiente; primera instalación con array detenido y copia recuperable. Verificar ambos canales, SATA, botón exterior y controles web. |
-| 8 | Empaquetar candidato del plugin | Pendiente tras pruebas; no actualizar release/preview automáticamente. |
+| 4 | Canal del daemon, recepción de capacidad/resultados y estado | Implementado en candidato RC4; simulaciones y recepción acotada, una sesión por conexión. Sin prueba del plugin en placa. |
+| 5 | IPC validado y WebUI con Recuperar y Apagar/Encender | Implementado en candidato RC4; IPC OLED separado de modos, CSRF/POST protegido, gates de capacidad y render/GET. Prueba real pendiente. |
+| 6 | Simulaciones y MicroPython Unix | Firmware: 38 pruebas CPython y 19 checks MicroPython 1.29.0 Unix con IO artificial, completados. Integración del daemon/IPC/UI preparada en candidato RC4, con pruebas específicas adicionales. |
+| 7 | Prueba del candidato en placa | UART del firmware completada en RAM; observación visual de OFF/ON no realizada. Plugin real y botón exterior con esta integración pendientes. |
+| 8 | Empaquetar candidato del plugin | RC4 preparado desde fuentes, sin instalar ni promocionar release/preview. Ver [integración](OLED-PLUGIN-INTEGRATION.md). |
 
 No se debe probar un fallo real de alimentación sobre el array activo. El desarrollo
 de código y las simulaciones no necesitan interrumpir el NAS. La instalación del
@@ -112,3 +112,23 @@ revisión; no repite acciones, no pulsa BOOTSEL ni restaura flash automáticamen
 
 Los [gráficos y animaciones OLED](OLED-VISUALS.md) quedan registrados como otro
 incremento. No se añaden a este ensayo para poder valorar los controles por separado.
+
+## Ensayo UART real completado en RAM, 2026-12-10
+
+El mantenedor ejecutó el ensayo con array STOPPED. La placa confirmó capacidad,
+aceptación y terminación de OFF (60 ms), RECOVER apagada (530 ms), ON (359 ms) y
+RECOVER encendida (846 ms). Son observaciones de una ejecución, no límites máximos.
+Estado final ON/ON, ready, disponible y frames completos; se confirmó por protocolo
+que recuperar apagada conserva apagado. El mantenedor indicó que **no observó** el
+apagado/encendido: no se marca esa comprobación visual como completada.
+
+Topología USB coincidente antes/después, main.py persistente releído sin cambios
+y seis discos/STOPPED/daemon reciente en tres muestras antes del ensayo, tras
+arrancar RAM y tras volver al instalado. Se recuperó el daemon; el mantenedor sí
+confirmó páginas actualizadas y ventiladores regulando al final, y comunicó que
+iba iniciando el array. No se infiere prueba de IO de discos o medición continua
+de PWM/SATA. Las tramas de mantenimiento ordenaron ambos ventiladores al 100 %.
+
+El equipo volvió a oled-recovery-rc1 persistente, sin estas órdenes nuevas. El
+[candidato del plugin](OLED-PLUGIN-INTEGRATION.md) añade ahora botones y backend;
+su instalación/prueba en Unraid con el nuevo firmware sigue pendiente.

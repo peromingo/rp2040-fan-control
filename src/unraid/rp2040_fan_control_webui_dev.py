@@ -741,10 +741,12 @@ def main():
 
     # IPC web: fallo de la interfaz no debe interrumpir el control térmico.
     runtime_ipc = None
+    oled_ipc = None
     pending_mode_request = None
     try:
         runtime_ipc = RuntimeIPC()
         runtime_ipc.ensure_runtime_dir()
+        oled_ipc = RuntimeIPC(channel="oled")
     except Exception as exc:
         log_warning(LOGGER, "IPC", "IPC no disponible: %s" % exc)
 
@@ -864,6 +866,19 @@ def main():
             except Exception as exc:
                 # La integración web es secundaria: nunca dejar caer el bucle de ventilación.
                 log_warning(LOGGER, "IPC", "Error procesando solicitud web: %s" % exc)
+
+        # Separate optional IPC: an OLED wait never occupies the mode request slot.
+        if oled_ipc is not None:
+            try:
+                if serial_manager.oled.result is not None:
+                    if oled_ipc.acknowledge_oled_request(serial_manager.oled.result):
+                        serial_manager.oled.result = None
+                if not serial_manager.oled.busy:
+                    oled_request = oled_ipc.take_request()
+                    if oled_request is not None:
+                        serial_manager.oled.submit(oled_request)
+            except Exception as exc:
+                log_warning(LOGGER, "OLED", "Error de IPC OLED: %s" % exc)
 
         # SMART cada 10 segundos
         if now - last_smart >= SMART_INTERVAL:
@@ -1165,6 +1180,16 @@ def main():
             finally:
                 pending_mode_request = None
 
+        # OLED is optional and uses this same serial owner, after thermal TX.
+        try:
+            if tx_ok and not serial_manager.fail_safe:
+                serial_manager.service_oled()
+            if oled_ipc is not None and serial_manager.oled.result is not None:
+                if oled_ipc.acknowledge_oled_request(serial_manager.oled.result):
+                    serial_manager.oled.result = None
+        except Exception as exc:
+            log_warning(LOGGER, "OLED", "Canal OLED no disponible: %s" % exc)
+
         # Snapshot para el panel. Solo contiene datos derivados del estado actual;
         # el panel no controla el puerto serie ni calcula la curva térmica.
         if runtime_ipc is not None:
@@ -1187,6 +1212,7 @@ def main():
                     },
                     "daemon": {"state": "running", "version": __version__, "pid": os.getpid()},
                     "mode": CURRENT_MODE,
+                    "oled": serial_manager.oled.snapshot(),
                     "fans": {
                         "fan1": {
                             "temperature_c": t1,

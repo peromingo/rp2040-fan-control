@@ -241,7 +241,7 @@ class CommandsTests(unittest.TestCase):
         self.assertEqual((candidate/'oled_commands.py.sha256').read_text(),digest+'  oled_commands.py\n')
         manifest=json.loads((candidate/'manifest.json').read_text())
         self.assertEqual(manifest['sha256'],digest)
-        self.assertFalse(manifest['installed']); self.assertFalse(manifest['hardware_tested'])
+        self.assertFalse(manifest['installed']); self.assertFalse(manifest['plugin_hardware_tested'])
         tree=ast.parse(builder.ADDON.read_text())
         self.assertFalse(any(isinstance(n,(ast.Import,ast.ImportFrom)) for n in ast.walk(tree)))
         calls={n.func.attr for n in ast.walk(tree) if isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute)}

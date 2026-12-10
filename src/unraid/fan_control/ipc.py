@@ -18,6 +18,7 @@ from typing import Any
 
 ALLOWED_MODES = frozenset({"AUTO", "SILENT", "TURBO"})
 _REQUEST_ID = re.compile(r"^[A-Za-z0-9_-]{8,80}$")
+_OLED_SESSION = re.compile(r"^[0-9a-f]{16}$")
 
 
 class RuntimeIPC:
@@ -29,12 +30,19 @@ class RuntimeIPC:
     """
 
     def __init__(self, runtime_dir: str | os.PathLike[str] = "/var/run/rp2040-fan-control",
-                 request_max_age: int = 30) -> None:
+                 request_max_age: int = 30, channel: str = "mode") -> None:
+        if channel not in ("mode", "oled"):
+            raise ValueError("Canal IPC no permitido.")
+        self.channel = channel
         self.runtime_dir = Path(runtime_dir)
         self.status_path = self.runtime_dir / "status.json"
         self.command_path = self.runtime_dir / "command.json"
         self.result_path = self.runtime_dir / "command-result.json"
         self.seen_path = self.runtime_dir / "seen-requests.json"
+        if channel == "oled":
+            self.command_path = self.runtime_dir / "oled-command.json"
+            self.result_path = self.runtime_dir / "oled-result.json"
+            self.seen_path = self.runtime_dir / "oled-seen-requests.json"
         self.request_max_age = int(request_max_age)
         # A transient result-file error must not silently discard the result.
         # Keep one result in memory and retry it on subsequent control-loop calls.
@@ -91,7 +99,7 @@ class RuntimeIPC:
             return False
 
     def _write_result(self, request_id: str | None, ok: bool, message: str,
-                      applied_mode: str | None = None) -> bool:
+                      applied_mode: str | None = None, extra: dict | None = None) -> bool:
         result: dict[str, Any] = {
             "schema_version": 1,
             "request_id": request_id,
@@ -101,6 +109,8 @@ class RuntimeIPC:
         }
         if applied_mode is not None:
             result["applied_mode"] = applied_mode
+        if extra:
+            result.update(extra)
         # Never overwrite an older unpersisted result with a newer one.
         if self._pending_result is not None:
             if not self.retry_pending_result():
@@ -134,7 +144,7 @@ class RuntimeIPC:
         except (OSError, json.JSONDecodeError, TypeError, ValueError):
             return {}
 
-    def take_mode_request(self) -> dict[str, str] | None:
+    def take_request(self, modes_only: bool = False) -> dict[str, str] | None:
         """Consume one request. Invalid/stale/replayed requests are rejected.
 
         Expected JSON: {"schema_version":1,"request_id":"...",
@@ -172,7 +182,7 @@ class RuntimeIPC:
             candidate_id = request.get("request_id")
             if isinstance(candidate_id, str) and _REQUEST_ID.fullmatch(candidate_id):
                 request_id = candidate_id
-            if request.get("schema_version") != 1:
+            if request.get("schema_version") != 1 or isinstance(request.get("schema_version"), bool):
                 raise ValueError("Versión de comando no admitida.")
             if not request_id:
                 raise ValueError("Identificador de solicitud no válido.")
@@ -188,11 +198,31 @@ class RuntimeIPC:
             age = time.time() - created_at_value
             if age < -5 or age > self.request_max_age:
                 raise ValueError("Solicitud caducada o con hora futura.")
-            if request.get("action") != "set_mode":
+            action = request.get("action")
+            if action == "set_mode" and self.channel == "mode":
+                mode = request.get("mode")
+                if mode not in ALLOWED_MODES:
+                    raise ValueError("Modo no permitido.")
+                validated = {"request_id": request_id, "action": action, "mode": mode}
+            elif action == "set_oled" and self.channel == "oled" and not modes_only:
+                command = request.get("oled_command")
+                session = request.get("oled_session")
+                expected = request.get("expected_wanted")
+                if (not isinstance(command, str) or command not in ("RECOVER", "ON", "OFF")
+                        or not isinstance(session, str) or not _OLED_SESSION.fullmatch(session)
+                        or session == "0" * 16):
+                    raise ValueError("Orden OLED no válida.")
+                if command in ("ON", "OFF") and expected not in ("ON", "OFF"):
+                    raise ValueError("Estado previo OLED no válido.")
+                if set(request) - {"schema_version", "request_id", "created_at", "action",
+                                   "oled_command", "oled_session", "expected_wanted"}:
+                    raise ValueError("Campos OLED no permitidos.")
+                validated = {"request_id": request_id, "action": action,
+                             "oled_command": command, "oled_session": session}
+                if command in ("ON", "OFF"):
+                    validated["expected_wanted"] = expected
+            else:
                 raise ValueError("Acción no permitida.")
-            mode = request.get("mode")
-            if mode not in ALLOWED_MODES:
-                raise ValueError("Modo no permitido.")
             seen = self._load_seen_requests()
             # Keep a bounded replay window across daemon restarts.
             cutoff = time.time() - 300
@@ -205,7 +235,7 @@ class RuntimeIPC:
             # If the replay guard cannot be persisted, fail closed and do not
             # apply the request. The fan-control loop itself remains unaffected.
             self._atomic_json(self.seen_path, seen)
-            return {"request_id": request_id, "action": "set_mode", "mode": mode}
+            return validated
         except (json.JSONDecodeError, ValueError, TypeError, OSError):
             self._write_result(request_id, False, "Solicitud rechazada: formato, vigencia o modo no válido.")
             return None
@@ -214,6 +244,20 @@ class RuntimeIPC:
                 processing_path.unlink()
             except OSError:
                 pass
+
+    def take_mode_request(self) -> dict[str, str] | None:
+        """Legacy mode-only API; rejects OLED rather than handing it to old callers."""
+        return self.take_request(modes_only=True)
+
+    def acknowledge_oled_request(self, result: dict) -> bool:
+        """Persist terminal result; never imply PWM ACK or pixel verification."""
+        rid = result.get("request_id")
+        if not isinstance(rid, str) or not _REQUEST_ID.fullmatch(rid):
+            return False
+        return self._write_result(rid, bool(result["ok"]), result["message"], extra={
+            "action": "set_oled", "oled_command": result["oled_command"],
+            "outcome": result["outcome"],
+        })
 
     def acknowledge_mode_request(self, request_id: str, applied_mode: str,
                                  ok: bool = True, message: str | None = None) -> None:

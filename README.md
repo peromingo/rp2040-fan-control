@@ -212,3 +212,11 @@ están preparadas offline: recuperar, apagar/encender y consultar capacidad/esta
 con confirmación diferenciada y límites de memoria/frecuencia. Pasan 38 pruebas
 CPython y 19 comprobaciones MicroPython Unix con IO artificial. No están instaladas;
 la integración del daemon y los botones de la WebUI siguen pendientes.
+
+El [candidato de plugin 0.8.0-source-rc4-oled-buttons](docs/OLED-PLUGIN-INTEGRATION.md)
+integra Recuperar OLED y Apagar/Encender OLED, con capacidad/estado recientes y
+confirmación por firmware a través del único daemon serie. Su IPC es independiente
+del de los modos de ventilación. No está instalado ni publicado en release/preview;
+con el firmware anterior los controles permanecen deshabilitados. Las órdenes se
+verificaron en RAM por UART, sin observación visual de OFF/ON; el retorno a páginas
+actualizadas, ventiladores regulando y seis discos sí se confirmó.

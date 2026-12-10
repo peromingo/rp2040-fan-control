@@ -127,7 +127,7 @@ def render_plg(payload, root=ROOT):
         blocks.append(block)
     text = ('<?xml version="1.0"?>\n'
             '<PLUGIN name="rp2040-fan-control" author="peromingo" version="' + version + '" launch="Settings/RP2040FanControl" pluginURL="https://raw.githubusercontent.com/peromingo/rp2040-fan-control/source-tree-review/plugin/channels/preview/rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg">\n'
-            '<CHANGES>\nSource-built review candidate: JSON and serial configuration, live WebUI, protected instance locking, persistent Python selection, opt-in startup restoration, per-install rollback snapshots and bundled MIT/BSD licenses. Firmware does not return serial ACK.\n</CHANGES>\n'
+            '<CHANGES>\nSource-built review candidate: JSON and serial configuration, live WebUI, protected instance locking, persistent Python selection, opt-in startup restoration, per-install rollback snapshots and bundled MIT/BSD licenses. Thermal packets retain write-only status; capable firmware confirms optional OLED operations.\n</CHANGES>\n'
             '<FILE Run="/bin/bash"><INLINE><![CDATA[' + blocks[0] + ']]></INLINE></FILE>\n'
             '<FILE Run="/bin/bash" Method="remove"><INLINE><![CDATA[' + blocks[1] + ']]></INLINE></FILE>\n</PLUGIN>\n')
     return text.encode(), blocks

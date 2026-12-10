@@ -16,10 +16,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST'
 $statusFile = '/var/run/rp2040-fan-control/status.json';
 $commandFile = '/var/run/rp2040-fan-control/command.json';
 $resultFile = '/var/run/rp2040-fan-control/command-result.json';
+$oledCommandFile = '/var/run/rp2040-fan-control/oled-command.json';
+$oledResultFile = '/var/run/rp2040-fan-control/oled-result.json';
+$trackedKind = 'mode';
 $varIniFile = '/var/local/emhttp/var.ini';
 $allowedModes = ['AUTO', 'SILENT', 'TURBO'];
 $error = null;
 $notice = null;
+$noticeError = false;
 $submittedRequestId = '';
 $modeReturnUrl = null;
 
@@ -63,6 +67,25 @@ function rp2040_helper_action(string $action, ?array $payload = null): array {
     $code = proc_close($proc);
     if ($code !== 0) return [false, 'La operación falló. Comprueba el registro del plugin.' . ($stderr !== '' ? ' ' . trim($stderr) : '')];
     return [true, trim((string)$stdout) !== '' ? trim((string)$stdout) : 'Operación completada.'];
+}
+
+function rp2040_oled_controls(?array $status, bool $ready): array {
+    $o = is_array($status['oled'] ?? null) ? $status['oled'] : [];
+    $serial = is_array($status['serial'] ?? null) ? $status['serial'] : [];
+    $age = $o['age_seconds'] ?? null;
+    $snapshotAge = is_numeric($status['timestamp'] ?? null) ? max(0, microtime(true) - (float)$status['timestamp']) : INF;
+    $known = $ready && ($status['daemon']['state'] ?? '') === 'running'
+        && ($serial['connected'] ?? false) === true && ($serial['fail_safe'] ?? true) === false
+        && ($o['supported'] ?? false) === true && ($o['fresh'] ?? false) === true
+        && is_numeric($age) && (float)$age >= 0 && (float)$age + $snapshotAge <= 15
+        && is_string($o['session'] ?? null) && preg_match('/^[a-f0-9]{16}$/D', $o['session'])
+        && $o['session'] !== str_repeat('0', 16)
+        && in_array($o['wanted'] ?? '', ['ON', 'OFF'], true);
+    return ['recover' => $known && ($o['can_recover'] ?? false) === true,
+            'power' => $known && ($o['can_power'] ?? false) === true && ($o['alert_active'] ?? true) === false,
+            'session' => $known ? $o['session'] : '',
+            'wanted' => $known ? $o['wanted'] : '',
+            'powered' => $known ? ($o['powered'] ?? 'UNKNOWN') : 'UNKNOWN'];
 }
 
 /* Unraid validates csrf_token at the request gateway before loading this page. */
@@ -109,26 +132,49 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             }
         }
     } else {
+        $isOled = $action === 'set_oled';
+        $trackedKind = $isOled ? 'oled' : 'mode';
+        $publishCommandFile = $isOled ? $oledCommandFile : $commandFile;
         $mode = strtoupper((string)($_POST['mode'] ?? ''));
-        if (!in_array($mode, $allowedModes, true)) {
+        $oledCommand = (is_string($_POST['oled_command'] ?? null) ? $_POST['oled_command'] : '');
+        $oledSession = (is_string($_POST['oled_session'] ?? null) ? $_POST['oled_session'] : '');
+        $expectedWanted = (is_string($_POST['expected_wanted'] ?? null) ? $_POST['expected_wanted'] : '');
+        $latest = $isOled ? rp2040_read_json($statusFile) : null;
+        $latestAge = is_numeric($latest['timestamp'] ?? null) ? microtime(true) - (float)$latest['timestamp'] : null;
+        $oledAllowed = rp2040_oled_controls($latest, $latestAge !== null && $latestAge >= -5 && $latestAge <= 10
+            && (rp2040_helper_json('status')['state'] ?? '') === 'running');
+        if (!in_array($action, ['set_mode', 'set_oled'], true)) {
+            http_response_code(400); $error = 'Operación no permitida.';
+        } elseif ($isOled && (!in_array($oledCommand, ['RECOVER', 'ON', 'OFF'], true)
+            || !($oledCommand === 'RECOVER' ? $oledAllowed['recover'] : $oledAllowed['power'])
+            || $oledSession !== $oledAllowed['session']
+            || ($oledCommand !== 'RECOVER' && ($expectedWanted !== $oledAllowed['wanted']
+                || $oledCommand === $expectedWanted)))) {
+            http_response_code(409); $error = 'La operación OLED no está disponible o su estado cambió; actualiza la página.';
+        } elseif (!$isOled && !in_array($mode, $allowedModes, true)) {
             http_response_code(400); $error = 'Modo solicitado no válido.';
-        } elseif (!is_dir(dirname($commandFile)) || !is_writable(dirname($commandFile))) {
+        } elseif (!is_dir(dirname($publishCommandFile)) || !is_writable(dirname($publishCommandFile))) {
             http_response_code(503); $error = 'El canal IPC no está disponible. Comprueba que el daemon está iniciado.';
-        } elseif (is_file($commandFile)) {
+        } elseif (is_file($publishCommandFile)) {
             http_response_code(409); $error = 'Ya hay una solicitud pendiente. Espera a que el daemon la procese.';
         } else {
             try {
                 $requestId = bin2hex(random_bytes(16));
-                $request = ['schema_version' => 1, 'request_id' => $requestId, 'created_at' => microtime(true), 'action' => 'set_mode', 'mode' => $mode];
+                $request = ['schema_version' => 1, 'request_id' => $requestId, 'created_at' => microtime(true), 'action' => $isOled ? 'set_oled' : 'set_mode'];
+                if ($isOled) {
+                    $request['oled_command'] = $oledCommand;
+                    $request['oled_session'] = $oledSession;
+                    if ($oledCommand !== 'RECOVER') $request['expected_wanted'] = $expectedWanted;
+                } else $request['mode'] = $mode;
                 $encoded = json_encode($request, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-                $tmp = tempnam(dirname($commandFile), '.command-');
+                $tmp = tempnam(dirname($publishCommandFile), '.command-');
                 if ($tmp === false) throw new RuntimeException('No se pudo crear el archivo temporal.');
                 $written = file_put_contents($tmp, $encoded . "\n", LOCK_EX);
                 if ($written === false || $written !== strlen($encoded . "\n")) { @unlink($tmp); throw new RuntimeException('No se pudo escribir la solicitud.'); }
                 @chmod($tmp, 0640);
-                if (!@link($tmp, $commandFile)) {
+                if (!@link($tmp, $publishCommandFile)) {
                     @unlink($tmp);
-                    if (is_file($commandFile)) { http_response_code(409); $error = 'Ya hay una solicitud pendiente. Espera a que el daemon la procese.'; }
+                    if (is_file($publishCommandFile)) { http_response_code(409); $error = 'Ya hay una solicitud pendiente. Espera a que el daemon la procese.'; }
                     else throw new RuntimeException('No se pudo publicar la solicitud IPC.');
                 } else @unlink($tmp);
                 if ($error === null) {
@@ -137,7 +183,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                     if (!is_string($pagePath) || !preg_match('~^/(?:Settings|Utilities)/RP2040FanControl$~D', $pagePath)) {
                         $pagePath = '/Settings/RP2040FanControl';
                     }
-                    $modeReturnUrl = $pagePath . '?request_id=' . rawurlencode($requestId);
+                    $modeReturnUrl = $pagePath . '?request_id=' . rawurlencode($requestId) . ($isOled ? '&request_kind=oled' : '');
                     // Unraid owns the outer response. Always render the included page;
                     // its local GET navigation below completes the form without exiting
                     // midway through the surrounding renderer or relying on HTTP headers.
@@ -149,7 +195,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 }
 
 $status = rp2040_read_json($statusFile);
-$result = rp2040_read_json($resultFile);
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') $trackedKind = ($_GET['request_kind'] ?? '') === 'oled' ? 'oled' : 'mode';
+$result = rp2040_read_json($trackedKind === 'oled' ? $oledResultFile : $resultFile);
 $requestIdFromQuery = $submittedRequestId;
 if ($requestIdFromQuery === '' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
     $requestIdFromQuery = (string)($_GET['request_id'] ?? '');
@@ -157,9 +204,10 @@ if ($requestIdFromQuery === '' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET
 if (!preg_match('/^[a-f0-9]{32}$/D', $requestIdFromQuery)) $requestIdFromQuery = '';
 if ($requestIdFromQuery !== '' && preg_match('/^[a-f0-9]{32}$/', $requestIdFromQuery)) {
     if (is_array($result) && ($result['request_id'] ?? '') === $requestIdFromQuery) {
-        $notice = (bool)($result['ok'] ?? false)
+        $noticeError = ($result['ok'] ?? false) !== true;
+        $notice = ($result['action'] ?? '') === 'set_oled' ? (string)($result['message'] ?? 'Resultado OLED no disponible.') : ((bool)($result['ok'] ?? false)
             ? 'Modo aceptado por el daemon y transmitido por serie: ' . (string)($result['applied_mode'] ?? '') . '. El firmware actual no devuelve ACK.'
-            : 'El daemon rechazó la solicitud: ' . (string)($result['message'] ?? 'sin detalles') . '.';
+            : 'El daemon rechazó la solicitud: ' . (string)($result['message'] ?? 'sin detalles') . '.');
     } else {
         $notice = 'Solicitud enviada. Esperando confirmación del daemon; el cambio todavía no está confirmado.';
     }
@@ -183,6 +231,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && ($_GET['rp2040_live'] ?? 
         'fresh' => $statusFresh,
         'controls' => $statusFresh && $csrfToken !== '' && is_dir(dirname($commandFile)) && is_writable(dirname($commandFile)),
         'service' => (string)($liveService['state'] ?? 'unavailable'),
+        'oled_controls' => rp2040_oled_controls($status, $statusFresh && $csrfToken !== '' && is_writable(dirname($oledCommandFile)) && ($liveService['state'] ?? '') === 'running'),
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     exit;
 }
@@ -190,6 +239,7 @@ $controlsEnabled = $statusFresh && $csrfToken !== '' && is_dir(dirname($commandF
 $currentMode = (string)($status['mode'] ?? '');
 $serviceInfo = rp2040_helper_json('status');
 $serviceState = (string)($serviceInfo['state'] ?? 'unavailable');
+$oledControls = rp2040_oled_controls($status, $controlsEnabled && $serviceState === 'running');
 $inventory = rp2040_helper_json('inventory');
 $config = rp2040_helper_json('get-config');
 $serialConfig = rp2040_helper_json('serial-config');
@@ -235,7 +285,7 @@ foreach (['fan1', 'fan2'] as $fanKey) {
   <p>Estado y modos del controlador. El daemon Python conserva el control térmico y la comunicación con el RP2040.</p>
 
   <?php if ($error !== null): ?><div class="alert alert-danger"><?= rp2040_h($error) ?></div><?php endif; ?>
-  <?php if ($notice !== null): ?><div class="alert alert-info" data-live="command-result" role="status"><?= rp2040_h($notice) ?></div><?php endif; ?>
+  <?php if ($notice !== null): ?><div class="alert <?= $noticeError ? 'alert-danger' : 'alert-info' ?>" data-live="command-result" role="status"><?= rp2040_h($notice) ?></div><?php endif; ?>
   <div class="rp2040-layout">
   <div class="panel panel-default rp2040-card">
     <div class="panel-heading">Servicio del daemon</div>
@@ -370,6 +420,24 @@ foreach (['fan1', 'fan2'] as $fanKey) {
 
   </div>
   <div class="panel panel-default rp2040-card">
+    <div class="panel-heading">Pantalla OLED</div>
+    <div class="panel-body">
+      <p>Estado confirmado: <strong data-live="oled-powered"><?= rp2040_h($oledControls['powered'] === 'ON' ? 'Encendida' : ($oledControls['powered'] === 'OFF' ? 'Apagada' : 'Desconocido')) ?></strong></p>
+      <p data-live="oled-info"><?= $oledControls['session'] !== '' ? 'Las operaciones conservan el control de los ventiladores y no reinician la placa.' : 'Controles deshabilitados: el firmware no ha confirmado capacidad o estado OLED reciente.' ?></p>
+      <?php foreach (['RECOVER', 'POWER'] as $oledButton): ?>
+        <form method="post" action="" style="display:inline-block; margin:0 8px 8px 0;" data-oled-form="<?= $oledButton ?>">
+          <input type="hidden" name="csrf_token" value="<?= rp2040_h($csrfToken) ?>">
+          <input type="hidden" name="operation" value="set_oled">
+          <input type="hidden" name="oled_command" value="<?= $oledButton === 'RECOVER' ? 'RECOVER' : ($oledControls['wanted'] === 'OFF' ? 'ON' : 'OFF') ?>">
+          <input type="hidden" name="oled_session" value="<?= rp2040_h($oledControls['session']) ?>">
+          <input type="hidden" name="expected_wanted" value="<?= rp2040_h($oledControls['wanted']) ?>">
+          <button class="btn btn-default" data-oled-command="<?= $oledButton ?>" type="submit" <?= ($oledButton === 'RECOVER' ? !$oledControls['recover'] : !$oledControls['power']) ? 'disabled' : '' ?>><?= $oledButton === 'RECOVER' ? 'Recuperar OLED' : ($oledControls['wanted'] === 'OFF' ? 'Encender OLED' : 'Apagar OLED') ?></button>
+        </form>
+      <?php endforeach; ?>
+      <p class="text-muted">Recuperar conserva el apagado. El firmware confirma la operación, pero no puede comprobar los píxeles visibles. Las alertas térmicas tienen prioridad.</p>
+    </div>
+  </div>
+  <div class="panel panel-default rp2040-card">
     <div class="panel-heading">Modo de ventilación</div>
     <div class="panel-body">
       <p>Selecciona un modo. El daemon confirma la escritura serie; el firmware actual no devuelve ACK.</p>
@@ -393,13 +461,36 @@ window.location.replace(<?= json_encode($modeReturnUrl, JSON_HEX_TAG | JSON_HEX_
 (function(){
   const root=document.querySelector('.rp2040-fan-control'); if(!root)return;
   const trackedRequestId=<?= json_encode($requestIdFromQuery, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) ?>;
-  const endpoint='/plugins/rp2040-fan-control/pages/index.php?rp2040_live=1'+(trackedRequestId?'&request_id='+encodeURIComponent(trackedRequestId):'');
+  const endpoint='/plugins/rp2040-fan-control/pages/index.php?rp2040_live=1'+(trackedRequestId?'&request_id='+encodeURIComponent(trackedRequestId):'')+<?= json_encode($trackedKind === 'oled' ? '&request_kind=oled' : '') ?>;
   const put=(key,value)=>{const el=root.querySelector('[data-live="'+key+'"]');if(el)el.textContent=value==null||value===''?'—':String(value)};
   const fmtTemp=v=>typeof v==='number'?v.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1})+' °C':'—';
   const fmtVal=(v,s='')=>v==null?'—':String(v)+s;
+  function disableOled(){root.querySelectorAll('[data-oled-command]').forEach(b=>b.disabled=true)}
+  function oledUnavailable(){disableOled();put('oled-powered','Desconocido');put('oled-info','No se puede actualizar el estado; controles OLED deshabilitados.')}
+  function updateOled(data,s){
+    const o=s.oled||{},gate=data.oled_controls||{},age=Date.now()/1000-Number(s.timestamp||0);
+    const fresh=data.fresh===true&&age>=-5&&age<=10&&typeof o.age_seconds==='number'&&o.age_seconds>=0&&o.age_seconds+Math.max(0,age)<=15;
+    const powered=fresh?gate.powered:'UNKNOWN';
+    put('oled-powered',powered==='ON'?'Encendida':powered==='OFF'?'Apagada':'Desconocido');
+    put('oled-info',!fresh?'Estado caducado; controles OLED deshabilitados.':!gate.session?'Sin capacidad o estado OLED confirmado por el firmware.':o.pending?'Operación OLED en curso.':o.alert_active?'Alerta térmica activa; encendido/apagado deshabilitado.':'Control OLED disponible sin reiniciar la placa.');
+    root.querySelectorAll('[data-oled-form]').forEach(form=>{
+      const power=form.dataset.oledForm==='POWER',button=form.querySelector('button');
+      form.elements.oled_session.value=fresh?(gate.session||''):'';
+      form.elements.expected_wanted.value=gate.wanted||'';
+      form.elements.oled_command.value=power?(gate.wanted==='OFF'?'ON':'OFF'):'RECOVER';
+      if(power)button.textContent=gate.wanted==='OFF'?'Encender OLED':'Apagar OLED';
+      button.disabled=!fresh||!(power?gate.power:gate.recover);
+    });
+    if(trackedRequestId&&o.pending&&o.pending.request_id===trackedRequestId){
+      const notice=root.querySelector('[data-live="command-result"]');
+      if(notice)notice.textContent=o.pending.phase==='accepted'?'OLED: petición aceptada por el firmware; esperando final.':'OLED: petición pendiente; todavía no confirmada.';
+    }
+  }
+  root.querySelectorAll('[data-oled-form]').forEach(form=>form.addEventListener('submit',()=>disableOled()));
   async function update(){try{
-    const response=await fetch(endpoint,{cache:'no-store',credentials:'same-origin'});if(!response.ok)return;
+    const response=await fetch(endpoint,{cache:'no-store',credentials:'same-origin'});if(!response.ok){oledUnavailable();return}
     const data=await response.json(),s=data.status||{},serial=s.serial||{},fans=s.fans||{},daemon=s.daemon||{};
+    updateOled(data,s);
     const result=data.command_result;
     if(trackedRequestId&&result&&result.request_id===trackedRequestId){
       const notice=root.querySelector('[data-live="command-result"]');
@@ -414,7 +505,7 @@ window.location.replace(<?= json_encode($modeReturnUrl, JSON_HEX_TAG | JSON_HEX_
     let stale=root.querySelector('[data-live="stale"]');if(!data.fresh&&!stale){stale=document.createElement('div');stale.className='alert alert-warning';stale.dataset.live='stale';stale.textContent='El estado no está disponible o lleva más de 10 segundos sin actualizarse. Los controles de modo quedan deshabilitados.';root.querySelector('h2').after(stale)}else if(data.fresh&&stale)stale.remove();
     let warnings=root.querySelector('[data-live="warnings"]');const all=[];Object.entries(s.source_warnings||{}).forEach(([fan,items])=>(items||[]).forEach(item=>all.push((fan==='fan1'?'FAN1':'FAN2')+': '+item)));
     if(all.length){if(!warnings){warnings=document.createElement('div');warnings.className='alert alert-warning';warnings.dataset.live='warnings';root.querySelector('.rp2040-status-layout').prepend(warnings)}warnings.innerHTML='<strong>Advertencias de fuentes térmicas</strong><ul>'+all.map(x=>'<li>'+x.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</li>').join('')+'</ul><p>Las fuentes restantes con lecturas válidas siguen regulando el ventilador. Si no queda ninguna fuente válida, se ordena el 100 %.</p>'}else if(warnings)warnings.remove();
-  }catch(e){console.error('RP2040 Fan Control: fallo al actualizar el estado',e)}}
+  }catch(e){oledUnavailable();console.error('RP2040 Fan Control: fallo al actualizar el estado',e)}}
   update();window.setInterval(update,5000);
 })();
 </script>

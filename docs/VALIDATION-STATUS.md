@@ -112,3 +112,17 @@ CONNECTED y command_percent siguen siendo estado/órdenes host, sin ACK térmico
 ni RPM. La incidencia inicial de ejecución fallida y la posterior recuperación
 quedan en [OLED-RECOVERY.md](OLED-RECOVERY.md). No se publicó la aplicación privada,
 no cambió el PLG ni se promocionó un canal de distribución.
+
+## Candidato de botones OLED, 2026-12-10
+
+La [integración RC4](OLED-PLUGIN-INTEGRATION.md) añade recuperación y apagado/
+encendido por daemon, capacidad/sesión, resultados explícitos y canales IPC
+separados. Construido como candidato nuevo, conservando RC3 retenido y preview.
+No se ha instalado en los servidores ni probado dentro de la WebUI real.
+
+La prueba UART de oled-controls-rc1 en RAM pasó OFF, RECOVER apagada, ON y RECOVER
+encendida, con estado final listo y apagado conservado por protocolo. El mantenedor
+no observó físicamente el OFF/ON; esa parte no se marca completada. Sí confirmó
+páginas actualizadas y ventiladores regulando tras volver al firmware instalado.
+Se verificaron seis discos y main.py persistente sin cambios. Firmware con órdenes
+persistente, validación de botones en Unraid y observación visual siguen pendientes.

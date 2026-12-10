@@ -1,9 +1,10 @@
 # Órdenes OLED 0.1.0-oled-controls-rc1
 
-Fecha: 2026-12-10. **Candidato preparado offline, no instalado ni probado en placa.**
+Fecha: 2026-12-10. **Ensayo UART en RAM completado en una placa, sin instalación persistente.**
 Se añade sobre la aplicación privada que ya contiene el adaptador exacto
 [oled-recovery-rc1](../oled-recovery-rc1/README.md). No combina identity o safety,
-no cambia el firmware público histórico, el daemon, la WebUI ni el PLG vigente.
+no cambia el firmware público histórico ni el PLG vigente. El candidato RC4
+añade daemon/WebUI para estas órdenes; su instalación y prueba reales siguen pendientes.
 
 ## Órdenes y confirmación
 
@@ -132,14 +133,18 @@ parser legado del host y conservación AST/temporizador térmico en fixture púb
 y periféricos artificiales. No son una prueba real de I2C, USB CDC de la RP2040,
 memoria disponible ni latencias del programa completo. La CI repite ambas fases.
 
-Pendiente: revisión y ensayo RAM durante mantenimiento, medición en placa y prueba
-del botón físico; después protocolo del daemon, IPC/WebUI, instalación y candidato
-PLG. No enviar estas órdenes desde una segunda aplicación serie con el array
+Pendiente: observación visual de OFF/ON, medición ampliada y botón físico;
+instalación y prueba real del candidato de plugin con su daemon/IPC/WebUI. No enviar estas órdenes desde una segunda aplicación serie con el array
 activo. Ninguno de los botones nuevos está disponible en el plugin instalado.
 
 El [ensayo RAM y cliente de mantenimiento](../../../docs/OLED-CONTROLS.md) están
 preparados con diez regresiones de serie/periféricos artificiales. Usan bloqueo
 compartido con el daemon, tramas de mantenimiento al 100 % y verificación de
-aceptación/final de cada orden. Su ejecución real sigue pendiente; no se atribuyen
+aceptación/final de cada orden. La ejecución UART RAM posterior se registra a continuación; no se atribuyen
 resultados del adaptador anterior a estas nuevas órdenes. Las propuestas de
 [gráficos/animaciones](../../../docs/OLED-VISUALS.md) se mantienen independientes.
+
+Resultado RAM real: OFF/RECOVER apagada/ON/RECOVER encendida confirmados por serie;
+se preservó apagado por estado del firmware, sin observación visual de OFF/ON.
+USB coincidente y main.py persistente sin cambios; retorno a seis discos, daemon,
+páginas actualizadas y ventiladores regulando. Véase [evidencia y límites](../../../docs/OLED-CONTROLS.md).
