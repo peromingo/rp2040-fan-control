@@ -2,8 +2,9 @@
 
 Fecha: 2026-12-10. **Preparado offline; no instalado ni aprobado para la placa.**
 26 pruebas CPython y 16 comprobaciones del módulo en MicroPython 1.29.0 Unix con
-I2C/reset simulados. No se ha ejecutado el programa privado completo ni el bus
-real del RP2040. Es independiente de identity-rc1 y safety-rc1/rc2; no cambia el PLG.
+I2C/reset simulados. El primer arranque completo en RAM en RP2040 fue observado con
+páginas actualizándose, ventiladores girando y seis discos recuperados. La
+recuperación automática/manual en hardware y sus tiempos siguen pendientes. Es independiente de identity-rc1 y safety-rc1/rc2; no cambia el PLG.
 
 ## Decisión: automático y manual como complemento
 
@@ -96,3 +97,8 @@ programa original mientras se prepara esta ampliación.
 
 Contrato de timeout SCL y ACK de writeto: [documentación oficial de MicroPython
 1.29.0](https://docs.micropython.org/en/v1.29.0/library/machine.I2C.html).
+
+La [evidencia del primer arranque en RAM](../../../docs/OLED-RECOVERY.md) no
+modificó main.py en flash ni instala el candidato permanentemente. La siguiente
+comprobación física está preparada como procedimiento separado de mantenimiento;
+no se usa como mecanismo del futuro botón con el array activo.

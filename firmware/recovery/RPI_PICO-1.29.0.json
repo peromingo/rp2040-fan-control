@@ -58,8 +58,10 @@
   "storage_identity_wait_implemented": true,
   "storage_identity_wait_path": "tools/wait_for_storage.py",
   "storage_identity_wait_simulated_tests": 24,
-  "storage_identity_wait_hardware_verified": false,
+  "storage_identity_wait_hardware_verified": true,
   "storage_identity_wait_wrapper_integrated": false,
   "storage_identity_wait_version": "0.1.1",
-  "storage_identity_wait_virtual_zram_sysfs_fix": true
+  "storage_identity_wait_virtual_zram_sysfs_fix": true,
+  "storage_identity_wait_hardware_scope": "Capture and before/after full OLED RAM startup; six disks, STOPPED and fresh daemon in three samples; not a universal storage-fault qualification.",
+  "storage_identity_wait_ram_trial_block_verified": true
 }

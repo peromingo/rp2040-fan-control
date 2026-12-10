@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.1.0-oled-recovery-rc1",
-  "status": "offline-and-unix-micropython-simulated-not-board-qualified",
+  "status": "initial-ram-trial-observed-recovery-qualification-pending",
   "addon": "oled_recovery.py",
   "sha256": "34b221ecf3c9dce9703879d15f3feb7b47502f887d7ec789bf33dce36a8122d9",
   "builder": "tools/prepare_oled_candidate.py",
@@ -11,11 +11,16 @@
   "original_base_ast_preserved": true,
   "installed": false,
   "private_base_published": false,
-  "hardware_tested": false,
-  "real_i2c_tested": false,
+  "hardware_tested": true,
+  "real_i2c_tested": true,
   "plugin_button_implemented": false,
   "uart_recovery_command_implemented": false,
   "manual_owner_loop_api_implemented": true,
   "hardware_wdt_enabled": false,
-  "plg_modified": false
+  "plg_modified": false,
+  "hardware_test_scope": "Initial full candidate RAM startup with live pages, spinning fans and restored disk readiness; fault recovery and timing qualification pending.",
+  "initial_ram_trial_date": "2026-12-10",
+  "persistent_main_modified": false,
+  "hardware_fault_recovery_tested": false,
+  "device_check_procedure_simulated_tests": 3
 }

@@ -62,3 +62,32 @@ La CI ejecuta las mismas pruebas. Fuente MicroPython fijada al commit usado para
 identity-rc1; no se modifica el intérprete ni se distribuye su ejecutable. Próximo
 gate: revisión del candidato y una sesión de mantenimiento acordada para validarlo
 físicamente antes de ofrecer recuperación desde la WebUI con el array activo.
+
+## Primer arranque del candidato en RAM, 2026-12-10
+
+Tras corregir el zram virtual, wait_for_storage 0.1.1 capturó los seis discos y
+confirmó STOPPED, daemon reciente y tres muestras estables en 4,02 s. Se verificaron
+las herramientas, el manifiesto privado y el main.py original leído de la placa.
+Con el daemon detenido se ordenó PWM máximo y se ejecutó el candidato completo
+mediante mpremote resume run --no-follow desde RAM, sin copiarlo a la flash.
+Se arrancó el daemon y la espera posterior confirmó seis discos, sin ausentes o
+adicionales, STOPPED y tres muestras estables en 8,03 s. El usuario confirmó páginas
+normales actualizándose y ventiladores girando. El main.py persistente sigue siendo
+el original; no se infiere cualificación de fallos o de tiempos por este arranque.
+
+La [comprobación de dispositivo](../tools/check_oled_recovery_on_device.py) prepara
+la siguiente fase: con array detenido y daemon parado, la entrada REPL interrumpe
+el candidato y se ordena PWM máximo en ambos canales. Exige la versión del adaptador
+esperada; solicita recuperación manual, inyecta una excepción software en el bus
+sin desconectar nada y espera el backoff real de 30 s y un frame completo con ACK.
+Después comprueba recuperación conservando apagado y vuelta a encendido. Lee los
+niveles SATA/PWM y el instante de última trama antes/después, sin escribir GPIO14/24
+ni renovar el watchdog térmico. Los niveles coincidentes al final no sustituyen a
+una medida eléctrica continua. Tampoco simula un fallo de alimentación o cable.
+
+Tres regresiones del procedimiento con periféricos artificiales validan el flujo,
+rechazo de versión incorrecta y fallo PWM intentando ambos canales. La ejecución
+física de esta siguiente comprobación sigue pendiente. Se necesita un indicador
+explícito de mantenimiento para ejecutar el archivo; no debe instalarse como main.py,
+usarse con array activo ni incorporarse al botón del plugin. El host debe verificar
+STOPPED y propiedad exclusiva del puerto; el indicador no detecta el array por sí mismo.

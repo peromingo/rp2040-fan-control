@@ -100,3 +100,12 @@ como disk, zram configurado, nombres semejantes, rutas físicas, sysfs ausente o
 roto, discos físicos de tamaño cero y un inventario compuesto solo por zram.
 No se publican las series/WWN ni la referencia de producción. La captura y espera
 completas deben repetirse en el host antes de interrumpir el daemon.
+
+## Captura y espera comprobadas en Unraid, 2026-12-10
+
+La revisión 0.1.1 capturó seis discos y completó tres muestras estables en
+4,02 s. Después del primer arranque OLED en RAM, la misma referencia completó
+la espera de seis discos, STOPPED y daemon reciente en 8,03 s, sin ausentes o
+adicionales. Se cierra esa captura/espera real observada, no todas las pruebas de
+desconexión o almacenamiento. El bloque RAM invocó la herramienta; no se modifica
+por ello el instalador ni se arranca el array automáticamente.

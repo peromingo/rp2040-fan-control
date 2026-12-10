@@ -91,8 +91,8 @@ con el botón físico. El paso 5 sigue en curso por la restauración escrita pen
 | 5.4 | BOOTSEL por software y copia completa | Completado: entrada desde MicroPython, flash completa leída/verificada, copia externa inspeccionada y retorno al programa. |
 | 5.5 | BOOTSEL independiente del intérprete | Completado: botón físico de la X4 detectado sin orden REPL, retorno por picotool y recuperación del servicio el 2026-11-30. |
 | 5.6 | Probar restauración por escritura | Completado el 2026-12-03: lectura previa idéntica, carga verificada, segunda lectura idéntica y retorno; recuperación posterior de los discos confirmada. |
-| 5.7 | Esperar recuperación de almacenamiento | Herramienta preparada con 24 pruebas simuladas; espera por identidad persistente, STOPPED y daemon reciente. Captura/espera real en Unraid pendiente. |
-| 5.8 | Recuperación aislada de OLED | OLED original recuperada manualmente; candidato oled-recovery-rc1 preparado con 26 pruebas CPython y 16 checks MicroPython Unix simulados. Instalación, I2C real, tiempos y botón del plugin pendientes. |
+| 5.7 | Esperar recuperación de almacenamiento | Herramienta preparada con 24 pruebas simuladas; espera por identidad persistente, STOPPED y daemon reciente. Captura y espera reales comprobadas en el primer ensayo OLED en RAM; integración general y otros escenarios pendientes. |
+| 5.8 | Recuperación aislada de OLED | OLED original recuperada manualmente; candidato oled-recovery-rc1 preparado con 26 pruebas CPython y 16 checks MicroPython Unix simulados. Primer arranque completo en RAM observado; recuperación ante fallo, tiempos, instalación permanente y botón del plugin pendientes. |
 
 Estos resultados no instalan el candidato safety ni habilitan WDT de hardware.
 La revisión física de placa y las garantías eléctricas de reset/SATA siguen sin
@@ -153,3 +153,8 @@ El primer intento de captura de discos en Unraid se canceló por zram0 tipado
 como disk. La [herramienta 0.1.1](STORAGE-READINESS.md) comprueba su ruta virtual
 en sysfs antes de excluirlo; 24 pruebas simuladas, validación de captura/espera
 completas pendiente. Daemon activo y candidato OLED todavía sin ejecutar.
+
+El primer arranque OLED en RAM del 2026-12-10 recuperó páginas, ventiladores y
+seis discos con la espera 0.1.1. La comprobación de recuperación en dispositivo
+está preparada y tiene tres regresiones artificiales; su ejecución real sigue
+pendiente. Véase [OLED-RECOVERY.md](OLED-RECOVERY.md).
