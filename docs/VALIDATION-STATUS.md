@@ -1,6 +1,6 @@
 # Estado de validación y tareas pendientes
 
-Actualizado: 2026-11-27. Candidato de referencia actual: **0.8.0-source-rc3**, con pruebas funcionales manuales en dos entornos. RC2 continúa publicada como [prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc2) y en el canal preview. La evidencia RC2 se conserva como histórico separado; este documento no promociona RC3 a estable.
+Actualizado: 2026-12-10. Candidato de referencia actual: **0.8.0-source-rc3**, con pruebas funcionales manuales en dos entornos. RC2 continúa publicada como [prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc2) y en el canal preview. La evidencia RC2 se conserva como histórico separado; este documento no promociona RC3 a estable.
 
 ## Alcance de la evidencia
 
@@ -28,7 +28,9 @@ El [informe de RC3](VALIDATION-RC3.md) registra las comprobaciones manuales de n
 
 La [CI de push](https://github.com/peromingo/rp2040-fan-control/actions/runs/43328020604) y la [CI de PR](https://github.com/peromingo/rp2040-fan-control/actions/runs/43328028406) del candidato RC3 fueron correctas: 98 pruebas por entorno Python 3.11/3.12, PHP/shell, auditorías, construcción reproducible y arranque simulado. Debe comprobarse la CI de cada nueva revisión.
 
-El firmware sigue siendo el de referencia; su candidato de corrección y los ensayos físicos aplazados permanecen pendientes. La instalación limpia comprobada corresponde a RC2, no se atribuye automáticamente a RC3. El orden de trabajo está en [ROADMAP.md](ROADMAP.md).
+La unidad con hardware ejecuta ahora el candidato OLED instalado y comprobado el
+2026-12-10; la [evidencia OLED](OLED-RECOVERY.md) registra su alcance. Los candidatos
+safety e identity y los ensayos físicos aplazados siguen separados y pendientes. La instalación limpia comprobada corresponde a RC2, no se atribuye automáticamente a RC3. El orden de trabajo está en [ROADMAP.md](ROADMAP.md).
 
 ## Comprobaciones automáticas de RC2 (histórico)
 
@@ -93,3 +95,20 @@ Consulta también la [lista de tareas de publicación](PUBLICATION-CHECKLIST.md)
 ## Seguimiento
 
 [ROADMAP.md](ROADMAP.md) conserva la tabla de pasos y estados. Los resultados manuales de RC3 se documentan en [VALIDATION-RC3.md](VALIDATION-RC3.md); no se extrapolan a escenarios físicos o candidatos que aún no se han probado.
+
+## Incremento OLED, 2026-12-10
+
+- [x] Recuperación manual y automática ante excepción I2C inyectada en la placa.
+- [x] Recuperación respetando el apagado y posterior encendido.
+- [x] Comparación antes/después de PWM, niveles SATA, instante térmico y topología USB.
+- [x] Instalación persistente con copia del original y lectura de verificación.
+- [x] Reinicio MCU con arranque desde main.py; páginas actualizadas y ventiladores regulando confirmados por el mantenedor.
+- [x] Seis discos presentes y tres muestras estables con daemon reciente tras el reinicio.
+- [ ] Observación prolongada con array activo y fallo eléctrico real.
+- [ ] Controles del plugin: recuperar y apagar/encender, por daemon y protocolo confirmado.
+
+Las comparaciones de extremos no miden señales eléctricas de forma continua.
+CONNECTED y command_percent siguen siendo estado/órdenes host, sin ACK térmico
+ni RPM. La incidencia inicial de ejecución fallida y la posterior recuperación
+quedan en [OLED-RECOVERY.md](OLED-RECOVERY.md). No se publicó la aplicación privada,
+no cambió el PLG ni se promocionó un canal de distribución.

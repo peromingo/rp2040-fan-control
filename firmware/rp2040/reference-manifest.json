@@ -11,16 +11,16 @@
     "boot_file_inventory_verified": true,
     "recovery_on_actual_board_verified": false,
     "application_continuity": {
-      "basis": "fresh readback supersedes prior declaration; current application differs from historical reference",
-      "confirmed_date": "2026-11-27",
+      "basis": "OLED recovery addition installed over private application; stored main.py readback verified and automatic boot after MCU reset observed. Historical public main.py remains unchanged.",
+      "confirmed_date": "2026-12-10",
       "fresh_device_readback": true
     },
     "micropython_build": "RPI_PICO",
     "micropython_build_date": "2026-08-24",
     "root_boot_py_present": false,
     "current_main_matches_historical_reference": false,
-    "current_main_bytes": 27650,
-    "readback_date": "2026-11-27",
+    "current_main_bytes": 35300,
+    "readback_date": "2026-12-10",
     "existing_application_reexecution_verified": true,
     "filesystem_write_restore_verified": false,
     "bootsel_cycle_verified": true,
@@ -34,7 +34,13 @@
       "physical X4 BOOTSEL button"
     ],
     "physical_bootsel_entry_verified": true,
-    "physical_bootsel_cycle_date": "2026-11-30"
+    "physical_bootsel_cycle_date": "2026-11-30",
+    "oled_recovery_candidate": "0.1.0-oled-recovery-rc1",
+    "oled_recovery_persistent_install_verified": true,
+    "oled_recovery_autoboot_after_mcu_reset_verified": true,
+    "oled_recovery_live_pages_and_fan_regulation_reported": true,
+    "full_flash_backup_predates_oled_recovery": true,
+    "boot_file_inventory_verified_date": "2026-11-27"
   },
   "gpio": {
     "fan1": 13,

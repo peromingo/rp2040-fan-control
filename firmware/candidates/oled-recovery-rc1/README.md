@@ -1,10 +1,13 @@
 # Candidato OLED 0.1.0-oled-recovery-rc1
 
-Fecha: 2026-12-10. **Preparado offline; no instalado ni aprobado para la placa.**
+Fecha: 2026-12-10. **Instalado y comprobado en una unidad del montaje.**
 26 pruebas CPython y 16 comprobaciones del módulo en MicroPython 1.29.0 Unix con
-I2C/reset simulados. El primer arranque completo en RAM en RP2040 fue observado con
-páginas actualizándose, ventiladores girando y seis discos recuperados. La
-recuperación automática/manual en hardware y sus tiempos siguen pendientes. Es independiente de identity-rc1 y safety-rc1/rc2; no cambia el PLG.
+I2C/reset simulados. También se completaron recuperación manual, recuperación
+automática ante excepción I2C simulada, conservación de apagado, instalación
+permanente y arranque desde main.py tras reinicio de la RP2040. El mantenedor
+confirmó páginas actualizadas y ventiladores regulando; seis discos recuperados.
+Esto no es una prueba de corte de alimentación ni una promoción a estable.
+Es independiente de identity-rc1 y safety-rc1/rc2; no cambia el PLG.
 
 ## Decisión: automático y manual como complemento
 
@@ -51,7 +54,8 @@ No usar el estado CONNECTED del host como confirmación de recuperación de pant
 
 Los fragmentos requieren varios turnos para completar un frame; se conserva una
 instantánea para evitar mezclar datos de dos páginas. Dibujo y nuevos estados de
-recuperación son cambios deliberados, pendientes de tiempos y validación física.
+recuperación son cambios deliberados. La evidencia física se limita a los ensayos
+fechados; no demuestra límites temporales bajo todas las cargas.
 Un timeout de SCL no es un límite absoluto de duración de toda llamada nativa:
 no se garantiza preempción de un bloqueo total ni ausencia absoluta de variación
 de latencia. El firmware original mantiene su watchdog de comunicación y su
@@ -89,16 +93,18 @@ ejecutándose pese al fallo de pantalla en un fixture público y conservación A
 Se ejecutan aparte 16 comprobaciones en MicroPython Unix, con reloj modular real
 y periféricos simulados; no son pruebas físicas de I2C.
 
-Pendiente: validar en la placa durante mantenimiento con recuperación de la copia
-original, observar ventiladores/discos/OLED/botón y medir latencias; después diseñar
-el protocolo de capacidad/estado/confirmación y el botón del plugin. La recuperación
-manual de la OLED antigua no valida este candidato. El NAS sigue ejecutando su
-programa original mientras se prepara esta ampliación.
+Resultados en placa: recuperación manual en 765 ms y automática en 30 760 ms
+incluido backoff de 30 s, ante excepción software. Conservación de apagado y
+comparaciones PWM/SATA/instante térmico correctas; no medidas eléctricas continuas.
+Instalación por archivo temporal y lectura de verificación, seguida de reinicio
+machine.reset() sin reenviar el programa. OLED actualizada, ventiladores regulando
+y seis discos estables en tres muestras. Véase la [evidencia completa y la incidencia
+del primer intento de ejecución](../../../docs/OLED-RECOVERY.md).
+
+Pendiente: fallos eléctricos reales, observación prolongada y protocolo/backend/UI
+de [controles OLED](../../../docs/OLED-CONTROLS.md). La versión instalada no recibe
+órdenes UART para recuperar, apagar o encender la pantalla.
 
 Contrato de timeout SCL y ACK de writeto: [documentación oficial de MicroPython
 1.29.0](https://docs.micropython.org/en/v1.29.0/library/machine.I2C.html).
 
-La [evidencia del primer arranque en RAM](../../../docs/OLED-RECOVERY.md) no
-modificó main.py en flash ni instala el candidato permanentemente. La siguiente
-comprobación física está preparada como procedimiento separado de mantenimiento;
-no se usa como mecanismo del futuro botón con el array activo.

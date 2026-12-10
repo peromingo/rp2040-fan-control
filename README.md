@@ -194,10 +194,15 @@ ACK e integración en el daemon siguen pendientes.
 
 La [espera de almacenamiento](docs/STORAGE-READINESS.md) está preparada con
 24 pruebas simuladas: identidad persistente de discos, STOPPED y daemon reciente
-deben coincidir en tres muestras. Sigue pendiente validarla en el N100.
+deben coincidir en tres muestras. Captura y recuperación de seis discos comprobadas
+en las sesiones OLED; integración general y otros fallos pendientes.
 
-La [recuperación OLED](docs/OLED-RECOVERY.md) se prepara por separado en
-[oled-recovery-rc1](firmware/candidates/oled-recovery-rc1/README.md): reintentos
-limitados y dibujo fragmentado con 26 pruebas CPython y 16 comprobaciones del módulo
-en MicroPython Unix con IO simulado. No se ha instalado. Incluye API manual local;
-protocolo y botón de Unraid quedan pendientes de capacidad y confirmación.
+La [recuperación OLED](docs/OLED-RECOVERY.md), en
+[oled-recovery-rc1](firmware/candidates/oled-recovery-rc1/README.md), se instaló y
+comprobó en una unidad el 2026-12-10: recuperación manual y automática ante error
+I2C simulado, apagado conservado y arranque desde main.py tras reiniciar la RP2040.
+El usuario confirmó páginas actualizadas y ventiladores regulando; seis discos
+recuperados y estables. No se modifica el PLG ni se declara una versión estable.
+Observación prolongada y fallos eléctricos reales siguen pendientes.
+Los [controles de recuperación y apagado/encendido](docs/OLED-CONTROLS.md) del
+plugin requieren todavía protocolo, confirmación y envío por el daemon.

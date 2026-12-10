@@ -63,5 +63,14 @@
   "storage_identity_wait_version": "0.1.1",
   "storage_identity_wait_virtual_zram_sysfs_fix": true,
   "storage_identity_wait_hardware_scope": "Capture and before/after full OLED RAM startup; six disks, STOPPED and fresh daemon in three samples; not a universal storage-fault qualification.",
-  "storage_identity_wait_ram_trial_block_verified": true
+  "storage_identity_wait_ram_trial_block_verified": true,
+  "application_update_after_snapshot": {
+    "date": "2026-12-10",
+    "candidate": "0.1.0-oled-recovery-rc1",
+    "persistent_file_readback_verified": true,
+    "autoboot_after_mcu_reset_observed": true,
+    "prior_full_flash_snapshot_includes_this_update": false,
+    "restoring_old_snapshot_removes_oled_update": true,
+    "private_source_or_hash_published": false
+  }
 }

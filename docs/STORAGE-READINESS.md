@@ -109,3 +109,9 @@ la espera de seis discos, STOPPED y daemon reciente en 8,03 s, sin ausentes o
 adicionales. Se cierra esa captura/espera real observada, no todas las pruebas de
 desconexión o almacenamiento. El bloque RAM invocó la herramienta; no se modifica
 por ello el instalador ni se arranca el array automáticamente.
+
+La misma revisión completó también las esperas tras instalar main.py y tras
+reiniciar la RP2040 para comprobar su arranque automático, el 2026-12-10: seis
+discos, tres muestras estables, STOPPED y daemon reciente, en 8,03 s. La OLED
+actualizada y los ventiladores regulando fueron confirmados por el mantenedor,
+por separado del estado host. Véase [OLED-RECOVERY.md](OLED-RECOVERY.md).
