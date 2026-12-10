@@ -126,3 +126,13 @@ no observó físicamente el OFF/ON; esa parte no se marca completada. Sí confir
 páginas actualizadas y ventiladores regulando tras volver al firmware instalado.
 Se verificaron seis discos y main.py persistente sin cambios. Firmware con órdenes
 persistente, validación de botones en Unraid y observación visual siguen pendientes.
+
+## Incidencia visual de apagado, 2026-12-11
+
+Instalación real de RC4/órdenes, readbacks, configuración, PHP/sudoers, arranque
+persistente, capacidad y seis discos estables comprobados. OFF congela los datos
+visibles; RECOVER apagada deja negro; ON y RECOVER encendida muestran páginas.
+No se cierra la cualificación visual de apagado. Powerfix agrupa dirección y
+parámetros I2C, reproduce el fallo previo en un modelo y pasa 18 pruebas CPython y
+10 checks MicroPython Unix. Es una corrección preparada, pendiente de ensayo en
+la pantalla real; [evidencia y límites](../firmware/candidates/oled-powerfix-rc1/README.md).

@@ -1,8 +1,8 @@
 # Botones OLED: candidato de plugin
 
 Fecha: 2026-12-10. Candidato **0.8.0-source-rc4-oled-buttons**, preparado para
-revisión y pruebas. No instalado en los servidores, no publicado como release y
-sin cambiar el canal preview. El PLG no instala ni modifica firmware de la placa.
+revisión y pruebas. Instalado en una unidad para mantenimiento el 2026-12-11; fallo de apagado
+visual registrado abajo. No publicado como release ni cambiado el canal preview. El PLG no instala ni modifica firmware de la placa.
 
 ## Comportamiento
 
@@ -111,3 +111,20 @@ La instalación real de este conjunto y la observación de los botones continúa
 pendientes hasta recibir los resultados del mantenedor. Cuatro comprobaciones de
 sintaxis/preflight/orden de verificación del runner no son una simulación completa
 de escritura física o corte de alimentación.
+
+## Instalación real y resultado visual, 2026-12-11
+
+RC4 instalado con hash correcto; PHP y sudoers válidos, configuración conservada.
+main.py anterior, temporal y definitivo releídos/verificados; un reinicio de la
+RP2040 confirmó arranque persistente de las órdenes. Seis discos por identidad,
+STOPPED y daemon RC4 reciente en tres muestras (10,12 s), capacidad y estado OLED
+ready/ON recientes y controles habilitados. El mantenedor probó los cuatro pasos:
+OFF dejó imagen congelada; RECOVER apagada dejó negro; ON y RECOVER encendida
+mostraron páginas. **El criterio visual de apagado normal falla.** No se considera
+completada la cualificación de los botones ni se promociona RC4.
+
+La [corrección separada](../firmware/candidates/oled-powerfix-rc1/README.md) agrupa
+comando de dirección y parámetros para impedir un OFF intercalado. Un modelo con
+estado reproduce el contraejemplo anterior; la causa eléctrica exacta no está
+confirmada. El parche no requiere modificar el PLG RC4 y se prepara para ensayo
+visual en RAM, sin instalarlo todavía en la placa.

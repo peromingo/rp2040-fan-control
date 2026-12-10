@@ -1,7 +1,7 @@
 # Controles OLED del plugin
 
-Actualizado: 2026-12-10. **Órdenes probadas en RAM por serie y botones integrados en candidato del plugin;
-sin instalación persistente de las órdenes ni prueba real de los botones.** El adaptador oled-recovery-rc1 ya está instalado y su arranque desde
+Actualizado: 2026-12-10. **Órdenes y RC4 instalados en una unidad; el apagado visual normal falla
+y hay una corrección separada pendiente de prueba en RAM.** El adaptador oled-recovery-rc1 ya está instalado y su arranque desde
 main.py está comprobado en una unidad, pero no entiende órdenes UART para estos
 controles. Mostrar botones activos sobre ese firmware daría una confirmación falsa.
 
@@ -62,7 +62,7 @@ vigente, sin borrar ni renovar la alerta, ni modificar sus tiempos.
 | 4 | Canal del daemon, recepción de capacidad/resultados y estado | Implementado en candidato RC4; simulaciones y recepción acotada, una sesión por conexión. Sin prueba del plugin en placa. |
 | 5 | IPC validado y WebUI con Recuperar y Apagar/Encender | Implementado en candidato RC4; IPC OLED separado de modos, CSRF/POST protegido, gates de capacidad y render/GET. Prueba real pendiente. |
 | 6 | Simulaciones y MicroPython Unix | Firmware: 38 pruebas CPython y 19 checks MicroPython 1.29.0 Unix con IO artificial, completados. Integración del daemon/IPC/UI preparada en candidato RC4, con pruebas específicas adicionales. |
-| 7 | Prueba del candidato en placa | UART del firmware completada en RAM; observación visual de OFF/ON no realizada. Plugin real y botón exterior con esta integración pendientes. |
+| 7 | Prueba del candidato en placa | Instalación, arranque persistente y UART correctos. Prueba visual: ON/RECOVER correctos; OFF congela. Powerfix y botón exterior pendientes. |
 | 8 | Empaquetar candidato del plugin | RC4 preparado desde fuentes, sin instalar ni promocionar release/preview. Ver [integración](OLED-PLUGIN-INTEGRATION.md). |
 
 No se debe probar un fallo real de alimentación sobre el array activo. El desarrollo
@@ -132,3 +132,13 @@ de PWM/SATA. Las tramas de mantenimiento ordenaron ambos ventiladores al 100 %.
 El equipo volvió a oled-recovery-rc1 persistente, sin estas órdenes nuevas. El
 [candidato del plugin](OLED-PLUGIN-INTEGRATION.md) añade ahora botones y backend;
 su instalación/prueba en Unraid con el nuevo firmware sigue pendiente.
+
+## Botones en placa: apagado normal no cualificado, 2026-12-11
+
+La instalación persistente de órdenes y RC4, hash/readbacks, arranque MCU,
+capacidad y seis discos se comprobaron. En la prueba visual, apagar dejó la imagen
+congelada; recuperar apagada sí dejó negro, encender mostró páginas y recuperar
+encendida volvió a dibujar. El apagado normal permanece fallido. La
+[corrección powerfix](../firmware/candidates/oled-powerfix-rc1/README.md) reproduce
+un caso de parámetro interrumpido en modelo, mantiene la API de RC4 y espera prueba
+visual en RAM. La evidencia UART previa no equivale a píxeles apagados.

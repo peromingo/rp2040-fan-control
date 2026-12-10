@@ -220,3 +220,10 @@ del de los modos de ventilación. No está instalado ni publicado en release/pre
 con el firmware anterior los controles permanecen deshabilitados. Las órdenes se
 verificaron en RAM por UART, sin observación visual de OFF/ON; el retorno a páginas
 actualizadas, ventiladores regulando y seis discos sí se confirmó.
+
+Actualización de validación del 2026-12-11: firmware de órdenes y RC4 instalados en
+una unidad, con arranque persistente y seis discos recuperados. La prueba visual
+mostró apagado normal congelado, aunque encendido y recuperación funcionan.
+La [corrección powerfix](firmware/candidates/oled-powerfix-rc1/README.md) reproduce
+un caso de parámetros de dibujo interrumpidos y está preparada para ensayo RAM;
+no se declara resuelto el fallo físico ni se promociona una release.

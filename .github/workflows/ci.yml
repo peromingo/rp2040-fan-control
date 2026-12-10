@@ -42,6 +42,7 @@ jobs:
           (cd firmware/candidates/identity-rc1 && sha256sum -c identity.py.sha256)
           (cd firmware/candidates/oled-recovery-rc1 && sha256sum -c oled_recovery.py.sha256)
           (cd firmware/candidates/oled-controls-rc1 && sha256sum -c oled_commands.py.sha256)
+          (cd firmware/candidates/oled-powerfix-rc1 && sha256sum -c oled_recovery.py.sha256)
           echo "1ad0cf8ef9a6b996bdc1c07c799d9c9c72f7aff159b1f933c3cb6ffd8a3e314f  firmware/rp2040/main.py" | sha256sum -c
       - name: Publication source audit
         run: python tools/audit_publication.py .
@@ -54,6 +55,7 @@ jobs:
           bash -n plugin/templates/integration-remove.sh.in
           bash -n tools/run_oled_controls_ram_test.sh
           bash -n tools/install_oled_controls_rc4.sh
+          bash -n tools/run_oled_powerfix_ram_test.sh
       - name: Build source PLG and verify payload
         run: |
           python tools/build_integration_plg.py dist/ci-a --wheel /tmp/rp2040-deps/pyserial-3.5-py2.py3-none-any.whl
@@ -105,3 +107,6 @@ jobs:
 
       - name: Validate OLED commands in isolated MicroPython Unix with fake IO
         run: python tools/validate_oled_commands_micropython.py --micropython "$RUNNER_TEMP/identity-micropython/ports/unix/build-standard/micropython"
+
+      - name: Validate OLED power-transition fix with stateful controller model
+        run: python tools/validate_oled_powerfix_micropython.py --micropython "$RUNNER_TEMP/identity-micropython/ports/unix/build-standard/micropython"

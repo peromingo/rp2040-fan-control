@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "0.1.0-oled-controls-rc1",
-  "status": "ram-uart-trial-observed-not-persistently-installed",
+  "status": "installed-one-unit-normal-off-visual-failure-reported",
   "addon": "oled_commands.py",
   "sha256": "102c034a05e990950dd880d7b5a5bc0aee4e15b8622240827f5c0d6cc9f6476a",
   "builder": "tools/prepare_oled_controls_candidate.py",
@@ -20,7 +20,7 @@
   "private_current_base_preparation_verified": true,
   "original_base_ast_preserved": true,
   "private_base_published": false,
-  "installed": false,
+  "installed": true,
   "hardware_tested": true,
   "real_i2c_tested": true,
   "rp2040_usb_cdc_tested": true,
@@ -46,7 +46,16 @@
   "screen_off_preserved_protocol_verified": true,
   "physical_off_on_observation_verified": false,
   "post_return_live_pages_and_fan_regulation_reported": true,
-  "persistent_main_modified": false,
+  "persistent_main_modified": true,
   "plugin_candidate": "0.8.0-source-rc4-oled-buttons",
-  "plugin_hardware_tested": false
+  "plugin_hardware_tested": true,
+  "persistent_install_date": "2026-12-11",
+  "automatic_boot_after_mcu_reset_verified": true,
+  "plugin_hardware_scope": "One unit: install/readback/autoboot/capability/storage verified. Visual ON and RECOVER pass; normal OFF freezes image and is not qualified.",
+  "normal_off_visual_failure_reported": true,
+  "recover_off_visual_black_reported": true,
+  "on_visual_pages_reported": true,
+  "recover_on_visual_pages_reported": true,
+  "powerfix_candidate": "firmware/candidates/oled-powerfix-rc1",
+  "powerfix_installed": false
 }

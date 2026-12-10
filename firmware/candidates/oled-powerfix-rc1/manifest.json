@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "candidate": "0.1.0-oled-powerfix-rc1",
+  "adapter_version": "0.1.1-oled-recovery-rc2",
+  "wire_firmware_version": "0.1.0-oled-controls-rc1",
+  "status": "offline-prepared-visual-hardware-check-pending",
+  "addon": "oled_recovery.py",
+  "sha256": "5f739408047255c88206bab91782922aa1be53e4b2a77df7d0241c276a2a7348",
+  "builder": "tools/prepare_oled_powerfix_candidate.py",
+  "simulated_tests": 18,
+  "micropython_unix_checks": 10,
+  "old_driver_counterexample_reproduced": true,
+  "drawing_pause_positions_tested": 26,
+  "private_current_base_preparation_verified": true,
+  "private_main_executed_on_host": false,
+  "base_ast_outside_replaced_classes_preserved": true,
+  "command_class_only_required_adapter_version_changed": true,
+  "installed": false,
+  "hardware_tested": false,
+  "plg_modified": false,
+  "thermal_pwm_sata_code_modified": false,
+  "electrical_root_cause_confirmed": false
+}

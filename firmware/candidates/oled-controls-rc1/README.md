@@ -1,6 +1,6 @@
 # Órdenes OLED 0.1.0-oled-controls-rc1
 
-Fecha: 2026-12-10. **Ensayo UART en RAM completado en una placa, sin instalación persistente.**
+Fecha: 2026-12-10. **Instalado en una unidad; fallo de apagado visual normal registrado el 2026-12-11.**
 Se añade sobre la aplicación privada que ya contiene el adaptador exacto
 [oled-recovery-rc1](../oled-recovery-rc1/README.md). No combina identity o safety,
 no cambia el firmware público histórico ni el PLG vigente. El candidato RC4
@@ -148,3 +148,9 @@ Resultado RAM real: OFF/RECOVER apagada/ON/RECOVER encendida confirmados por ser
 se preservó apagado por estado del firmware, sin observación visual de OFF/ON.
 USB coincidente y main.py persistente sin cambios; retorno a seis discos, daemon,
 páginas actualizadas y ventiladores regulando. Véase [evidencia y límites](../../../docs/OLED-CONTROLS.md).
+
+La instalación persistente con RC4 y arranque se verificó posteriormente. La prueba
+visual mostró OFF congelado, RECOVER apagada negra, ON y RECOVER encendida con
+páginas. Se conserva este candidato como base y evidencia; el fallo OFF no está
+cualificado. [oled-powerfix-rc1](../oled-powerfix-rc1/README.md) prepara su corrección
+sin modificar los bytes de estos módulos anteriores ni el PLG RC4.
