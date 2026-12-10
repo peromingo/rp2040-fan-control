@@ -82,3 +82,32 @@ firmware antiguo que los controles quedan deshabilitados y probarlos en Unraid
 con oled-controls-rc1 activo. Confirmar visualmente apagado/encendido, recuperación,
 botón físico, alertas, ventiladores y discos. El ensayo UART previo no sustituye
 esa prueba del plugin. Los gráficos/animaciones siguen en otro incremento.
+
+## Instalación controlada preparada, 2026-12-11
+
+[install_oled_controls_rc4.sh](../tools/install_oled_controls_rc4.sh) fija fuentes y
+PLG al commit revisado y verifica sus hashes públicos. Requiere --install, host,
+puerto by-id explícito, directorio de copia anterior y checksums privados de base
+/candidato aportados por el operador. Sin argumentos no entra en mantenimiento.
+No se publican hashes de la aplicación privada ni identificadores del dispositivo.
+
+Comprueba STOPPED, versión anterior RC3, configuración, herramientas y referencia
+de discos antes de detener el servicio. Guarda paquete/configuración anteriores,
+genera el candidato privado con AST conservado y verifica su hash esperado.
+Instala RC4 con el daemon detenido, comprueba sintaxis PHP/sudoers y configuración
+conservada; después toma el bloqueo del daemon y ordena PWM máximo en ambos
+canales. Lee y verifica main.py actual antes de subir un archivo temporal; verifica
+su lectura antes de rename, y vuelve a leer/verificar main.py definitivo.
+
+Solicita un único machine.reset() para probar arranque persistente, espera el
+puerto, inicia RC4 y verifica discos/daemon. La referencia de discos se conserva;
+solo se cambia explícitamente la versión esperada del daemon en otra copia para
+la actualización. Finalmente exige capacidad y estado OLED recientes del firmware.
+No inicia el array ni pulsa los botones por el usuario; la prueba visual posterior
+se hace en la WebUI con el array todavía detenido. Los fallos no repiten reset ni
+reinstalan/restauran automáticamente: conservan fase, copias y salida para revisión.
+
+La instalación real de este conjunto y la observación de los botones continúan
+pendientes hasta recibir los resultados del mantenedor. Cuatro comprobaciones de
+sintaxis/preflight/orden de verificación del runner no son una simulación completa
+de escritura física o corte de alimentación.
