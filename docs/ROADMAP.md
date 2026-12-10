@@ -1,6 +1,6 @@
 # Orden de trabajo y seguimiento
 
-Actualizado: 2026-12-03. Esta tabla conserva la numeración acordada para poder
+Actualizado: 2026-12-10. Esta tabla conserva la numeración acordada para poder
 referenciar cada paso. Un estado completado se limita a su criterio y evidencia;
 no equivale a aprobación de una versión estable.
 
@@ -92,6 +92,7 @@ con el botón físico. El paso 5 sigue en curso por la restauración escrita pen
 | 5.5 | BOOTSEL independiente del intérprete | Completado: botón físico de la X4 detectado sin orden REPL, retorno por picotool y recuperación del servicio el 2026-11-30. |
 | 5.6 | Probar restauración por escritura | Completado el 2026-12-03: lectura previa idéntica, carga verificada, segunda lectura idéntica y retorno; recuperación posterior de los discos confirmada. |
 | 5.7 | Esperar recuperación de almacenamiento | Herramienta preparada con 17 pruebas simuladas; espera por identidad persistente, STOPPED y daemon reciente. Captura/espera real en Unraid pendiente. |
+| 5.8 | Recuperación aislada de OLED | OLED original recuperada manualmente; candidato oled-recovery-rc1 preparado con 26 pruebas CPython y 16 checks MicroPython Unix simulados. Instalación, I2C real, tiempos y botón del plugin pendientes. |
 
 Estos resultados no instalan el candidato safety ni habilitan WDT de hardware.
 La revisión física de placa y las garantías eléctricas de reset/SATA siguen sin
@@ -135,3 +136,13 @@ No se ha ejecutado el programa privado completo ni validado USB CDC de RPI_PICO.
 La [herramienta de espera](STORAGE-READINESS.md) está implementada aparte del
 controlador de flash, con 17 pruebas simuladas; validación en Unraid e integración
 en los bloques de mantenimiento pendientes. No se ha interrumpido el NAS.
+
+## Recuperación OLED, 2026-12-10
+
+La [pantalla antigua se recuperó](OLED-RECOVERY.md) durante mantenimiento, con
+texto y páginas actualizándose, conservando el mismo main.py. El candidato
+[oled-recovery-rc1](../firmware/candidates/oled-recovery-rc1/README.md) prepara
+recuperación automática limitada y API manual, con 26 pruebas CPython y 16 checks
+MicroPython Unix de IO simulado. No está instalado y no modifica el PLG. Prueba
+física y tiempos pendientes. El botón Recuperar OLED es una tarea posterior:
+protocolo con capacidad/confirmación y envío por el daemon, sin REPL ni reinicio.

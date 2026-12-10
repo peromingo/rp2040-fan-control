@@ -40,6 +40,7 @@ jobs:
             (cd "$candidate" && sha256sum -c main.py.sha256)
           done
           (cd firmware/candidates/identity-rc1 && sha256sum -c identity.py.sha256)
+          (cd firmware/candidates/oled-recovery-rc1 && sha256sum -c oled_recovery.py.sha256)
           echo "1ad0cf8ef9a6b996bdc1c07c799d9c9c72f7aff159b1f933c3cb6ffd8a3e314f  firmware/rp2040/main.py" | sha256sum -c
       - name: Publication source audit
         run: python tools/audit_publication.py .
@@ -96,3 +97,5 @@ jobs:
           make -j2 -C "$RUNNER_TEMP/identity-micropython/ports/unix" VARIANT=standard MICROPY_PY_FFI=0 MICROPY_PY_SSL=0 MICROPY_PY_BTREE=0 FROZEN_MANIFEST=
       - name: Validate public identity addon in MicroPython Unix
         run: python tools/validate_identity_micropython.py --micropython "$RUNNER_TEMP/identity-micropython/ports/unix/build-standard/micropython"
+      - name: Validate OLED adapter in isolated MicroPython Unix with fake I2C
+        run: python tools/validate_oled_micropython.py --micropython "$RUNNER_TEMP/identity-micropython/ports/unix/build-standard/micropython"

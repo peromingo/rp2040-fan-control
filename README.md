@@ -195,3 +195,9 @@ ACK e integración en el daemon siguen pendientes.
 La [espera de almacenamiento](docs/STORAGE-READINESS.md) está preparada con
 17 pruebas simuladas: identidad persistente de discos, STOPPED y daemon reciente
 deben coincidir en tres muestras. Sigue pendiente validarla en el N100.
+
+La [recuperación OLED](docs/OLED-RECOVERY.md) se prepara por separado en
+[oled-recovery-rc1](firmware/candidates/oled-recovery-rc1/README.md): reintentos
+limitados y dibujo fragmentado con 26 pruebas CPython y 16 comprobaciones del módulo
+en MicroPython Unix con IO simulado. No se ha instalado. Incluye API manual local;
+protocolo y botón de Unraid quedan pendientes de capacidad y confirmación.
