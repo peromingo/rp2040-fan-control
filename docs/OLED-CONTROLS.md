@@ -1,7 +1,7 @@
 # Controles OLED del plugin
 
-Actualizado: 2026-12-10. **Diseño aprobado como siguiente trabajo; aún no implementado
-ni instalado.** El adaptador oled-recovery-rc1 ya está instalado y su arranque desde
+Actualizado: 2026-12-10. **Órdenes de firmware preparadas en candidato separado,
+sin prueba en placa ni instalación.** El adaptador oled-recovery-rc1 ya está instalado y su arranque desde
 main.py está comprobado en una unidad, pero no entiende órdenes UART para estos
 controles. Mostrar botones activos sobre ese firmware daría una confirmación falsa.
 
@@ -58,10 +58,10 @@ vigente, sin borrar ni renovar la alerta, ni modificar sus tiempos.
 | --- | --- | --- |
 | 1 | Registrar ensayo, instalación y arranque del adaptador | Completado; [evidencia](OLED-RECOVERY.md). |
 | 2 | Definir acciones, compatibilidad, estados, alarmas y límites | Diseño documentado aquí. |
-| 3 | Candidato de protocolo sobre la aplicación con oled-recovery-rc1 | Pendiente; preparador offline debe verificar checksum y preservar el AST de la base al retirar las adiciones. No combinar identity/safety sin revisión. |
+| 3 | Candidato de protocolo sobre la aplicación con oled-recovery-rc1 | Preparado offline: [oled-controls-rc1](../firmware/candidates/oled-controls-rc1/README.md), con checksum y conservación AST sobre copia privada. Sin instalación ni mezcla con identity/safety. |
 | 4 | Canal del daemon, recepción de capacidad/resultados y estado | Pendiente; propiedad única de serie, reconexión y tiempos límite. |
 | 5 | IPC validado y WebUI con Recuperar y Apagar/Encender | Pendiente; protección CSRF, controles deshabilitados sin soporte y render después de POST. |
-| 6 | Simulaciones y MicroPython Unix | Pendiente; IDs repetidos, trama rota, fallo I2C, apagado conservado, alerta, desconexión y no bloqueo del control térmico. |
+| 6 | Simulaciones y MicroPython Unix | Firmware: 38 pruebas CPython y 19 checks MicroPython 1.29.0 Unix con IO artificial, completados. Integración del daemon/IPC/UI todavía pendiente. |
 | 7 | Prueba del candidato en placa | Pendiente; primera instalación con array detenido y copia recuperable. Verificar ambos canales, SATA, botón exterior y controles web. |
 | 8 | Empaquetar candidato del plugin | Pendiente tras pruebas; no actualizar release/preview automáticamente. |
 
@@ -69,3 +69,13 @@ No se debe probar un fallo real de alimentación sobre el array activo. El desar
 de código y las simulaciones no necesitan interrumpir el NAS. La instalación del
 futuro firmware sí requiere otra ventana de mantenimiento: ejecutar main.py o
 reiniciar la RP2040 repite la secuencia SATA.
+
+## Candidato de órdenes preparado, 2026-12-10
+
+El [contrato UART y sus límites](../firmware/candidates/oled-controls-rc1/README.md)
+están implementados en el candidato, no en la placa. Incluye CAPS/STATUS,
+RECOVER/ON/OFF, sesión lógica, IDs, aceptado frente a terminado, caché/colas
+acotadas y prioridad de alerta/botón físico. La preparación sobre la copia real
+conserva todo el AST de oled-recovery-rc1 al retirar las cuatro adiciones; no la
+ejecuta ni instala. Las garantías temporales y eléctricas requieren ensayo en
+placa. El firmware instalado y el plugin siguen sin estos controles nuevos.

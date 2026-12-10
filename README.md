@@ -206,3 +206,9 @@ recuperados y estables. No se modifica el PLG ni se declara una versión estable
 Observación prolongada y fallos eléctricos reales siguen pendientes.
 Los [controles de recuperación y apagado/encendido](docs/OLED-CONTROLS.md) del
 plugin requieren todavía protocolo, confirmación y envío por el daemon.
+
+Las [órdenes OLED del siguiente candidato](firmware/candidates/oled-controls-rc1/README.md)
+están preparadas offline: recuperar, apagar/encender y consultar capacidad/estado,
+con confirmación diferenciada y límites de memoria/frecuencia. Pasan 38 pruebas
+CPython y 19 comprobaciones MicroPython Unix con IO artificial. No están instaladas;
+la integración del daemon y los botones de la WebUI siguen pendientes.

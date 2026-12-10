@@ -93,7 +93,7 @@ con el botón físico. El paso 5 sigue en curso por la restauración escrita pen
 | 5.6 | Probar restauración por escritura | Completado el 2026-12-03: lectura previa idéntica, carga verificada, segunda lectura idéntica y retorno; recuperación posterior de los discos confirmada. |
 | 5.7 | Esperar recuperación de almacenamiento | Herramienta preparada con 24 pruebas simuladas; espera por identidad persistente, STOPPED y daemon reciente. Captura y espera reales comprobadas en el primer ensayo OLED en RAM; integración general y otros escenarios pendientes. |
 | 5.8 | Recuperación aislada de OLED | oled-recovery-rc1 con 26 pruebas CPython y 16 checks MicroPython Unix simulados. Completadas recuperación manual y automática ante excepción I2C simulada, conservación de apagado, instalación permanente y arranque desde main.py tras reinicio MCU. Observación prolongada y fallos eléctricos reales pendientes. |
-| 5.9 | Controles OLED en el plugin | En diseño: Recuperar OLED y Apagar/Encender OLED; capacidad y resultado por serie, daemon único propietario, sin REPL, reinicio MCU ni cambios PWM/SATA. Firmware, IPC y WebUI pendientes; ver [contrato](OLED-CONTROLS.md). |
+| 5.9 | Controles OLED en el plugin | Órdenes de firmware oled-controls-rc1 preparadas offline: 38 pruebas y 19 checks MicroPython Unix, conservación AST sobre copia privada. Prueba en placa, daemon, IPC y WebUI pendientes; ver [contrato](OLED-CONTROLS.md). |
 
 Estos resultados no instalan el candidato safety ni habilitan WDT de hardware.
 La revisión física de placa y las garantías eléctricas de reset/SATA siguen sin
@@ -161,3 +161,8 @@ integración general y escenarios de fallos adicionales siguen abiertos.
 Siguiente incremento: [controles OLED](OLED-CONTROLS.md), con Recuperar OLED y
 Apagar/Encender OLED. La versión instalada aún no expone esas órdenes por serie;
 no implementar el botón mediante REPL ni reinicio del firmware.
+
+El candidato de [órdenes OLED](../firmware/candidates/oled-controls-rc1/README.md)
+implementa consulta de capacidad/estado, recuperación y encendido/apagado explícito
+con confirmación diferenciada. Está preparado y simulado, no instalado. Mantener
+separado este alcance de la recuperación OLED ya comprobada en hardware.
