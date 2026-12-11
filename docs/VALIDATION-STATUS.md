@@ -1,6 +1,6 @@
 # Estado de validación y tareas pendientes
 
-Actualizado: 2026-12-11. El candidato actual es **0.8.0-source-rc7-status-display**. La actualización y el arranque automático se probaron en la unidad con RP2040. La instalación limpia, el reinicio deshabilitado y la vuelta a RC3 se probaron en otro entorno Unraid. RC2 continúa publicada como [prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc2) y en el canal preview.
+Actualizado: 2026-12-11. La [prerelease **0.8.0-source-rc7-status-display-r1**](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc7-status-display-r1) se distribuye por descarga directa. La actualización y el arranque automático se probaron en la unidad con RP2040. La instalación limpia, el reinicio deshabilitado y la vuelta a RC3 se probaron en otro entorno Unraid. RC2 continúa publicada como [prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc2) y en el canal preview.
 
 ## Alcance de la evidencia
 
@@ -204,3 +204,11 @@ mismos bytes. Los ensayos de arranque, instalación limpia y reversión se hicie
 con RC7. La comprobación posterior de RC7-r1 en Unraid 7.4.1 confirmó el hash del
 PLG y del icono instalado, la versión interna, ENABLE ausente y el daemon
 detenido.
+
+## Publicación y descarga de RC7-r1, 2026-12-11
+
+La etiqueta `v0.8.0-source-rc7-status-display-r1` apunta al commit probado
+`9b26c39fe4314f5c23523d88a0cc1357d41a33dc`. Se verificó la descarga directa
+de los dos adjuntos de la prerelease en Unraid. El archivo `.sha256` coincidió
+con su huella esperada y el PLG pasó la comprobación con ese archivo.
+La publicación es una prerelease de descarga directa; el canal preview conserva RC2.
