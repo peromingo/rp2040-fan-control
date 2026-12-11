@@ -1,6 +1,6 @@
 # Lista de pruebas y tareas de publicación
 
-Actualizada: 2026-11-27. Estado actual: **RC3 con ciclo funcional probado en ambos entornos; RC2 sigue publicada y en preview**. Una casilla completada se limita al alcance indicado; no implica compatibilidad universal ni aprobación de una versión estable. La evidencia y los hashes públicos se resumen en [VALIDATION-STATUS.md](VALIDATION-STATUS.md).
+Actualizada el 2026-12-11. RC7-r1 está publicada como prerelease de descarga directa. RC2 sigue en el canal preview. Una casilla completada se limita al alcance indicado; no implica compatibilidad universal ni aprobación de una versión estable. La evidencia y los hashes públicos se resumen en [VALIDATION-STATUS.md](VALIDATION-STATUS.md).
 
 ## Implementación y paquete
 
@@ -26,10 +26,13 @@ Actualizada: 2026-11-27. Estado actual: **RC3 con ciclo funcional probado en amb
 - [x] Comprobador de actualizaciones y corrección del nombre interno del plugin.
 - [x] Descarga de los adjuntos de la prerelease y verificación del checksum.
 
-## Pruebas aplazadas
+## Pruebas de pérdida y recuperación con RC7
 
-- [ ] Desconexión/reconexión del RP2040 real y comprobación física del comportamiento de los ventiladores.
-- [ ] Pérdida parcial y total de fuentes térmicas de un grupo y comprobación del fallback físico.
+- [x] Cortar y recuperar el enlace serie del RP2040 integrado mediante `cdc_acm`, con aceleración y vuelta a la regulación observadas en los dos ventiladores.
+- [x] Simular la pérdida parcial de fuentes térmicas de FAN1. Conservó la lectura y la regulación, y el aviso desapareció al restaurar.
+- [x] Simular la pérdida total de fuentes térmicas de FAN1. Se observó la aceleración al ordenar el 100 %, FAN2 siguió regulando y ambos canales volvieron a sus objetivos al restaurar.
+
+Los resultados corresponden a RC7 con el firmware OLED powerfix. El método y los límites de cada ensayo constan en el [registro de validación](VALIDATION-STATUS.md#pruebas-de-pérdida-y-recuperación-con-rc7).
 
 ## Repositorio y documentación
 
@@ -47,7 +50,7 @@ Actualizada: 2026-11-27. Estado actual: **RC3 con ciclo funcional probado en amb
 - [ ] Cerrar el candidato de seguridad del firmware y sus pruebas antes de promover a estable.
 - [ ] Revisar manualmente seguridad, privacidad y archivos comprometidos, además de la auditoría automática.
 - [ ] Revisar compatibilidad y dependencias para las plataformas que se anuncien como soportadas.
-- [ ] Completar los dos ensayos de hardware aplazados.
+- [x] Comprobar el enlace serie y la pérdida parcial y total de fuentes térmicas con RC7 y el firmware instalado.
 - [ ] Revisar la PR y decidir su integración en main.
 - [ ] Definir y verificar la URL del canal estable, su versión y sus notas de publicación.
 

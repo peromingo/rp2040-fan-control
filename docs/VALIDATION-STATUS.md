@@ -33,7 +33,7 @@ La unidad con hardware comenzó la validación del candidato OLED el 2026-12-10.
 La [evidencia inicial](OLED-RECOVERY.md) y la [comprobación posterior de RC4 con la
 corrección de apagado](../firmware/candidates/oled-powerfix-rc1/README.md) separan
 los resultados. Los candidatos
-safety e identity y los ensayos físicos aplazados siguen separados y pendientes. La instalación limpia comprobada corresponde a RC2, no se atribuye automáticamente a RC3. El orden de trabajo está en [ROADMAP.md](ROADMAP.md).
+safety e identity siguen pendientes de validación en placa. La instalación limpia comprobada corresponde a RC2, no se atribuye automáticamente a RC3. El orden de trabajo está en [ROADMAP.md](ROADMAP.md).
 
 ## Comprobaciones automáticas de RC2 (histórico)
 
@@ -69,16 +69,21 @@ Las simulaciones no sustituyen a un fallo físico del RP2040 ni a una revisión 
 
 La instalación limpia se refiere al plugin, no a una instalación nueva del sistema operativo. La retirada manual del candidato antiguo para preparar esa prueba no se contabiliza como validación de su desinstalador.
 
-## Ensayos de hardware aplazados
+## Pruebas de pérdida y recuperación con RC7
 
-- [ ] Desconectar y reconectar el RP2040 real: registrar detección, avisos, reconexión y comportamiento físico de los ventiladores.
-- [ ] Pérdida de fuentes térmicas: comprobar una fuente ausente y un grupo sin ninguna lectura válida, incluida la salida física ordenada.
+Ensayos del 2026-12-11 con `0.8.0-source-rc7-status-display`, Unraid 7.4.1 y el firmware OLED powerfix instalado en una Radxa X4. La columna de PWM corresponde a órdenes del daemon. La observación física de los ventiladores se indica por separado.
 
-Las pruebas previas con un puerto virtual y los contratos automáticos no cierran estos dos ensayos. El watchdog y el fallback presentes en el código no se presentan como comprobados físicamente en esos escenarios.
+| Prueba | Método | Resultado |
+| --- | --- | --- |
+| Pérdida y recuperación del enlace serie | Se desvinculó la interfaz `cdc_acm` del RP2040 integrado durante 25 segundos con el array detenido. Después se volvió a enlazar. | El daemon detectó el corte y entró en `FAIL-SAFE` al 100 % en ambos canales. Se observó que ambos ventiladores aceleraron. La serie volvió a `CONNECTED`, el contador de reconexiones aumentó y los ventiladores volvieron a regular. Los seis discos originales estaban presentes al finalizar. |
+| Pérdida parcial de fuentes térmicas de FAN1 | Se simuló un HDD ausente en la configuración temporal del daemon, con el array iniciado. | FAN1 conservó una lectura de 37 °C y un objetivo del 38 %. El PWM se acercó al objetivo con un único aviso de fuente ausente. El aviso desapareció al recuperar la configuración habitual. |
+| Pérdida total de fuentes térmicas de FAN1 | Se simularon cuatro HDD ausentes y se excluyó la CPU de FAN1 en la configuración temporal, con el array detenido. | FAN1 se quedó sin temperatura válida y ordenó el 100 %. Se observó que aceleró. FAN2 conservó 31 °C y un objetivo del 31 % mientras el PWM bajaba tras reiniciar el daemon. En las muestras la serie siguió conectada y el fail-safe serie estuvo inactivo. Al restaurar se borraron los avisos y ambos canales alcanzaron sus objetivos del 38 % y el 31 %. |
+
+El corte actuó sobre el enlace Linux con el RP2040 encendido. Los ensayos térmicos se hicieron con los discos conectados. Estos resultados corresponden al firmware OLED powerfix y deberán volver a comprobarse si se cambia el firmware que se vaya a publicar.
 
 ## Pendientes para una versión estable
 
-- [ ] Completar los dos ensayos anteriores.
+- [x] Comprobar la pérdida y recuperación de enlace serie y la pérdida parcial y total de fuentes térmicas con RC7 y el firmware instalado.
 - [x] Registrar la declaración de autoría propia del mantenedor para su código y firmware; incluir las licencias completas MIT y BSD en RC3.
 - [ ] Cerrar las correcciones y pruebas pendientes de firmware, y completar la revisión final del diff, materiales de terceros y privacidad.
 - [ ] Completar la revisión de compatibilidad y de dependencias para las plataformas que se anuncien como soportadas.

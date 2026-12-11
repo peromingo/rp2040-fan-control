@@ -1,6 +1,6 @@
 # Orden de trabajo y seguimiento
 
-Actualizado: 2026-12-10. Esta tabla conserva la numeración acordada para poder
+Actualizado el 2026-12-11. Esta tabla conserva la numeración acordada para poder
 referenciar cada paso. Un estado completado se limita a su criterio y evidencia;
 no equivale a aprobación de una versión estable.
 
@@ -17,7 +17,7 @@ con verificaciones necesarias abiertas. **Pendiente**: falta trabajo o verificac
 | 6 | Corregir la seguridad del firmware | Manejar entradas defectuosas, errores y bloqueos, establecer salida segura y evaluar watchdog de hardware considerando los efectos de reiniciar la placa. Generar un candidato separado; habilitar WDT solo después de validar el efecto del reset sobre SATA. | En curso — safety-rc2 separado con contrato de tramas revisado; equivalencia completa, WDT y validación física pendientes |
 | 7 | Validar el firmware corregido | Simulaciones y después pruebas controladas de arranque, errores, bloqueo, comunicación y recuperación; comprobar ambos canales, OLED, botón y efectos sobre la secuencia SATA. | En curso — 59 pruebas simuladas (32 RC1 + 27 RC2); ejecución del candidato en MicroPython y hardware pendientes |
 | 8 | Añadir confirmación serie e identidad | Diseñar y probar ACK, versión e identificador de placa, adaptar el daemon y distinguir enviado de aceptado, manteniendo una estrategia de compatibilidad. Un ACK no mide RPM. | En curso — identity-rc1 añade consulta de versión como parche separado sobre la copia real; 21 simulaciones, preparación AST local y 18 comprobaciones del addon en MicroPython Unix; sin prueba en placa ni ACK |
-| 9 | Completar pruebas físicas aplazadas | Desconexión/reconexión del RP2040 y pérdida parcial/total de fuentes térmicas, con observación física y recuperación. Usar primero firmware corregido y validado. | Pendiente |
+| 9 | Comprobar la pérdida de enlace serie y de fuentes térmicas | Corte lógico de la interfaz del RP2040 integrado y simulación de pérdida parcial y total de fuentes de FAN1. Comprobar la recuperación del enlace y la vuelta a la regulación. | Completado con RC7 y el firmware OLED powerfix. [Resultados](VALIDATION-STATUS.md#pruebas-de-pérdida-y-recuperación-con-rc7). |
 | 10 | Definir la política de sensores perdidos | Distinguir standby, lectura antigua, sensor ausente y disco activo sin temperatura. Simular alternativas antes de cambiar la política actual de fuentes válidas restantes. | Pendiente |
 | 11 | Añadir histórico gráfico | Mostrar temperaturas, objetivos y comandos de FAN1/FAN2 con límites de memoria y retención; evitar escrituras frecuentes en el USB de arranque. | Pendiente |
 | 12 | Configurar curvas en la WebUI | Exponer parámetros existentes con validación, límites de protección, copia y reversión. Las rampas y la histéresis ya existen. | Pendiente |
@@ -25,7 +25,7 @@ con verificaciones necesarias abiertas. **Pendiente**: falta trabajo o verificac
 | 14 | Preparar una versión estable | Cerrar seguridad y pruebas necesarias, revisar compatibilidad, licencias, privacidad, alcance de instalación limpia y PR; decidir canales y publicación por separado. | Pendiente |
 
 Las notas fechadas anteriores al 2026-12-03 conservan estados históricos; para
-el estado actual, consultar la tabla y las evidencias del 2026-12-10 al final.
+el estado actual, consultar la tabla y el [registro de validación](VALIDATION-STATUS.md).
 
 ## Reglas para actualizar esta tabla
 
