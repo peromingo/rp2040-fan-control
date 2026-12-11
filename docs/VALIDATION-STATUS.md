@@ -200,4 +200,7 @@ verificación terminó con el servicio detenido y sin recuperación pendiente.
 El paquete RC7-r1 sustituye el icono del plugin por un dibujo original del
 proyecto. Respecto al PLG RC7 probado, cambian el icono, los avisos de licencia,
 la versión y el manifiesto. El código de la WebUI y del daemon conserva los
-mismos bytes. Los resultados manuales de este documento corresponden a RC7.
+mismos bytes. Los ensayos de arranque, instalación limpia y reversión se hicieron
+con RC7. La comprobación posterior de RC7-r1 en Unraid 7.4.1 confirmó el hash del
+PLG y del icono instalado, la versión interna, ENABLE ausente y el daemon
+detenido.
