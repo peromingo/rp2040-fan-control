@@ -173,5 +173,6 @@ la vista previa. El array estaba iniciado.
 Quedó pendiente la comprobación de almacenamiento. Durante 90 s coincidieron
 cinco de las seis identidades de la referencia. La WebUI avisó que FAN2 no
 encontraba su HDD configurado y mostró un comando del 100 % para ese ventilador.
-Falta comparar el inventario actual para distinguir una ausencia de una
-identidad diferente.
+Una comparación posterior, con el array iniciado, detectó los seis discos por
+identidad, sin entradas ausentes ni nuevas. Queda por confirmar que FAN2 volvió
+a recibir la temperatura de su fuente.
