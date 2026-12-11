@@ -170,9 +170,12 @@ arranque. El gancho startup registró el PID del daemon activo. RC7 mantuvo
 la conexión serie y la WebUI actualizó el estado y alternó las páginas de
 la vista previa. El array estaba iniciado.
 
-Quedó pendiente la comprobación de almacenamiento. Durante 90 s coincidieron
+Durante el intervalo de 90 s de la primera comprobación coincidieron
 cinco de las seis identidades de la referencia. La WebUI avisó que FAN2 no
 encontraba su HDD configurado y mostró un comando del 100 % para ese ventilador.
 Una comparación posterior, con el array iniciado, detectó los seis discos por
-identidad, sin entradas ausentes ni nuevas. Queda por confirmar que FAN2 volvió
-a recibir la temperatura de su fuente.
+identidad, sin entradas ausentes ni nuevas. Después, una lectura de estado de
+0,3 s de antigüedad mostró FAN2 a 29 °C, un comando y objetivo del 30 % y
+ningún aviso de fuente térmica. El ensayo confirma el arranque automático y
+la recuperación posterior de los discos y de FAN2, con un retraso observado
+respecto a la primera comprobación de almacenamiento.
