@@ -153,3 +153,12 @@ La actualización desde RC5 superó la comprobación SHA-256 del PLG, guardó
 el paquete anterior y recuperó el daemon. En la WebUI se observaron Resumen
 → Ventilación → Conexión, pantalla simulada negra al apagar la OLED y vuelta a
 Resumen al encenderla. [Registro de la vista previa](OLED-VISUALS.md#vista-previa-en-la-webui).
+
+## Formato de última actualización con RC7, 2026-12-11
+
+Se actualizó de RC6 a RC7 en una unidad con Unraid 7.4.1. El PLG superó la
+comprobación SHA-256, se guardó una copia de RC6 y el daemon arrancó tras la
+instalación. La captura muestra la fecha, la hora y la antigüedad con un decimal
+en una sola línea, con conexión serie activa y sin fail-safe. La página
+Ventilación de la vista previa coincide con el comando y el objetivo de los
+dos ventiladores que muestra el panel principal.
