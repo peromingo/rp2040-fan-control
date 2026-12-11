@@ -5,3 +5,9 @@
 *.page text eol=lf
 *.yml text eol=lf
 *.md text eol=lf
+
+# The source archive contains sources; PLGs are distributed as release assets.
+plugin/candidates/**/*.plg export-ignore
+plugin/candidates/**/*.plg.sha256 export-ignore
+plugin/channels/**/*.plg export-ignore
+plugin/channels/**/*.plg.sha256 export-ignore

@@ -194,3 +194,10 @@ ausente y el daemon detenido. Después se retiró RC7, se restauró la copia y s
 reinstaló el PLG RC3 original. La configuración, el ajuste del puerto serie
 y el contenido de los registros coincidieron con la copia previa. La
 verificación terminó con el servicio detenido y sin recuperación pendiente.
+
+## Revisión de distribución RC7-r1
+
+El paquete RC7-r1 sustituye el icono del plugin por un dibujo original del
+proyecto. Respecto al PLG RC7 probado, cambian el icono, los avisos de licencia,
+la versión y el manifiesto. El código de la WebUI y del daemon conserva los
+mismos bytes. Los resultados manuales de este documento corresponden a RC7.

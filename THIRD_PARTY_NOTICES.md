@@ -20,3 +20,9 @@ como `app/LICENSES/project-MIT.txt`.
 Las fotografías enlazadas del hardware conservan sus derechos originales y sus
 fuentes se indican en el README; no forman parte del payload del PLG.
 Unraid y MicroPython no se redistribuyen dentro de este paquete.
+
+## Icono del plugin
+
+El archivo `fan.png` de RC7-r1 es un dibujo geométrico original creado
+para RP2040 Fan Control. Forma parte del proyecto y se distribuye bajo
+su licencia MIT.

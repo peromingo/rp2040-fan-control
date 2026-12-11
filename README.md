@@ -2,7 +2,7 @@
 
 Controlador y WebUI en desarrollo para regular ventiladores mediante un RP2040. El firmware no devuelve confirmaciones serie (ACK): un comando correcto confirma que el daemon ha aceptado la solicitud y completado la escritura por serie; no confirma las RPM físicas de los ventiladores.
 
-El candidato actual generado desde el código fuente es **0.8.0-source-rc7-status-display**; RC2 sigue siendo la prerelease publicada y el destino del canal preview. Combina asignaciones persistentes de discos y CPU en JSON, selección del puerto serie, una WebUI con datos en directo, avisos sobre las fuentes térmicas y arranque automático opcional, con protección contra instancias duplicadas y diagnóstico del intérprete Python. No es una versión estable. El PLG y sus pruebas completadas están documentados en el resumen de validación; siguen pendientes los ensayos físicos de desconexión y pérdida de fuentes térmicas.
+El candidato actual generado desde el código fuente es **0.8.0-source-rc7-status-display-r1**; RC2 sigue siendo la prerelease publicada y el destino del canal preview. Combina asignaciones persistentes de discos y CPU en JSON, selección del puerto serie, una WebUI con datos en directo, avisos sobre las fuentes térmicas y arranque automático opcional, con protección contra instancias duplicadas y diagnóstico del intérprete Python. No es una versión estable. El PLG y sus pruebas completadas están documentados en el resumen de validación; siguen pendientes los ensayos físicos de desconexión y pérdida de fuentes térmicas.
 
 ## Estado de pruebas y tareas
 
