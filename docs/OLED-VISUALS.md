@@ -42,12 +42,13 @@ por completados gráficos OLED por haber probado cualquiera de esos otros pasos.
 
 ## Vista previa en la WebUI
 
-Propuesta del 2026-12-11. Añadir junto a los controles un rectángulo 4:1 con una
-representación de la OLED 128×32. Una primera versión puede mostrar las últimas
-temperaturas, órdenes PWM y modo de la WebUI con su actualización actual de
-cinco segundos. Mostrar el interior negro cuando el firmware confirme apagado
-y distinguir los datos caducados. Esta versión puede hacerse solo en la WebUI,
-con los datos que ya recibe.
+El candidato RC5 incorpora junto a los controles un rectángulo 4:1 que
+representa la OLED 128×32. Muestra la temperatura de CPU, el modo y la
+temperatura y orden PWM de cada ventilador. Usa el refresco de estado de la
+WebUI cada cinco segundos y el estado de encendido confirmado. Si la OLED
+se apaga, el interior queda completamente negro. Ante estado caducado o
+conexión perdida, el rectángulo queda vacío y el aviso aparece fuera.
+La vista previa se construye en el navegador con los datos que ya recibe.
 
 Para reflejar la última página que el RP2040 dibujó, el firmware tendría que
 informar la página o sus tres líneas de texto. Hoy el estado OLED transmite

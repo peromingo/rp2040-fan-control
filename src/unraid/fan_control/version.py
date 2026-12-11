@@ -1,1 +1,1 @@
-__version__ = "0.8.0-source-rc4-oled-buttons"
+__version__ = "0.8.0-source-rc5-oled-preview"

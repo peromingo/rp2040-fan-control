@@ -278,6 +278,12 @@ foreach (['fan1', 'fan2'] as $fanKey) {
     .rp2040-fan-control .rp2040-status-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
     .rp2040-fan-control .rp2040-status-layout>[data-live="warnings"]{grid-column:1/-1}
     .rp2040-fan-control .rp2040-full{grid-column:1/-1}
+    .rp2040-fan-control .rp2040-oled-layout{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+    .rp2040-fan-control .rp2040-oled-preview{margin:0;width:256px;max-width:100%}
+    .rp2040-fan-control .rp2040-oled-preview figcaption{margin-bottom:5px;font-size:.9em}
+    .rp2040-fan-control .rp2040-oled-screen{aspect-ratio:4/1;box-sizing:border-box;display:grid;align-items:center;overflow:hidden;padding:0 10px;border:1px solid #444;border-radius:4px;background:#000;color:#b9f4e3;font:700 12px/1.35 ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+    .rp2040-fan-control .rp2040-oled-lines>div{display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
+    .rp2040-fan-control .rp2040-oled-lines[hidden]{display:none}
     .rp2040-fan-control h3{margin-top:0}
     @media(max-width:800px){.rp2040-fan-control .rp2040-layout,.rp2040-fan-control .rp2040-status-grid,.rp2040-fan-control .rp2040-fan-metrics,.rp2040-fan-control .rp2040-status-layout{grid-template-columns:minmax(0,1fr)}.rp2040-fan-control .rp2040-full{grid-column:auto}}
   </style>
@@ -424,16 +430,30 @@ foreach (['fan1', 'fan2'] as $fanKey) {
     <div class="panel-body">
       <p>Estado confirmado: <strong data-live="oled-powered"><?= rp2040_h($oledControls['powered'] === 'ON' ? 'Encendida' : ($oledControls['powered'] === 'OFF' ? 'Apagada' : 'Desconocido')) ?></strong></p>
       <p data-live="oled-info"><?= $oledControls['session'] !== '' ? 'Las operaciones conservan el control de los ventiladores y no reinician la placa.' : 'Controles deshabilitados: el firmware no ha confirmado capacidad o estado OLED reciente.' ?></p>
-      <?php foreach (['RECOVER', 'POWER'] as $oledButton): ?>
-        <form method="post" action="" style="display:inline-block; margin:0 8px 8px 0;" data-oled-form="<?= $oledButton ?>">
-          <input type="hidden" name="csrf_token" value="<?= rp2040_h($csrfToken) ?>">
-          <input type="hidden" name="operation" value="set_oled">
-          <input type="hidden" name="oled_command" value="<?= $oledButton === 'RECOVER' ? 'RECOVER' : ($oledControls['wanted'] === 'OFF' ? 'ON' : 'OFF') ?>">
-          <input type="hidden" name="oled_session" value="<?= rp2040_h($oledControls['session']) ?>">
-          <input type="hidden" name="expected_wanted" value="<?= rp2040_h($oledControls['wanted']) ?>">
-          <button class="btn btn-default" data-oled-command="<?= $oledButton ?>" type="submit" <?= ($oledButton === 'RECOVER' ? !$oledControls['recover'] : !$oledControls['power']) ? 'disabled' : '' ?>><?= $oledButton === 'RECOVER' ? 'Recuperar OLED' : ($oledControls['wanted'] === 'OFF' ? 'Encender OLED' : 'Apagar OLED') ?></button>
-        </form>
-      <?php endforeach; ?>
+      <div class="rp2040-oled-layout">
+        <div>
+          <?php foreach (['RECOVER', 'POWER'] as $oledButton): ?>
+            <form method="post" action="" style="display:inline-block; margin:0 8px 8px 0;" data-oled-form="<?= $oledButton ?>">
+              <input type="hidden" name="csrf_token" value="<?= rp2040_h($csrfToken) ?>">
+              <input type="hidden" name="operation" value="set_oled">
+              <input type="hidden" name="oled_command" value="<?= $oledButton === 'RECOVER' ? 'RECOVER' : ($oledControls['wanted'] === 'OFF' ? 'ON' : 'OFF') ?>">
+              <input type="hidden" name="oled_session" value="<?= rp2040_h($oledControls['session']) ?>">
+              <input type="hidden" name="expected_wanted" value="<?= rp2040_h($oledControls['wanted']) ?>">
+              <button class="btn btn-default" data-oled-command="<?= $oledButton ?>" type="submit" <?= ($oledButton === 'RECOVER' ? !$oledControls['recover'] : !$oledControls['power']) ? 'disabled' : '' ?>><?= $oledButton === 'RECOVER' ? 'Recuperar OLED' : ($oledControls['wanted'] === 'OFF' ? 'Encender OLED' : 'Apagar OLED') ?></button>
+            </form>
+          <?php endforeach; ?>
+        </div>
+        <figure class="rp2040-oled-preview">
+          <figcaption>Vista previa simulada <span data-live="oled-preview-note">· Sin estado reciente</span></figcaption>
+          <div class="rp2040-oled-screen">
+            <div class="rp2040-oled-lines" data-oled-preview-lines hidden>
+              <div><span>CPU <span data-live="oled-preview-cpu">—</span></span><span data-live="oled-preview-mode">—</span></div>
+              <div><span>FAN1 <span data-live="oled-preview-fan1-temp">—</span></span><span data-live="oled-preview-fan1-pwm">—</span></div>
+              <div><span>FAN2 <span data-live="oled-preview-fan2-temp">—</span></span><span data-live="oled-preview-fan2-pwm">—</span></div>
+            </div>
+          </div>
+        </figure>
+      </div>
       <p class="text-muted">Recuperar conserva el apagado. El firmware confirma la operación, pero no puede comprobar los píxeles visibles. Las alertas térmicas tienen prioridad.</p>
     </div>
   </div>
@@ -466,11 +486,33 @@ window.location.replace(<?= json_encode($modeReturnUrl, JSON_HEX_TAG | JSON_HEX_
   const fmtTemp=v=>typeof v==='number'?v.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1})+' °C':'—';
   const fmtVal=(v,s='')=>v==null?'—':String(v)+s;
   function disableOled(){root.querySelectorAll('[data-oled-command]').forEach(b=>b.disabled=true)}
-  function oledUnavailable(){disableOled();put('oled-powered','Desconocido');put('oled-info','No se puede actualizar el estado; controles OLED deshabilitados.')}
+  function updateOledPreview(powered,s={}){
+    const lines=root.querySelector('[data-oled-preview-lines]');
+    const visible=powered==='ON';
+    lines.hidden=!visible;
+    const note=root.querySelector('[data-live="oled-preview-note"]');
+    note.textContent=powered==='OFF'?'· Apagada':visible?'':'· Sin estado reciente';
+    const temperature=value=>Number.isFinite(value)?fmtTemp(value):null;
+    const pwm=value=>Number.isFinite(value)?'PWM '+fmtVal(value,'%'):null;
+    put('oled-preview-cpu',visible?temperature(s.cpu_temperature_c):null);
+    put('oled-preview-mode',visible&&['AUTO','SILENT','TURBO'].includes(s.mode)?s.mode:null);
+    for(const key of ['fan1','fan2']){
+      const fan=s.fans?.[key]||{};
+      put('oled-preview-'+key+'-temp',visible?temperature(fan.temperature_c):null);
+      put('oled-preview-'+key+'-pwm',visible?pwm(fan.command_percent):null);
+    }
+  }
+  function oledUnavailable(){
+    disableOled();
+    put('oled-powered','Desconocido');
+    put('oled-info','No se puede actualizar el estado; controles OLED deshabilitados.');
+    updateOledPreview('UNKNOWN');
+  }
   function updateOled(data,s){
     const o=s.oled||{},gate=data.oled_controls||{},age=Date.now()/1000-Number(s.timestamp||0);
     const fresh=data.fresh===true&&age>=-5&&age<=10&&typeof o.age_seconds==='number'&&o.age_seconds>=0&&o.age_seconds+Math.max(0,age)<=15;
     const powered=fresh?gate.powered:'UNKNOWN';
+    updateOledPreview(powered,s);
     put('oled-powered',powered==='ON'?'Encendida':powered==='OFF'?'Apagada':'Desconocido');
     put('oled-info',!fresh?'Estado caducado; controles OLED deshabilitados.':!gate.session?'Sin capacidad o estado OLED confirmado por el firmware.':o.pending?'Operación OLED en curso.':o.alert_active?'Alerta térmica activa; encendido/apagado deshabilitado.':'Control OLED disponible sin reiniciar la placa.');
     root.querySelectorAll('[data-oled-form]').forEach(form=>{
