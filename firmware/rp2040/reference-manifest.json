@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "role": "historical-source-reference",
+  "reference_commit": "fbae4896d1f4b0fe6865dbd5e7d1be735e3706bc",
+  "source_path": "firmware/rp2040/main.py",
+  "source_sha256": "1ad0cf8ef9a6b996bdc1c07c799d9c9c72f7aff159b1f933c3cb6ffd8a3e314f",
+  "source_bytes": 18936,
+  "current_device": {
+    "readback_rechecked": true,
+    "micropython_version": "1.29.0",
+    "boot_file_inventory_verified": true,
+    "recovery_on_actual_board_verified": false,
+    "application_continuity": {
+      "basis": "OLED recovery addition installed over private application; stored main.py readback verified and automatic boot after MCU reset observed. Historical public main.py remains unchanged.",
+      "confirmed_date": "2026-12-10",
+      "fresh_device_readback": true
+    },
+    "micropython_build": "RPI_PICO",
+    "micropython_build_date": "2026-08-24",
+    "root_boot_py_present": false,
+    "current_main_matches_historical_reference": false,
+    "current_main_bytes": 35300,
+    "readback_date": "2026-12-10",
+    "existing_application_reexecution_verified": true,
+    "filesystem_write_restore_verified": false,
+    "bootsel_cycle_verified": true,
+    "bootsel_entry_method": "physical X4 BOOTSEL button",
+    "bootsel_exit_method": "picotool reboot -a",
+    "bootsel_cycle_date": "2026-11-30",
+    "post_cycle_daemon_serial_operation_reported": true,
+    "post_cycle_physical_fan_oled_observation_verified": false,
+    "bootsel_entry_methods_verified": [
+      "working MicroPython machine.bootloader",
+      "physical X4 BOOTSEL button"
+    ],
+    "physical_bootsel_entry_verified": true,
+    "physical_bootsel_cycle_date": "2026-11-30",
+    "oled_recovery_candidate": "0.1.0-oled-recovery-rc1",
+    "oled_recovery_persistent_install_verified": true,
+    "oled_recovery_autoboot_after_mcu_reset_verified": true,
+    "oled_recovery_live_pages_and_fan_regulation_reported": true,
+    "full_flash_backup_predates_oled_recovery": true,
+    "boot_file_inventory_verified_date": "2026-11-27"
+  },
+  "gpio": {
+    "fan1": 13,
+    "fan2": 19,
+    "sata_first": 14,
+    "sata_second": 24,
+    "button": 5,
+    "oled_reset": 22,
+    "oled_sda": 28,
+    "oled_scl": 29
+  },
+  "pwm": {
+    "frequency_hz": 25000,
+    "reference_startup_percent": 40,
+    "reference_min_applied_percent": 10,
+    "max_percent": 100
+  },
+  "sata_cold_boot_sequence": [
+    {
+      "gpio14": 0,
+      "gpio24": 0,
+      "wait_ms": 200
+    },
+    {
+      "gpio14": 1,
+      "gpio24": 0,
+      "wait_ms": 400
+    },
+    {
+      "gpio14": 1,
+      "gpio24": 1,
+      "wait_ms": 1500
+    }
+  ],
+  "display": {
+    "width": 128,
+    "height": 32,
+    "i2c_address": "0x3c",
+    "i2c_frequency_hz": 100000,
+    "pages": 8
+  },
+  "serial": {
+    "transport": "USB_CDC",
+    "fan_frame_suffix": "@fan1,fan2",
+    "line_terminators": [
+      "LF",
+      "CR"
+    ],
+    "accepted_input_percent": [
+      0,
+      100
+    ],
+    "applied_percent": [
+      10,
+      100
+    ],
+    "modes": [
+      "AUTO",
+      "SILENT",
+      "TURBO"
+    ],
+    "button_request_prefix": "!MODE|",
+    "firmware_ack": false
+  },
+  "reference_communication_watchdog": {
+    "type": "software-main-loop",
+    "startup_grace_ms": 15000,
+    "timeout_ms": 10000,
+    "valid_fan_frame_required": true
+  },
+  "candidate": {
+    "status": "offline-safety-rc2-protocol-reviewed-simulated-not-hardware-qualified",
+    "hardware_watchdog_enabled_by_this_preparation": false,
+    "hardware_watchdog_release_gate": "Validate MCU reset and SATA line behavior on actual hardware before enabling.",
+    "source_path": "firmware/candidates/safety-rc2/main.py",
+    "version": "0.1.0-safety-rc2",
+    "sha256": "1ff121ded7efa8ef97d18bb26a3067a501b3ea89643cad3c4d42752aca28eadd",
+    "hardware_watchdog_implemented": false,
+    "current_readback_compatibility_review": "frame-policy-reviewed; full behavior and hardware validation pending"
+  },
+  "application_backups": {
+    "scope": "main.py only; not a MicroPython runtime or complete flash backup",
+    "host_copy_matches_reference": true,
+    "off_host_copy_matches_reference": true,
+    "off_host_copy_bytes": 18936,
+    "verified_date": "2026-11-27"
+  },
+  "current_application_backups": {
+    "scope": "13 regular files from observed root; not runtime or full flash",
+    "file_count": 13,
+    "host_checksums_verified": true,
+    "off_host_checksums_verified": true,
+    "duplicate_main_reads_identical": true,
+    "verified_date": "2026-11-27",
+    "private_source_and_hashes_published": false
+  },
+  "previous_candidate": {
+    "status": "offline-safety-rc1-simulated-not-hardware-qualified",
+    "hardware_watchdog_enabled_by_this_preparation": false,
+    "hardware_watchdog_release_gate": "Validate MCU reset and SATA line behavior on actual hardware before enabling.",
+    "source_path": "firmware/candidates/safety-rc1/main.py",
+    "version": "0.1.0-safety-rc1",
+    "sha256": "ad1cf59438d1e98bc060227a7d4f0d001156c3ac1f0c6399e83df128665d5a5c",
+    "hardware_watchdog_implemented": false,
+    "current_readback_compatibility_review": "partial-static-review; equivalence and hardware validation pending"
+  },
+  "runtime_recovery": {
+    "manifest_path": "firmware/recovery/RPI_PICO-1.29.0.json",
+    "image_downloaded_and_inspected": true,
+    "physical_board_revision_verified": false,
+    "host_gpio_mapping_verified": false,
+    "bootsel_entry_and_exit_verified": true,
+    "uf2_flash_restore_verified": false,
+    "bootsel_entry_requires_working_interpreter": false,
+    "independent_bootsel_entry_verified": true,
+    "full_flash_backup_verified_by_picotool": true,
+    "full_flash_backup_off_host_verified": true,
+    "full_flash_backup_offline_inspection_verified": true,
+    "reported_flash_bytes": 2097152,
+    "reported_full_flash_uf2_bytes": 4194304,
+    "cycle_date": "2026-11-30",
+    "full_flash_uf2_blocks": 8192,
+    "full_flash_address_start": "0x10000000",
+    "full_flash_address_end_exclusive": "0x10200000",
+    "official_runtime_payload_matching_bytes": 340480,
+    "official_runtime_payload_differing_bytes": 0,
+    "filesystem_file_count": 13,
+    "all_files_match_prior_readback": true,
+    "offline_filesystem_write_callbacks_used": false,
+    "offline_inspection_date": "2026-11-30",
+    "independent_bootsel_entry_method": "physical X4 BOOTSEL button",
+    "physical_bootsel_cycle_date": "2026-11-30",
+    "deliberately_corrupted_interpreter_tested": false,
+    "bootloader_usb_serial_matches_application": false,
+    "restore_attempt_date": "2026-12-01",
+    "restore_attempt_reached_flash_write": false,
+    "post_aborted_attempt_storage_redetected": true,
+    "post_aborted_attempt_array_state": "STOPPED",
+    "persistent_disk_assignments_after_incident_verified": false,
+    "bootsel_observed_array_state": "ERROR:TOO_MANY_MISSING_DISKS",
+    "maintenance_controller_path": "tools/restore_same_snapshot.py",
+    "maintenance_controller_version": "0.2.2",
+    "maintenance_controller_simulated_tests": 44,
+    "maintenance_controller_rehearsal_hardware_verified": true,
+    "maintenance_controller_flash_write_hardware_verified": true,
+    "auxiliary_tmpfs_preflight_fix": true,
+    "same_snapshot_restore_date": "2026-12-03",
+    "same_snapshot_restore_load_verified": true,
+    "same_snapshot_restore_post_read_matches": true,
+    "same_snapshot_restore_returned_to_application": true,
+    "post_restore_storage_redetected": true,
+    "post_restore_array_state": "STOPPED",
+    "post_restore_host_status_fresh": true,
+    "post_restore_array_start_reported": true,
+    "post_restore_array_operation_verified": false,
+    "storage_return_exceeded_wrapper_wait": true,
+    "storage_identity_wait_implemented": true,
+    "storage_identity_wait_path": "tools/wait_for_storage.py",
+    "storage_identity_wait_simulated_tests": 24,
+    "storage_identity_wait_hardware_verified": true,
+    "storage_identity_wait_wrapper_integrated": false,
+    "storage_identity_wait_version": "0.1.1",
+    "storage_identity_wait_virtual_zram_sysfs_fix": true,
+    "storage_identity_wait_hardware_scope": "Capture and before/after full OLED RAM startup; six disks, STOPPED and fresh daemon in three samples; not a universal storage-fault qualification.",
+    "storage_identity_wait_ram_trial_block_verified": true
+  }
+}

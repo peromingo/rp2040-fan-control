@@ -1,0 +1,227 @@
+# Estado de validación y tareas pendientes
+
+Actualizado: 2026-12-11. La [prerelease **0.8.0-source-rc7-status-display-r1**](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc7-status-display-r1) se distribuye por descarga directa. La actualización y el arranque automático se probaron en la unidad con RP2040. La instalación limpia, el reinicio deshabilitado y la vuelta a RC3 se probaron en otro entorno Unraid. RC2 continúa publicada como [prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc2) y en el canal preview.
+
+## Alcance de la evidencia
+
+Se distinguen las comprobaciones automáticas del repositorio y los resultados funcionales comunicados por el mantenedor durante las pruebas manuales. Estas últimas se realizaron en un entorno con RP2040 y en otro de pruebas sin RP2040. No constituyen una certificación de compatibilidad con todas las versiones de Unraid, revisiones de placa o situaciones de fallo.
+
+Este resumen no incluye logs, capturas de los servidores, direcciones de red, nombres de equipos, identificadores de discos, PID ni hashes de configuraciones locales. Los hashes siguientes identifican exclusivamente paquetes públicos.
+
+## Paquetes de referencia
+
+| Paquete | SHA-256 | Alcance |
+| --- | --- | --- |
+| RC7 probado en Unraid 7.4.1 | `26e59572d981c0b95bd3ce51aa74ed626938ae55cdd76410e7d2dba488662554` | Actualización, arranque habilitado, instalación limpia, reinicio deshabilitado y vuelta a RC3. |
+| RC3 probado en ambos entornos | `c47776550584061234187ee419c58c4d52353b60d3fb6062e8e325a8ead3d9f2` | Actualización, reinstalación y reinicios con/sin ENABLE; pruebas funcionales con RP2040. |
+| RC2 generado desde el código fuente | `1bfa566f2d378fe25831b87dae5c4753ba095c65cdfe058d007d5cbce935d273` | Base de las pruebas del candidato RC2. |
+| RC2 publicado con metadatos preview | `117be7d210f87bb6041089835d142efd8455f7590edb462ace5928c27400bdfa` | PLG de la prerelease; usado en la instalación limpia y como destino de la actualización desde Plugins. |
+| RC1 original | `69c17dbf3daad74054eaa5f7da914f8156f140fc252cedb0b986ea8cd4971065` | Versión anterior real utilizada para preparar el origen de la prueba de actualización. |
+| RC1 adaptado para probar la actualización | `f68b683cf5bb6303ff4b2a65b9f3d4ac09ad1c5fa6e83ce8f52fbc809c00f1bd` | Conserva versión, payload y bloques ejecutables de RC1; adapta únicamente nombre interno y pluginURL. No es una release adicional. |
+
+Nombre de archivo conservado: `rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg`. La versión se obtiene de la cabecera PLUGIN, no del nombre del archivo.
+
+El RC2 publicado añade pluginURL y normaliza el nombre interno a `rp2040-fan-control`. El verificador comprueba que revertir solo esos metadatos restaura exactamente el RC2 fuente. Sus scripts y payload son idénticos; no se atribuye a los candidatos históricos auditfix21–24 la correspondencia del nuevo generador.
+
+## Validación actual de RC3
+
+El [informe de RC3](VALIDATION-RC3.md) registra las comprobaciones manuales de noviembre de 2026: actualización en ambos entornos, desinstalación/reinstalación conservando datos en el entorno de pruebas, reinicio real sin ENABLE y reinicio real con ENABLE, además de WebUI, modos y comunicación serie con hardware real.
+
+La [CI de push](https://github.com/peromingo/rp2040-fan-control/actions/runs/43328020604) y la [CI de PR](https://github.com/peromingo/rp2040-fan-control/actions/runs/43328028406) del candidato RC3 fueron correctas: 98 pruebas por entorno Python 3.11/3.12, PHP/shell, auditorías, construcción reproducible y arranque simulado. Debe comprobarse la CI de cada nueva revisión.
+
+La unidad con hardware comenzó la validación del candidato OLED el 2026-12-10.
+La [evidencia inicial](OLED-RECOVERY.md) y la [comprobación posterior de RC4 con la
+corrección de apagado](../firmware/candidates/oled-powerfix-rc1/README.md) separan
+los resultados. Los candidatos
+safety e identity siguen pendientes de validación en placa. La instalación limpia comprobada corresponde a RC2, no se atribuye automáticamente a RC3. El orden de trabajo está en [ROADMAP.md](ROADMAP.md).
+
+## Comprobaciones automáticas de RC2 (histórico)
+
+Las ejecuciones de CI del [commit de referencia](https://github.com/peromingo/rp2040-fan-control/commit/6e25bf52dc77eed4ac4c90c7812d9b249f3a52d1) finalizaron correctamente: [ejecución de push](https://github.com/peromingo/rp2040-fan-control/actions/runs/43230283238) y [ejecución de PR](https://github.com/peromingo/rp2040-fan-control/actions/runs/43230293498). Cada matriz incluye Python 3.11 y 3.12. Las futuras revisiones deben comprobar la CI de su propio commit.
+
+- [x] Compilación de sintaxis Python y validación de sintaxis PHP y shell.
+- [x] Pruebas unitarias y contratos de configuración, bloqueo de instancia, IPC, publicación concurrente y formularios PHP.
+- [x] Generación del PLG desde las fuentes y las plantillas de instalación/desinstalación.
+- [x] Dependencia pyserial 3.5 fijada por SHA-256 y correspondencia de archivos y permisos del payload.
+- [x] Comparación de generaciones reproducibles y auditoría estructural del árbol y del payload.
+- [x] Simulaciones de instalación, recuperación y arranque en sistemas de archivos temporales.
+- [x] Verificación del delta de metadatos preview y de un nombre interno válido para los selectores de Unraid.
+
+Las simulaciones no sustituyen a un fallo físico del RP2040 ni a una revisión manual de seguridad.
+
+## Comprobaciones manuales de RC2 (histórico)
+
+| Prueba | Resultado y límite |
+| --- | --- |
+| Instalación del candidato RC2 | Instalación completada sin arrancar el daemon ni crear ENABLE. |
+| Desinstalación y reinstalación de RC2 | Reversión verificada; configuración y logs, incluidos los rotados, conservados; sin recuperación pendiente. La prueba se hizo sobre RC2 fuente, cuyos scripts son idénticos a los de la variante publicada. |
+| Instalación limpia del RC2 publicado | Archivos anteriores apartados en una copia fuera del plugin; nueva copia base formada solo por entradas NEW/NEW_APP; configuración de ejemplo y servicio deshabilitado. |
+| Dependencias en el entorno de prueba | Python, pyserial incluido y smartctl detectados; sintaxis PHP y sudoers correctas. No implica que Python venga instalado en cualquier Unraid. |
+| Arranque con ENABLE presente | El gancho startup y un reinicio real restauraron el servicio; estado actualizado y comunicación serie disponible. |
+| Reinicio con ENABLE ausente | Reinicio real confirmado por el tiempo de actividad; plugin y gancho disponibles, sin ENABLE ni proceso del daemon y sin recuperación pendiente. |
+| Actualización RC1 → RC2 desde Plugins | La WebUI ofreció RC2; tras actualizar, versión y hash del PLG correctos, configuración JSON idéntica, servicio detenido y ENABLE ausente. |
+| Guardado de configuración | Asignaciones HDD/CPU persistentes y selección de puerto serie comprobadas. |
+| WebUI y estado en directo | Página operativa, datos actualizados mediante el endpoint PHP directo y presentación de ventiladores corregida. |
+| Modos y controles físicos | AUTO/SILENT/TURBO, botón de cambio de modo y apagado/encendido de OLED comprobados funcionalmente. Sin medición de RPM ni ACK del firmware. |
+| Comunicación con RP2040 real | Puerto serie abierto mediante una ruta estable, estado conectado y envío de comandos. No equivale a una prueba de desconexión física. |
+| Comprobador de actualizaciones | Descarga y comparación de versión correctas; estado visual actualizado tras corregir el nombre interno con espacios. |
+| Publicación | Prerelease, tag y commit revisado correctos; ambos adjuntos descargados y checksum verificado. |
+
+La instalación limpia se refiere al plugin, no a una instalación nueva del sistema operativo. La retirada manual del candidato antiguo para preparar esa prueba no se contabiliza como validación de su desinstalador.
+
+## Pruebas de pérdida y recuperación con RC7
+
+Ensayos del 2026-12-11 con `0.8.0-source-rc7-status-display`, Unraid 7.4.1 y el firmware OLED powerfix instalado en una Radxa X4. La columna de PWM corresponde a órdenes del daemon. La observación física de los ventiladores se indica por separado.
+
+| Prueba | Método | Resultado |
+| --- | --- | --- |
+| Pérdida y recuperación del enlace serie | Se desvinculó la interfaz `cdc_acm` del RP2040 integrado durante 25 segundos con el array detenido. Después se volvió a enlazar. | El daemon detectó el corte y entró en `FAIL-SAFE` al 100 % en ambos canales. Se observó que ambos ventiladores aceleraron. La serie volvió a `CONNECTED`, el contador de reconexiones aumentó y los ventiladores volvieron a regular. Los seis discos originales estaban presentes al finalizar. |
+| Pérdida parcial de fuentes térmicas de FAN1 | Se simuló un HDD ausente en la configuración temporal del daemon, con el array iniciado. | FAN1 conservó una lectura de 37 °C y un objetivo del 38 %. El PWM se acercó al objetivo con un único aviso de fuente ausente. El aviso desapareció al recuperar la configuración habitual. |
+| Pérdida total de fuentes térmicas de FAN1 | Se simularon cuatro HDD ausentes y se excluyó la CPU de FAN1 en la configuración temporal, con el array detenido. | FAN1 se quedó sin temperatura válida y ordenó el 100 %. Se observó que aceleró. FAN2 conservó 31 °C y un objetivo del 31 % mientras el PWM bajaba tras reiniciar el daemon. En las muestras la serie siguió conectada y el fail-safe serie estuvo inactivo. Al restaurar se borraron los avisos y ambos canales alcanzaron sus objetivos del 38 % y el 31 %. |
+
+El corte actuó sobre el enlace Linux con el RP2040 encendido. Los ensayos térmicos se hicieron con los discos conectados. Estos resultados corresponden al firmware OLED powerfix y deberán volver a comprobarse si se cambia el firmware que se vaya a publicar.
+
+## Pendientes para una versión estable
+
+- [x] Comprobar la pérdida y recuperación de enlace serie y la pérdida parcial y total de fuentes térmicas con RC7 y el firmware instalado.
+- [x] Registrar la declaración de autoría propia del mantenedor para su código y firmware; incluir las licencias completas MIT y BSD en RC3.
+- [ ] Cerrar las correcciones y pruebas pendientes de firmware, y completar la revisión final del diff, materiales de terceros y privacidad.
+- [ ] Completar la revisión de compatibilidad y de dependencias para las plataformas que se anuncien como soportadas.
+- [ ] Revisar la PR y decidir la integración en main; la actualización de documentación no constituye una aprobación de merge.
+- [ ] Definir y verificar el canal estable de actualizaciones y preparar su versión y notas de publicación.
+
+La limpieza de candidatos y borradores antiguos es opcional. Debe conservar las referencias necesarias para reproducir o revisar las pruebas. Mientras los plugins instalados utilicen el canal preview, la rama source-tree-review debe seguir disponible.
+
+## Límites permanentes de la interfaz actual
+
+- El firmware no devuelve ACK: la confirmación de modo corresponde al daemon y a una escritura serie completada.
+- Los porcentajes son comandos de salida; no son RPM medidas por tacómetro.
+- La auditoría estructural automatizada no certifica ausencia de secretos ni derechos de publicación.
+
+Consulta también la [lista de tareas de publicación](PUBLICATION-CHECKLIST.md), el [procedimiento de publicación](GITHUB-PUBLICATION.md) y la [revisión de correspondencia del paquete](SOURCE-PACKAGE-REVIEW.md).
+
+## Seguimiento
+
+[ROADMAP.md](ROADMAP.md) conserva la tabla de pasos y estados. Los resultados manuales de RC3 se documentan en [VALIDATION-RC3.md](VALIDATION-RC3.md); no se extrapolan a escenarios físicos o candidatos que aún no se han probado.
+
+## Incremento OLED, 2026-12-10
+
+- [x] Recuperación manual y automática ante excepción I2C inyectada en la placa.
+- [x] Recuperación respetando el apagado y posterior encendido.
+- [x] Comparación antes/después de PWM, niveles SATA, instante térmico y topología USB.
+- [x] Instalación persistente con copia del original y lectura de verificación.
+- [x] Reinicio MCU con arranque desde main.py; páginas actualizadas y ventiladores regulando confirmados por el mantenedor.
+- [x] Seis discos presentes y tres muestras estables con daemon reciente tras el reinicio.
+- [ ] Observación prolongada con array activo y fallo eléctrico real.
+- [ ] Controles del plugin: recuperar y apagar/encender, por daemon y protocolo confirmado.
+
+Las comparaciones de extremos no miden señales eléctricas de forma continua.
+CONNECTED y command_percent siguen siendo estado/órdenes host, sin ACK térmico
+ni RPM. La incidencia inicial de ejecución fallida y la posterior recuperación
+quedan en [OLED-RECOVERY.md](OLED-RECOVERY.md). No se publicó la aplicación privada,
+no cambió el PLG ni se promocionó un canal de distribución.
+
+## Candidato de botones OLED, 2026-12-10
+
+La [integración RC4](OLED-PLUGIN-INTEGRATION.md) añade recuperación y apagado/
+encendido por daemon, capacidad/sesión, resultados explícitos y canales IPC
+separados. Se construyó como candidato nuevo, conservando RC3 retenido y preview.
+
+La prueba UART de oled-controls-rc1 en RAM pasó OFF, RECOVER apagada, ON y RECOVER
+encendida, con estado final listo y apagado conservado por protocolo. El mantenedor
+no observó físicamente el OFF/ON; esa parte no se marca completada. Sí confirmó
+páginas actualizadas y ventiladores regulando tras volver al firmware instalado.
+Se verificaron seis discos y el main.py que estaba instalado antes de aquel
+ensayo. Los resultados de la instalación y la prueba visual posterior se recogen
+a continuación.
+
+## Incidencia visual de apagado, 2026-12-11
+
+Instalación real de RC4/órdenes, readbacks, configuración, PHP/sudoers, arranque
+persistente, capacidad y seis discos estables comprobados. OFF congela los datos
+visibles; RECOVER apagada deja negro; ON y RECOVER encendida muestran páginas.
+Powerfix agrupa dirección y parámetros I2C. Un modelo reproduce el fallo previo
+y la corrección pasa 18 pruebas CPython y 10 comprobaciones MicroPython Unix.
+En RAM y con RC4, el mantenedor confirmó apagado negro, recuperación apagada
+con panel negro, encendido con páginas y recuperación encendida con parpadeo
+y páginas. El registro de carga confirma seis discos, tres muestras estables,
+array STOPPED y daemon RC4.
+
+Después se instaló la misma corrección de forma persistente. La lectura de
+`main.py` coincidió con el candidato probado, se reinició la RP2040 y RC4 volvió
+con seis discos en tres muestras (10,12 s). El mantenedor confirmó otra vez
+las cuatro acciones desde la WebUI, incluido el apagado completo.
+[Registro de validación](../firmware/candidates/oled-powerfix-rc1/README.md).
+
+## Vista previa OLED con RC6, 2026-12-11
+
+La actualización desde RC5 superó la comprobación SHA-256 del PLG, guardó
+el paquete anterior y recuperó el daemon. En la WebUI se observaron Resumen
+→ Ventilación → Conexión, pantalla simulada negra al apagar la OLED y vuelta a
+Resumen al encenderla. [Registro de la vista previa](OLED-VISUALS.md#vista-previa-en-la-webui).
+
+## Formato de última actualización con RC7, 2026-12-11
+
+Se actualizó de RC6 a RC7 en una unidad con Unraid 7.4.1. El PLG superó la
+comprobación SHA-256, se guardó una copia de RC6 y el daemon arrancó tras la
+instalación. La captura muestra la fecha, la hora y la antigüedad con un decimal
+en una sola línea, con conexión serie activa y sin fail-safe. La página
+Ventilación de la vista previa coincide con el comando y el objetivo de los
+dos ventiladores que muestra el panel principal.
+
+## Reinicio con RC7 y ENABLE presente, 2026-12-11
+
+Se confirmó el reinicio de Unraid mediante el cambio del identificador de
+arranque. El gancho startup registró el PID del daemon activo. RC7 mantuvo
+la conexión serie y la WebUI actualizó el estado y alternó las páginas de
+la vista previa. El array estaba iniciado.
+
+Durante el intervalo de 90 s de la primera comprobación coincidieron
+cinco de las seis identidades de la referencia. La WebUI avisó que FAN2 no
+encontraba su HDD configurado y mostró un comando del 100 % para ese ventilador.
+Una comparación posterior, con el array iniciado, detectó los seis discos por
+identidad, sin entradas ausentes ni nuevas. Después, una lectura de estado de
+0,3 s de antigüedad mostró FAN2 a 29 °C, un comando y objetivo del 30 % y
+ningún aviso de fuente térmica. El ensayo confirma el arranque automático y
+la recuperación posterior de los discos y de FAN2, con un retraso observado
+respecto a la primera comprobación de almacenamiento.
+
+## Instalación limpia y reversión de RC7, 2026-12-11
+
+En el entorno de pruebas con Unraid 7.4.1 se respaldaron el PLG RC3 y el estado
+persistente. Tras desinstalar RC3 se apartaron sus archivos y se instaló RC7.
+El manifiesto de instalación marcó todos los archivos como nuevos y la
+configuración local coincidió con el ejemplo. PHP y sudoers fueron válidos.
+El daemon quedó detenido y ENABLE ausente.
+
+Se verificó un reinicio real con RC7 y su gancho instalados. ENABLE siguió
+ausente y el daemon detenido. Después se retiró RC7, se restauró la copia y se
+reinstaló el PLG RC3 original. La configuración, el ajuste del puerto serie
+y el contenido de los registros coincidieron con la copia previa. La
+verificación terminó con el servicio detenido y sin recuperación pendiente.
+
+## Revisión de distribución RC7-r1
+
+El paquete RC7-r1 sustituye el icono del plugin por un dibujo original del
+proyecto. Respecto al PLG RC7 probado, cambian el icono, los avisos de licencia,
+la versión y el manifiesto. El código de la WebUI y del daemon conserva los
+mismos bytes. Los ensayos de arranque, instalación limpia y reversión se hicieron
+con RC7. La comprobación posterior de RC7-r1 en Unraid 7.4.1 confirmó el hash del
+PLG y del icono instalado, la versión interna, ENABLE ausente y el daemon
+detenido.
+
+## Publicación y descarga de RC7-r1, 2026-12-11
+
+La etiqueta `v0.8.0-source-rc7-status-display-r1` apunta al commit probado
+`9b26c39fe4314f5c23523d88a0cc1357d41a33dc`. Se verificó la descarga directa
+de los dos adjuntos de la prerelease en Unraid. El archivo `.sha256` coincidió
+con su huella esperada y el PLG pasó la comprobación con ese archivo.
+La publicación es una prerelease de descarga directa; el canal preview conserva RC2.
+
+## Icono de Ajustes, candidato RC7-r2
+
+En RC7-r1, el PNG original estaba instalado, pero la ficha de Ajustes seguía
+mostrando el engranaje por la declaración `Icon="cog"`. El candidato RC7-r2
+declara `Icon="fan.png"`, que el menú de Unraid 7.4.1 resuelve en el directorio
+`images` del plugin. Se comprobó que la ruta apunta al PNG del paquete.
+Queda comprobar la ficha visualmente en Unraid.
