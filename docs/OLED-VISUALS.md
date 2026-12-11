@@ -50,6 +50,13 @@ se apaga, el interior queda completamente negro. Ante estado caducado o
 conexión perdida, el rectángulo queda vacío y el aviso aparece fuera.
 La vista previa se construye en el navegador con los datos que ya recibe.
 
+El 2026-12-11 se confirmó en Unraid que RC5 deja el rectángulo negro al apagar
+y recupera las lecturas al encender. La vista usa siempre las mismas tres filas;
+cambian los valores cuando el daemon entrega datos distintos. «Última
+actualización» permite comprobar el refresco aunque las lecturas se mantengan.
+La prueba con sucesivas respuestas en simulación verificó que los valores
+cambian sin pulsar los botones. Queda comparar lecturas distintas en Unraid.
+
 Para reflejar la última página que el RP2040 dibujó, el firmware tendría que
 informar la página o sus tres líneas de texto. Hoy el estado OLED transmite
 encendido, fase y alerta, pero no comunica la página del panel. Si se necesita
