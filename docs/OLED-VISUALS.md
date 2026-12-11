@@ -61,7 +61,12 @@ actualización» permite comprobar el refresco aunque las lecturas se mantengan.
 La prueba con sucesivas respuestas en simulación verificó que los valores
 cambian sin pulsar los botones. En RC6, la prueba del navegador simulado
 verifica además el ciclo completo, el negro sostenido durante el apagado y el
-regreso al resumen al encender. Queda probar el giro de páginas en Unraid.
+regreso al resumen al encender.
+
+El 2026-12-11 se instaló RC6 en una unidad con Unraid. El paquete superó la
+comprobación SHA-256, se guardó una copia de RC5 y el daemon volvió a arrancar.
+El mantenedor confirmó el ciclo de tres páginas, el rectángulo negro con la
+OLED apagada y el regreso a **1/3 Resumen** al encender.
 
 Para reflejar la última página que el RP2040 dibujó, el firmware tendría que
 informar la página o sus tres líneas de texto. Hoy el estado OLED transmite

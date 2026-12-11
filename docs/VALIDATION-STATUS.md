@@ -146,3 +146,10 @@ Después se instaló la misma corrección de forma persistente. La lectura de
 con seis discos en tres muestras (10,12 s). El mantenedor confirmó otra vez
 las cuatro acciones desde la WebUI, incluido el apagado completo.
 [Registro de validación](../firmware/candidates/oled-powerfix-rc1/README.md).
+
+## Vista previa OLED con RC6, 2026-12-11
+
+La actualización desde RC5 superó la comprobación SHA-256 del PLG, guardó
+el paquete anterior y recuperó el daemon. En la WebUI se observaron Resumen
+→ Ventilación → Conexión, pantalla simulada negra al apagar la OLED y vuelta a
+Resumen al encenderla. [Registro de la vista previa](OLED-VISUALS.md#vista-previa-en-la-webui).
