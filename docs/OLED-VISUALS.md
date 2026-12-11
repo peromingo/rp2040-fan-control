@@ -42,20 +42,26 @@ por completados gráficos OLED por haber probado cualquiera de esos otros pasos.
 
 ## Vista previa en la WebUI
 
-El candidato RC5 incorpora junto a los controles un rectángulo 4:1 que
-representa la OLED 128×32. Muestra la temperatura de CPU, el modo y la
-temperatura y orden PWM de cada ventilador. Usa el refresco de estado de la
-WebUI cada cinco segundos y el estado de encendido confirmado. Si la OLED
-se apaga, el interior queda completamente negro. Ante estado caducado o
-conexión perdida, el rectángulo queda vacío y el aviso aparece fuera.
-La vista previa se construye en el navegador con los datos que ya recibe.
+La vista previa es un rectángulo 4:1 junto a los controles. RC6 alterna tres
+páginas con cada refresco válido de la WebUI (cada cinco segundos):
+
+- **Resumen** con temperatura de CPU, modo y temperatura y PWM de ambos ventiladores.
+- **Ventilación** con PWM ordenado y objetivo para cada ventilador.
+- **Conexión** con estado serie, antigüedad del último envío y reconexiones.
+
+La vista previa se dibuja en el navegador con los datos que ya recibe. El
+interior queda negro al confirmarse el apagado. El estado caducado o perdido
+deja el rectángulo vacío y muestra un aviso fuera. Al encender o recuperar
+estado reciente, la secuencia vuelve a Resumen.
 
 El 2026-12-11 se confirmó en Unraid que RC5 deja el rectángulo negro al apagar
 y recupera las lecturas al encender. La vista usa siempre las mismas tres filas;
 cambian los valores cuando el daemon entrega datos distintos. «Última
 actualización» permite comprobar el refresco aunque las lecturas se mantengan.
 La prueba con sucesivas respuestas en simulación verificó que los valores
-cambian sin pulsar los botones. Queda comparar lecturas distintas en Unraid.
+cambian sin pulsar los botones. En RC6, la prueba del navegador simulado
+verifica además el ciclo completo, el negro sostenido durante el apagado y el
+regreso al resumen al encender. Queda probar el giro de páginas en Unraid.
 
 Para reflejar la última página que el RP2040 dibujó, el firmware tendría que
 informar la página o sus tres líneas de texto. Hoy el estado OLED transmite

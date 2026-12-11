@@ -55,7 +55,7 @@ const context = {
   console: {error() {}}, Date, Number, String, Object
 };
 function read() {
-  const keys = ['note', 'cpu', 'mode', 'fan1-temp', 'fan1-pwm', 'fan2-temp', 'fan2-pwm'];
+  const value = key => metrics['[data-live="oled-preview-' + key + '"]']?.textContent;
   return {
     buttons: forms.map(form => ({
       disabled: form.button.disabled,
@@ -64,8 +64,9 @@ function read() {
     })),
     preview: {
       hidden: previewLines.hidden,
-      ...Object.fromEntries(keys.map(key =>
-        [key, metrics['[data-live="oled-preview-' + key + '"]']?.textContent]))
+      note: value('note'),
+      rows: previewLines.hidden ? [] : [1, 2, 3].map(row =>
+        [value('left-' + row), value('right-' + row)])
     }
   };
 }
@@ -100,9 +101,10 @@ vm.runInNewContext(SCRIPT, context);
             'status': {
                 'timestamp': time.time(), 'oled': {'age_seconds': 0},
                 'mode': 'AUTO', 'cpu_temperature_c': 37.5,
+                'serial': {'connected': True, 'last_tx_age_seconds': 0.5, 'reconnect_count': 0},
                 'fans': {
                     'fan1': {'temperature_c': 38, 'command_percent': 40, 'target_percent': 70},
-                    'fan2': {'temperature_c': 33, 'command_percent': 33},
+                    'fan2': {'temperature_c': 33, 'command_percent': 33, 'target_percent': 34},
                 },
             },
             'oled_controls': {
@@ -136,23 +138,41 @@ vm.runInNewContext(SCRIPT, context);
         self.assertTrue(all(button['disabled'] for button in state['buttons']))
         self.assertFalse(state['preview']['hidden'])
 
-    def test_preview_blanks_on_confirmed_off_and_restores_latest_values(self):
+    def test_preview_rotates_and_wraps_with_unchanged_telemetry(self):
+        snapshot = self.data()
+        summary, ventilation, serial, wrapped = (
+            state['preview'] for state in self.run_page(*[snapshot] * 4)
+        )
+        self.assertEqual(summary['note'], '· 1/3 Resumen')
+        self.assertEqual(summary['rows'], [
+            ['CPU 37,5 °C', 'AUTO'], ['FAN1 38,0 °C', 'PWM 40%'], ['FAN2 33,0 °C', 'PWM 33%'],
+        ])
+        self.assertEqual(ventilation['note'], '· 2/3 Ventilación (PWM → objetivo)')
+        self.assertEqual(ventilation['rows'], [
+            ['Modo', 'AUTO'], ['FAN1', '40% → 70%'], ['FAN2', '33% → 34%'],
+        ])
+        self.assertEqual(serial['note'], '· 3/3 Conexión')
+        self.assertEqual(serial['rows'], [
+            ['Puerto serie', 'Conectado'], ['Último envío', '0,5 s'], ['Reconexiones', '0'],
+        ])
+        self.assertEqual(wrapped, summary)
+
+    def test_preview_stays_black_after_off_and_resumes_with_current_values(self):
         off = self.data()
         off['oled_controls']['powered'] = 'OFF'
         later = self.data()
         later['status']['fans']['fan1']['command_percent'] = 55
-        lit, blank, relit = (state['preview'] for state in self.run_page(self.data(), off, later))
-        self.assertFalse(lit['hidden'])
-        self.assertEqual(lit['cpu'], '37,5 °C')
-        self.assertEqual(lit['mode'], 'AUTO')
-        self.assertEqual(lit['fan1-temp'], '38,0 °C')
-        self.assertEqual(lit['fan1-pwm'], 'PWM 40%')
-        self.assertEqual(lit['fan2-pwm'], 'PWM 33%')
-        self.assertTrue(blank['hidden'])
-        self.assertEqual(blank['note'], '· Apagada')
-        self.assertEqual(blank['cpu'], '—')
-        self.assertFalse(relit['hidden'])
-        self.assertEqual(relit['fan1-pwm'], 'PWM 55%')
+        states = self.run_page(self.data(), self.data(), off, off, off, later, later)
+        previews = [state['preview'] for state in states]
+        self.assertIn('2/3', previews[1]['note'])
+        for blank in previews[2:5]:
+            self.assertTrue(blank['hidden'])
+            self.assertEqual(blank['note'], '· Apagada')
+            self.assertEqual(blank['rows'], [])
+        self.assertFalse(previews[5]['hidden'])
+        self.assertEqual(previews[5]['note'], '· 1/3 Resumen')
+        self.assertEqual(previews[5]['rows'][1], ['FAN1 38,0 °C', 'PWM 55%'])
+        self.assertIn('2/3', previews[6]['note'])
 
     def test_preview_follows_confirmed_power_during_thermal_alert(self):
         alert = self.data('OFF')
@@ -160,16 +180,21 @@ vm.runInNewContext(SCRIPT, context);
         alert['oled_controls'].update(powered='ON', power=False)
         state, = self.run_page(alert)
         self.assertFalse(state['preview']['hidden'])
-        self.assertEqual(state['preview']['note'], '')
+        self.assertEqual(state['preview']['note'], '· 1/3 Resumen')
 
     def test_preview_hides_previous_readings_when_status_is_lost(self):
         stale = self.data()
         stale['status']['oled']['age_seconds'] = 16
-        states = self.run_page(self.data(), stale, self.data(), None)
-        for state in states[1::2]:
-            self.assertTrue(state['preview']['hidden'])
-            self.assertEqual(state['preview']['note'], '· Sin estado reciente')
-            self.assertEqual(state['preview']['fan1-pwm'], '—')
+        states = self.run_page(self.data(), self.data(), stale, self.data(), None, self.data())
+        for index in (2, 4):
+            preview = states[index]['preview']
+            self.assertTrue(preview['hidden'])
+            self.assertEqual(preview['note'], '· Sin estado reciente')
+            self.assertEqual(preview['rows'], [])
+        for index in (3, 5):
+            preview = states[index]['preview']
+            self.assertFalse(preview['hidden'])
+            self.assertEqual(preview['note'], '· 1/3 Resumen')
 
 
 if __name__ == '__main__':

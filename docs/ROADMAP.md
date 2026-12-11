@@ -163,4 +163,5 @@ La [integración de botones en RC4](OLED-PLUGIN-INTEGRATION.md) y el firmware
 [OLED corregido](../firmware/candidates/oled-powerfix-rc1/README.md) quedaron
 instalados y comprobados visualmente en una unidad el 2026-12-11. La [vista
 previa de RC5](OLED-VISUALS.md#vista-previa-en-la-webui) pasó la prueba de
-apagado y encendido en Unraid. Queda comprobar la variación de lecturas en vivo.
+apagado y encendido en Unraid. RC6 añade tres páginas simuladas que se alternan
+con cada refresco. Queda probar la rotación en Unraid.

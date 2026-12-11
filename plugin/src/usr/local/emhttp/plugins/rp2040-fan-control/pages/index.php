@@ -447,9 +447,9 @@ foreach (['fan1', 'fan2'] as $fanKey) {
           <figcaption>Vista previa simulada <span data-live="oled-preview-note">· Sin estado reciente</span></figcaption>
           <div class="rp2040-oled-screen">
             <div class="rp2040-oled-lines" data-oled-preview-lines hidden>
-              <div><span>CPU <span data-live="oled-preview-cpu">—</span></span><span data-live="oled-preview-mode">—</span></div>
-              <div><span>FAN1 <span data-live="oled-preview-fan1-temp">—</span></span><span data-live="oled-preview-fan1-pwm">—</span></div>
-              <div><span>FAN2 <span data-live="oled-preview-fan2-temp">—</span></span><span data-live="oled-preview-fan2-pwm">—</span></div>
+              <?php for ($row = 1; $row <= 3; $row++): ?>
+                <div><span data-live="oled-preview-left-<?= $row ?>"></span><span data-live="oled-preview-right-<?= $row ?>"></span></div>
+              <?php endfor; ?>
             </div>
           </div>
         </figure>
@@ -486,21 +486,45 @@ window.location.replace(<?= json_encode($modeReturnUrl, JSON_HEX_TAG | JSON_HEX_
   const fmtTemp=v=>typeof v==='number'?v.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1})+' °C':'—';
   const fmtVal=(v,s='')=>v==null?'—':String(v)+s;
   function disableOled(){root.querySelectorAll('[data-oled-command]').forEach(b=>b.disabled=true)}
+  let previewPage=0;
   function updateOledPreview(powered,s={}){
     const lines=root.querySelector('[data-oled-preview-lines]');
-    const visible=powered==='ON';
-    lines.hidden=!visible;
     const note=root.querySelector('[data-live="oled-preview-note"]');
-    note.textContent=powered==='OFF'?'· Apagada':visible?'':'· Sin estado reciente';
-    const temperature=value=>Number.isFinite(value)?fmtTemp(value):null;
-    const pwm=value=>Number.isFinite(value)?'PWM '+fmtVal(value,'%'):null;
-    put('oled-preview-cpu',visible?temperature(s.cpu_temperature_c):null);
-    put('oled-preview-mode',visible&&['AUTO','SILENT','TURBO'].includes(s.mode)?s.mode:null);
-    for(const key of ['fan1','fan2']){
-      const fan=s.fans?.[key]||{};
-      put('oled-preview-'+key+'-temp',visible?temperature(fan.temperature_c):null);
-      put('oled-preview-'+key+'-pwm',visible?pwm(fan.command_percent):null);
+    if(powered!=='ON'){
+      previewPage=0;
+      lines.hidden=true;
+      note.textContent=powered==='OFF'?'· Apagada':'· Sin estado reciente';
+      return;
     }
+    const temperature=value=>Number.isFinite(value)?fmtTemp(value):'—';
+    const percent=value=>Number.isFinite(value)?fmtVal(value,'%'):'—';
+    const fans=s.fans||{},fan1=fans.fan1||{},fan2=fans.fan2||{},serial=s.serial||{};
+    const mode=['AUTO','SILENT','TURBO'].includes(s.mode)?s.mode:'—';
+    const pages=[
+      ['Resumen',[
+        ['CPU '+temperature(s.cpu_temperature_c),mode],
+        ['FAN1 '+temperature(fan1.temperature_c),'PWM '+percent(fan1.command_percent)],
+        ['FAN2 '+temperature(fan2.temperature_c),'PWM '+percent(fan2.command_percent)]
+      ]],
+      ['Ventilación (PWM → objetivo)',[
+        ['Modo',mode],
+        ['FAN1',percent(fan1.command_percent)+' → '+percent(fan1.target_percent)],
+        ['FAN2',percent(fan2.command_percent)+' → '+percent(fan2.target_percent)]
+      ]],
+      ['Conexión',[
+        ['Puerto serie',serial.connected===true?'Conectado':'—'],
+        ['Último envío',Number.isFinite(serial.last_tx_age_seconds)?serial.last_tx_age_seconds.toLocaleString('es-ES',{maximumFractionDigits:1})+' s':'—'],
+        ['Reconexiones',Number.isFinite(serial.reconnect_count)?serial.reconnect_count:'—']
+      ]]
+    ];
+    const [title,rows]=pages[previewPage];
+    note.textContent='· '+(previewPage+1)+'/'+pages.length+' '+title;
+    rows.forEach(([left,right],index)=>{
+      put('oled-preview-left-'+(index+1),left);
+      put('oled-preview-right-'+(index+1),right);
+    });
+    lines.hidden=false;
+    previewPage=(previewPage+1)%pages.length;
   }
   function oledUnavailable(){
     disableOled();
