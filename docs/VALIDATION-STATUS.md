@@ -1,6 +1,6 @@
 # Estado de validación y tareas pendientes
 
-Actualizado: 2026-12-10. Candidato de referencia actual: **0.8.0-source-rc3**, con pruebas funcionales manuales en dos entornos. RC2 continúa publicada como [prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc2) y en el canal preview. La evidencia RC2 se conserva como histórico separado; este documento no promociona RC3 a estable.
+Actualizado: 2026-12-11. El candidato actual es **0.8.0-source-rc7-status-display**. La actualización y el arranque automático se probaron en la unidad con RP2040. La instalación limpia, el reinicio deshabilitado y la vuelta a RC3 se probaron en otro entorno Unraid. RC2 continúa publicada como [prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc2) y en el canal preview.
 
 ## Alcance de la evidencia
 
@@ -12,6 +12,7 @@ Este resumen no incluye logs, capturas de los servidores, direcciones de red, no
 
 | Paquete | SHA-256 | Alcance |
 | --- | --- | --- |
+| RC7 probado en Unraid 7.4.1 | `26e59572d981c0b95bd3ce51aa74ed626938ae55cdd76410e7d2dba488662554` | Actualización, arranque habilitado, instalación limpia, reinicio deshabilitado y vuelta a RC3. |
 | RC3 probado en ambos entornos | `c47776550584061234187ee419c58c4d52353b60d3fb6062e8e325a8ead3d9f2` | Actualización, reinstalación y reinicios con/sin ENABLE; pruebas funcionales con RP2040. |
 | RC2 generado desde el código fuente | `1bfa566f2d378fe25831b87dae5c4753ba095c65cdfe058d007d5cbce935d273` | Base de las pruebas del candidato RC2. |
 | RC2 publicado con metadatos preview | `117be7d210f87bb6041089835d142efd8455f7590edb462ace5928c27400bdfa` | PLG de la prerelease; usado en la instalación limpia y como destino de la actualización desde Plugins. |
@@ -179,3 +180,17 @@ identidad, sin entradas ausentes ni nuevas. Después, una lectura de estado de
 ningún aviso de fuente térmica. El ensayo confirma el arranque automático y
 la recuperación posterior de los discos y de FAN2, con un retraso observado
 respecto a la primera comprobación de almacenamiento.
+
+## Instalación limpia y reversión de RC7, 2026-12-11
+
+En el entorno de pruebas con Unraid 7.4.1 se respaldaron el PLG RC3 y el estado
+persistente. Tras desinstalar RC3 se apartaron sus archivos y se instaló RC7.
+El manifiesto de instalación marcó todos los archivos como nuevos y la
+configuración local coincidió con el ejemplo. PHP y sudoers fueron válidos.
+El daemon quedó detenido y ENABLE ausente.
+
+Se verificó un reinicio real con RC7 y su gancho instalados. ENABLE siguió
+ausente y el daemon detenido. Después se retiró RC7, se restauró la copia y se
+reinstaló el PLG RC3 original. La configuración, el ajuste del puerto serie
+y el contenido de los registros coincidieron con la copia previa. La
+verificación terminó con el servicio detenido y sin recuperación pendiente.
