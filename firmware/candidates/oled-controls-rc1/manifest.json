@@ -57,5 +57,5 @@
   "on_visual_pages_reported": true,
   "recover_on_visual_pages_reported": true,
   "powerfix_candidate": "firmware/candidates/oled-powerfix-rc1",
-  "powerfix_installed": false
+  "powerfix_installed": true
 }

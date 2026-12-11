@@ -13,8 +13,7 @@ visual registrado abajo. No publicado como release ni cambiado el canal preview.
   y su efecto llega a la UI mediante STATUS.
 - El firmware debe anunciar oled-controls-rc1 y devolver estado reciente. Sin ello
   los botones permanecen deshabilitados con explicación. CONNECTED, por sí solo,
-  no habilita controles. El firmware persistente del equipo de pruebas aún es
-  oled-recovery-rc1, por lo que allí se espera este estado deshabilitado.
+  no habilita controles.
 - Alerta activa: apagar/encender deshabilitado; recuperar sigue conservando la
   alerta. Estado caducado, desconexión, respuesta ausente o fallo del refresco web
   deshabilitan controles y no inventan que la pantalla está encendida/apagada.
@@ -77,11 +76,9 @@ orden. Una espera o fallo de resultado OLED no ocupa el IPC de TURBO/AUTO/SILENT
 - PLG construido desde fuentes y wheel fijada, verificación de payload, licencias,
   hashes y construcción reproducible. Revisar la CI del commit concreto.
 
-Pendiente: instalar el candidato del plugin durante mantenimiento, comprobar con
-firmware antiguo que los controles quedan deshabilitados y probarlos en Unraid
-con oled-controls-rc1 activo. Confirmar visualmente apagado/encendido, recuperación,
-botón físico, alertas, ventiladores y discos. El ensayo UART previo no sustituye
-esa prueba del plugin. Los gráficos/animaciones siguen en otro incremento.
+Tras la prueba visual de las cuatro acciones, quedan por comprobar en la placa
+el botón físico con esta revisión y el comportamiento ante alertas y durante
+uso prolongado. La vista previa y los gráficos siguen en otro incremento.
 
 ## Instalación controlada preparada, 2026-12-11
 
@@ -107,10 +104,8 @@ No inicia el array ni pulsa los botones por el usuario; la prueba visual posteri
 se hace en la WebUI con el array todavía detenido. Los fallos no repiten reset ni
 reinstalan/restauran automáticamente: conservan fase, copias y salida para revisión.
 
-La instalación real de este conjunto y la observación de los botones continúan
-pendientes hasta recibir los resultados del mantenedor. Cuatro comprobaciones de
-sintaxis/preflight/orden de verificación del runner no son una simulación completa
-de escritura física o corte de alimentación.
+Cuatro comprobaciones del instalador cubren sintaxis, requisitos de entrada y
+orden de verificación. La instalación en la placa se documenta a continuación.
 
 ## Instalación real y resultado visual, 2026-12-11
 
@@ -129,5 +124,10 @@ estado reproduce el contraejemplo anterior; la causa eléctrica exacta no está
 confirmada. El ensayo en RAM con el PLG RC4 pasó los cuatro pasos. Apagar deja negro,
 recuperar apagada conserva el negro, encender devuelve las páginas y recuperar
 encendida las devuelve tras un parpadeo. Se recuperaron los seis discos y el
-daemon al cargar el candidato. Pendientes instalación persistente y comprobación
-visual después del reinicio.
+daemon al cargar el candidato.
+
+La corrección se instaló después de forma persistente. La lectura de `main.py`
+coincidió con el archivo del ensayo en RAM. Tras reiniciar la RP2040 volvió el
+daemon RC4, con los seis discos identificados en tres muestras y estado OLED
+reciente. El mantenedor repitió las cuatro acciones y confirmó que todas funcionaban
+en la OLED, incluido el apagado.

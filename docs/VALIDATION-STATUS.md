@@ -28,8 +28,10 @@ El [informe de RC3](VALIDATION-RC3.md) registra las comprobaciones manuales de n
 
 La [CI de push](https://github.com/peromingo/rp2040-fan-control/actions/runs/43328020604) y la [CI de PR](https://github.com/peromingo/rp2040-fan-control/actions/runs/43328028406) del candidato RC3 fueron correctas: 98 pruebas por entorno Python 3.11/3.12, PHP/shell, auditorías, construcción reproducible y arranque simulado. Debe comprobarse la CI de cada nueva revisión.
 
-La unidad con hardware ejecuta ahora el candidato OLED instalado y comprobado el
-2026-12-10; la [evidencia OLED](OLED-RECOVERY.md) registra su alcance. Los candidatos
+La unidad con hardware comenzó la validación del candidato OLED el 2026-12-10.
+La [evidencia inicial](OLED-RECOVERY.md) y la [comprobación posterior de RC4 con la
+corrección de apagado](../firmware/candidates/oled-powerfix-rc1/README.md) separan
+los resultados. Los candidatos
 safety e identity y los ensayos físicos aplazados siguen separados y pendientes. La instalación limpia comprobada corresponde a RC2, no se atribuye automáticamente a RC3. El orden de trabajo está en [ROADMAP.md](ROADMAP.md).
 
 ## Comprobaciones automáticas de RC2 (histórico)
@@ -117,15 +119,15 @@ no cambió el PLG ni se promocionó un canal de distribución.
 
 La [integración RC4](OLED-PLUGIN-INTEGRATION.md) añade recuperación y apagado/
 encendido por daemon, capacidad/sesión, resultados explícitos y canales IPC
-separados. Construido como candidato nuevo, conservando RC3 retenido y preview.
-No se ha instalado en los servidores ni probado dentro de la WebUI real.
+separados. Se construyó como candidato nuevo, conservando RC3 retenido y preview.
 
 La prueba UART de oled-controls-rc1 en RAM pasó OFF, RECOVER apagada, ON y RECOVER
 encendida, con estado final listo y apagado conservado por protocolo. El mantenedor
 no observó físicamente el OFF/ON; esa parte no se marca completada. Sí confirmó
 páginas actualizadas y ventiladores regulando tras volver al firmware instalado.
-Se verificaron seis discos y main.py persistente sin cambios. Firmware con órdenes
-persistente, validación de botones en Unraid y observación visual siguen pendientes.
+Se verificaron seis discos y el main.py que estaba instalado antes de aquel
+ensayo. Los resultados de la instalación y la prueba visual posterior se recogen
+a continuación.
 
 ## Incidencia visual de apagado, 2026-12-11
 
@@ -137,5 +139,10 @@ y la corrección pasa 18 pruebas CPython y 10 comprobaciones MicroPython Unix.
 En RAM y con RC4, el mantenedor confirmó apagado negro, recuperación apagada
 con panel negro, encendido con páginas y recuperación encendida con parpadeo
 y páginas. El registro de carga confirma seis discos, tres muestras estables,
-array STOPPED y daemon RC4. Queda verificar el arranque y repetir la prueba
-con la corrección persistente. [Evidencia](../firmware/candidates/oled-powerfix-rc1/README.md).
+array STOPPED y daemon RC4.
+
+Después se instaló la misma corrección de forma persistente. La lectura de
+`main.py` coincidió con el candidato probado, se reinició la RP2040 y RC4 volvió
+con seis discos en tres muestras (10,12 s). El mantenedor confirmó otra vez
+las cuatro acciones desde la WebUI, incluido el apagado completo.
+[Registro de validación](../firmware/candidates/oled-powerfix-rc1/README.md).

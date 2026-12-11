@@ -93,7 +93,7 @@ con el botón físico. El paso 5 sigue en curso por la restauración escrita pen
 | 5.6 | Probar restauración por escritura | Completado el 2026-12-03: lectura previa idéntica, carga verificada, segunda lectura idéntica y retorno; recuperación posterior de los discos confirmada. |
 | 5.7 | Esperar recuperación de almacenamiento | Herramienta preparada con 24 pruebas simuladas; espera por identidad persistente, STOPPED y daemon reciente. Captura y espera reales comprobadas en el primer ensayo OLED en RAM; integración general y otros escenarios pendientes. |
 | 5.8 | Recuperación aislada de OLED | oled-recovery-rc1 con 26 pruebas CPython y 16 checks MicroPython Unix simulados. Completadas recuperación manual y automática ante excepción I2C simulada, conservación de apagado, instalación permanente y arranque desde main.py tras reinicio MCU. Observación prolongada y fallos eléctricos reales pendientes. |
-| 5.9 | Controles OLED en el plugin | Órdenes y RC4 instalados, arranque persistente y seis discos comprobados. Prueba visual: ON/RECOVER correctos, OFF congela imagen. Powerfix pasa las cuatro acciones visuales en RAM y recupera seis discos; instalación y arranque persistentes pendientes. Ver [incidencia](../firmware/candidates/oled-powerfix-rc1/README.md). |
+| 5.9 | Controles OLED en el plugin | Completado en una unidad. Powerfix corrige el apagado y pasa las cuatro acciones con RC4 en RAM y después del arranque persistente. Se recuperaron los seis discos. Ver [evidencia](../firmware/candidates/oled-powerfix-rc1/README.md). |
 | 5.10 | Gráficos y animaciones OLED | Propuesta pendiente: resumen con barras, histórico acotado en RAM e indicador de datos nuevos; animaciones opcionales después de medir carga. Separado del histórico WebUI y del ensayo de órdenes; ver [propuesta](OLED-VISUALS.md). |
 
 Estos resultados no instalan el candidato safety ni habilitan WDT de hardware.
@@ -159,16 +159,7 @@ La [espera de almacenamiento 0.1.1](STORAGE-READINESS.md), con exclusión de zra
 comprobada por sysfs, funcionó en captura y recuperación de estas sesiones. Su
 integración general y escenarios de fallos adicionales siguen abiertos.
 
-Siguiente incremento: [controles OLED](OLED-CONTROLS.md), con Recuperar OLED y
-Apagar/Encender OLED. La versión instalada aún no expone esas órdenes por serie;
-no implementar el botón mediante REPL ni reinicio del firmware.
-
-El candidato de [órdenes OLED](../firmware/candidates/oled-controls-rc1/README.md)
-implementa consulta de capacidad/estado, recuperación y encendido/apagado explícito
-con confirmación diferenciada. Está preparado y simulado, no instalado. Mantener
-separado este alcance de la recuperación OLED ya comprobada en hardware.
-
-La integración de botones OLED se prepara en 0.8.0-source-rc4-oled-buttons, sin
-cambiar RC3 retenido ni preview. La prueba RAM UART del firmware pasó; el retorno
-al instalado con páginas actualizadas, ventiladores regulando y seis discos se
-confirmó. No se observó el OFF/ON visual y no se marca esa parte como cerrada.
+La [integración de botones en RC4](OLED-PLUGIN-INTEGRATION.md) y el firmware
+[OLED corregido](../firmware/candidates/oled-powerfix-rc1/README.md) quedaron
+instalados y comprobados visualmente en una unidad el 2026-12-11. La vista
+previa en la WebUI queda como mejora separada en [OLED-VISUALS.md](OLED-VISUALS.md).

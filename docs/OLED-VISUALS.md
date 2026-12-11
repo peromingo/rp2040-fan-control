@@ -39,3 +39,18 @@ no extraer números de textos arbitrarios de páginas ni inventar muestras perdi
 La [recuperación OLED](OLED-RECOVERY.md), los [controles](OLED-CONTROLS.md) y el
 [histórico de WebUI](ROADMAP.md) tienen criterios de prueba distintos. No se dan
 por completados gráficos OLED por haber probado cualquiera de esos otros pasos.
+
+## Vista previa en la WebUI
+
+Propuesta del 2026-12-11. Añadir junto a los controles un rectángulo 4:1 con una
+representación de la OLED 128×32. Una primera versión puede mostrar las últimas
+temperaturas, órdenes PWM y modo de la WebUI con su actualización actual de
+cinco segundos. Mostrar el interior negro cuando el firmware confirme apagado
+y distinguir los datos caducados. Esta versión puede hacerse solo en la WebUI,
+con los datos que ya recibe.
+
+Para reflejar la última página que el RP2040 dibujó, el firmware tendría que
+informar la página o sus tres líneas de texto. Hoy el estado OLED transmite
+encendido, fase y alerta, pero no comunica la página del panel. Si se necesita
+esa fidelidad, preferir una respuesta opcional corta a enviar todos los píxeles
+continuamente.

@@ -1,9 +1,9 @@
 # OLED powerfix rc1: transición de apagado durante el dibujo
 
-Fecha: 2026-12-11. **Cuatro acciones de RC4 comprobadas visualmente en RAM.
-Instalación persistente pendiente.** Adaptador OLEDRecovery 0.1.1-oled-recovery-rc2,
-manteniendo el contrato
-serie 0.1.0-oled-controls-rc1 para que el PLG RC4 existente siga siendo compatible.
+Fecha: 2026-12-11. **Instalación persistente y cuatro acciones de RC4 comprobadas
+visualmente tras reiniciar la RP2040 en una unidad.** El adaptador OLEDRecovery
+0.1.1-oled-recovery-rc2 conserva el contrato serie 0.1.0-oled-controls-rc1 que usa
+el PLG RC4.
 El nombre de la API serie no identifica la revisión completa de la aplicación.
 
 ## Incidencia observada
@@ -81,13 +81,19 @@ El mantenedor confirmó las cuatro acciones desde la WebUI: apagar deja el panel
 negro, recuperar apagada conserva el negro, encender devuelve las páginas y
 recuperar encendida produce un parpadeo seguido de las páginas. El registro al
 terminar la carga en RAM muestra seis discos por identidad durante tres muestras,
-array STOPPED, daemon RC4 reciente y capacidad OLED lista. La prueba cubre una
-unidad y cuatro acciones; quedan pendientes el botón exterior y la prueba tras
-arranque persistente.
+array STOPPED, daemon RC4 reciente y capacidad OLED lista.
 
-[install_oled_powerfix.sh](../../../tools/install_oled_powerfix.sh) toma la copia
-privada usada en ese ensayo y su SHA-256 esperado. Comprueba RC4 y el inventario,
-respalda main.py, verifica por lectura el archivo temporal de la placa y vuelve
-a comparar tras sustituir main.py. Después solicita un reinicio de la RP2040,
-recupera el daemon y espera discos y estado OLED. Los cuatro pasos visuales se
-repiten tras el arranque para confirmar el resultado persistente.
+## Instalación persistente y arranque del 2026-12-11
+
+El registro de [install_oled_powerfix.sh](../../../tools/install_oled_powerfix.sh)
+confirma el hash del PLG RC4 y que la lectura del `main.py` instalado coincide
+con los bytes del ensayo en RAM. Se conservó una copia del anterior. Tras
+reiniciar la RP2040, el puerto volvió, arrancó el daemon RC4 y se recuperaron
+los seis discos por identidad, con tres muestras consecutivas correctas en
+10,12 s y el array detenido. El firmware informó estado OLED listo y reciente.
+
+El mantenedor repitió las cuatro acciones. Apagar dejó la pantalla negra,
+recuperar apagada conservó el negro, encender devolvió las páginas y recuperar
+encendida las devolvió tras parpadear. La prueba visual posterior al arranque
+cualifica estas cuatro acciones en esa unidad. Quedan por comprobar el botón
+exterior y el comportamiento prolongado de esta revisión.

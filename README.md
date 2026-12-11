@@ -204,26 +204,14 @@ I2C simulado, apagado conservado y arranque desde main.py tras reiniciar la RP20
 El usuario confirmó páginas actualizadas y ventiladores regulando; seis discos
 recuperados y estables. No se modifica el PLG ni se declara una versión estable.
 Observación prolongada y fallos eléctricos reales siguen pendientes.
-Los [controles de recuperación y apagado/encendido](docs/OLED-CONTROLS.md) del
-plugin requieren todavía protocolo, confirmación y envío por el daemon.
-
-Las [órdenes OLED del siguiente candidato](firmware/candidates/oled-controls-rc1/README.md)
-están preparadas offline: recuperar, apagar/encender y consultar capacidad/estado,
-con confirmación diferenciada y límites de memoria/frecuencia. Pasan 38 pruebas
-CPython y 19 comprobaciones MicroPython Unix con IO artificial. No están instaladas;
-la integración del daemon y los botones de la WebUI siguen pendientes.
-
 El [candidato de plugin 0.8.0-source-rc4-oled-buttons](docs/OLED-PLUGIN-INTEGRATION.md)
-integra Recuperar OLED y Apagar/Encender OLED, con capacidad/estado recientes y
-confirmación por firmware a través del único daemon serie. Su IPC es independiente
-del de los modos de ventilación. No está instalado ni publicado en release/preview;
-con el firmware anterior los controles permanecen deshabilitados. Las órdenes se
-verificaron en RAM por UART, sin observación visual de OFF/ON; el retorno a páginas
-actualizadas, ventiladores regulando y seis discos sí se confirmó.
+integra Recuperar OLED y Apagar/Encender OLED. El daemon serie comprueba la
+capacidad y el estado del firmware antes de habilitar los botones. El canal
+preview sigue en RC2.
 
-Actualización de validación del 2026-12-11: firmware de órdenes y RC4 instalados en
-una unidad, con arranque persistente y seis discos recuperados. La prueba visual
-mostró apagado normal congelado, aunque encendido y recuperación funcionan.
-La [corrección powerfix](firmware/candidates/oled-powerfix-rc1/README.md) pasó
-las cuatro acciones visuales con RC4 en RAM, incluido el apagado completo.
-Quedan pendientes la instalación y la repetición de la prueba tras el reinicio.
+El 2026-12-11 se instaló RC4 en una unidad. La primera revisión del firmware
+dejaba congelada la imagen al apagar la OLED. Con la
+[corrección powerfix](firmware/candidates/oled-powerfix-rc1/README.md) instalada,
+los cuatro pasos visuales funcionaron tras reiniciar la RP2040 y se recuperaron
+los seis discos. La [propuesta de vista previa](docs/OLED-VISUALS.md) en la WebUI
+queda como mejora aparte.
