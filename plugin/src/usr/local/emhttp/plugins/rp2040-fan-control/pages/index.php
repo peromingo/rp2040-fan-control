@@ -271,6 +271,8 @@ foreach (['fan1', 'fan2'] as $fanKey) {
     .rp2040-fan-control .rp2040-metric{display:grid;grid-template-columns:minmax(130px,1fr) minmax(100px,1fr);gap:10px;padding:8px 10px;border-bottom:1px solid #ddd}
     .rp2040-fan-control .rp2040-metric:last-child{border-bottom:0}
     .rp2040-fan-control .rp2040-metric strong{overflow-wrap:anywhere}
+    .rp2040-fan-control .rp2040-updated-metric{grid-template-columns:minmax(0,1fr) minmax(max-content,1fr)}
+    .rp2040-fan-control [data-live="updated"]{white-space:nowrap;font-variant-numeric:tabular-nums}
     .rp2040-fan-control .rp2040-fan-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
     .rp2040-fan-control .rp2040-fan-metric{padding:14px;border:1px solid #ddd;border-radius:4px;background:rgba(0,0,0,.025)}
     .rp2040-fan-control .rp2040-fan-metric h4{margin:0 0 12px}
@@ -383,7 +385,7 @@ foreach (['fan1', 'fan2'] as $fanKey) {
       <div class="rp2040-metric"><strong>Último envío correcto</strong><span data-live="lasttx"><?= rp2040_value($status['serial']['last_tx_age_seconds'] ?? null, ' s') ?></span></div>
       <div class="rp2040-metric"><strong>Reconexiones</strong><span data-live="reconnects"><?= rp2040_value($status['serial']['reconnect_count'] ?? null) ?></span></div>
       <div class="rp2040-metric"><strong>CPU</strong><span data-live="cpu"><?= rp2040_temp($status['cpu_temperature_c'] ?? null) ?></span></div>
-      <div class="rp2040-metric"><strong>Última actualización</strong><span data-live="updated"><?= $timestamp > 0 ? rp2040_h(date('Y-m-d H:i:s', (int)$timestamp)) : '—' ?><?= $statusAge !== null ? ' (' . rp2040_h((string)$statusAge) . ' s)' : '' ?></span></div>
+      <div class="rp2040-metric rp2040-updated-metric"><strong>Última actualización</strong><span data-live="updated"><?= $timestamp > 0 ? rp2040_h(date('Y-m-d H:i:s', (int)$timestamp)) : '—' ?><?= $statusAge !== null ? ' (' . rp2040_h(number_format($statusAge, 1, ',', '')) . ' s)' : '' ?></span></div>
     </div>
   </div>
 
@@ -565,7 +567,9 @@ window.location.replace(<?= json_encode($modeReturnUrl, JSON_HEX_TAG | JSON_HEX_
     put('service',data.service);put('daemon',daemon.state);put('version',daemon.version);put('mode',s.mode);
     put('connected',serial.connected===true?'Sí':serial.connected===false?'No':'—');put('failsafe',serial.fail_safe===true?'ACTIVO':serial.fail_safe===false?'No':'—');
     put('lasttx',fmtVal(serial.last_tx_age_seconds==null?null:Number(serial.last_tx_age_seconds).toFixed(1),' s'));put('reconnects',serial.reconnect_count);put('cpu',fmtTemp(s.cpu_temperature_c));
-    const ts=Number(s.timestamp||0);put('updated',ts?new Date(ts*1000).toLocaleString('sv-SE')+' ('+String(data.age??'—')+' s)':'—');
+    const ts=Number(s.timestamp||0);
+    const age=Number.isFinite(data.age)?' ('+data.age.toFixed(1).replace('.',',')+' s)':'';
+    put('updated',ts?new Date(ts*1000).toLocaleString('sv-SE')+age:'—');
     ['fan1','fan2'].forEach(k=>{const f=fans[k]||{};put(k+'-temp',fmtTemp(f.temperature_c));put(k+'-command',fmtVal(f.command_percent,'%'));put(k+'-target',fmtVal(f.target_percent,'%'))});
     root.querySelectorAll('[data-mode-button]').forEach(button=>{const active=button.dataset.modeButton===(s.mode||'');button.disabled=!data.controls||active;button.classList.toggle('btn-primary',active);button.classList.toggle('btn-default',!active)});
     let stale=root.querySelector('[data-live="stale"]');if(!data.fresh&&!stale){stale=document.createElement('div');stale.className='alert alert-warning';stale.dataset.live='stale';stale.textContent='El estado no está disponible o lleva más de 10 segundos sin actualizarse. Los controles de modo quedan deshabilitados.';root.querySelector('h2').after(stale)}else if(data.fresh&&stale)stale.remove();
