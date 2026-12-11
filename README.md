@@ -224,6 +224,6 @@ actualizadas, ventiladores regulando y seis discos sí se confirmó.
 Actualización de validación del 2026-12-11: firmware de órdenes y RC4 instalados en
 una unidad, con arranque persistente y seis discos recuperados. La prueba visual
 mostró apagado normal congelado, aunque encendido y recuperación funcionan.
-La [corrección powerfix](firmware/candidates/oled-powerfix-rc1/README.md) reproduce
-un caso de parámetros de dibujo interrumpidos y está preparada para ensayo RAM;
-no se declara resuelto el fallo físico ni se promociona una release.
+La [corrección powerfix](firmware/candidates/oled-powerfix-rc1/README.md) pasó
+las cuatro acciones visuales con RC4 en RAM, incluido el apagado completo.
+Quedan pendientes la instalación y la repetición de la prueba tras el reinicio.

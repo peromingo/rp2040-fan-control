@@ -126,5 +126,8 @@ completada la cualificación de los botones ni se promociona RC4.
 La [corrección separada](../firmware/candidates/oled-powerfix-rc1/README.md) agrupa
 comando de dirección y parámetros para impedir un OFF intercalado. Un modelo con
 estado reproduce el contraejemplo anterior; la causa eléctrica exacta no está
-confirmada. El parche no requiere modificar el PLG RC4 y se prepara para ensayo
-visual en RAM, sin instalarlo todavía en la placa.
+confirmada. El ensayo en RAM con el PLG RC4 pasó los cuatro pasos. Apagar deja negro,
+recuperar apagada conserva el negro, encender devuelve las páginas y recuperar
+encendida las devuelve tras un parpadeo. Se recuperaron los seis discos y el
+daemon al cargar el candidato. Pendientes instalación persistente y comprobación
+visual después del reinicio.

@@ -1,7 +1,8 @@
 # OLED powerfix rc1: transición de apagado durante el dibujo
 
-Fecha: 2026-12-11. **Corrección preparada y simulada, no probada ni instalada en
-la placa.** Adaptador OLEDRecovery 0.1.1-oled-recovery-rc2, manteniendo el contrato
+Fecha: 2026-12-11. **Cuatro acciones de RC4 comprobadas visualmente en RAM.
+Instalación persistente pendiente.** Adaptador OLEDRecovery 0.1.1-oled-recovery-rc2,
+manteniendo el contrato
 serie 0.1.0-oled-controls-rc1 para que el PLG RC4 existente siga siendo compatible.
 El nombre de la API serie no identifica la revisión completa de la aplicación.
 
@@ -74,6 +75,19 @@ en ejecución para que el mantenedor pruebe los botones. No cambia main.py ni
 instala otro PLG; reiniciar la placa devuelve el firmware persistente anterior.
 Ejecutar el programa en RAM sí repite la secuencia SATA durante mantenimiento.
 
-Pendiente: comprobar visualmente OFF/ON/RECOVER y botón exterior, estado del plugin,
-ventiladores y discos. Solo después decidir instalación persistente del parche.
-No se marca resuelto el fallo físico por pasar el modelo o recibir ACK.
+## Prueba visual en RAM del 2026-12-11
+
+El mantenedor confirmó las cuatro acciones desde la WebUI: apagar deja el panel
+negro, recuperar apagada conserva el negro, encender devuelve las páginas y
+recuperar encendida produce un parpadeo seguido de las páginas. El registro al
+terminar la carga en RAM muestra seis discos por identidad durante tres muestras,
+array STOPPED, daemon RC4 reciente y capacidad OLED lista. La prueba cubre una
+unidad y cuatro acciones; quedan pendientes el botón exterior y la prueba tras
+arranque persistente.
+
+[install_oled_powerfix.sh](../../../tools/install_oled_powerfix.sh) toma la copia
+privada usada en ese ensayo y su SHA-256 esperado. Comprueba RC4 y el inventario,
+respalda main.py, verifica por lectura el archivo temporal de la placa y vuelve
+a comparar tras sustituir main.py. Después solicita un reinicio de la RP2040,
+recupera el daemon y espera discos y estado OLED. Los cuatro pasos visuales se
+repiten tras el arranque para confirmar el resultado persistente.

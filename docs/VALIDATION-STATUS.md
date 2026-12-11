@@ -132,7 +132,10 @@ persistente, validación de botones en Unraid y observación visual siguen pendi
 Instalación real de RC4/órdenes, readbacks, configuración, PHP/sudoers, arranque
 persistente, capacidad y seis discos estables comprobados. OFF congela los datos
 visibles; RECOVER apagada deja negro; ON y RECOVER encendida muestran páginas.
-No se cierra la cualificación visual de apagado. Powerfix agrupa dirección y
-parámetros I2C, reproduce el fallo previo en un modelo y pasa 18 pruebas CPython y
-10 checks MicroPython Unix. Es una corrección preparada, pendiente de ensayo en
-la pantalla real; [evidencia y límites](../firmware/candidates/oled-powerfix-rc1/README.md).
+Powerfix agrupa dirección y parámetros I2C. Un modelo reproduce el fallo previo
+y la corrección pasa 18 pruebas CPython y 10 comprobaciones MicroPython Unix.
+En RAM y con RC4, el mantenedor confirmó apagado negro, recuperación apagada
+con panel negro, encendido con páginas y recuperación encendida con parpadeo
+y páginas. El registro de carga confirma seis discos, tres muestras estables,
+array STOPPED y daemon RC4. Queda verificar el arranque y repetir la prueba
+con la corrección persistente. [Evidencia](../firmware/candidates/oled-powerfix-rc1/README.md).

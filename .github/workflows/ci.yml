@@ -56,6 +56,7 @@ jobs:
           bash -n tools/run_oled_controls_ram_test.sh
           bash -n tools/install_oled_controls_rc4.sh
           bash -n tools/run_oled_powerfix_ram_test.sh
+          bash -n tools/install_oled_powerfix.sh
       - name: Build source PLG and verify payload
         run: |
           python tools/build_integration_plg.py dist/ci-a --wheel /tmp/rp2040-deps/pyserial-3.5-py2.py3-none-any.whl
