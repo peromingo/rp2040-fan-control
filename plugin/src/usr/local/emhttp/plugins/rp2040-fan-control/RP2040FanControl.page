@@ -1,6 +1,6 @@
 Menu="Utilities"
 Type="menu"
-Icon="cog"
+Icon="fan.png"
 Title="RP2040 Fan Control"
 Tag="fan"
 Markdown="false"

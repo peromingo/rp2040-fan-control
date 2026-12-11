@@ -212,3 +212,11 @@ La etiqueta `v0.8.0-source-rc7-status-display-r1` apunta al commit probado
 de los dos adjuntos de la prerelease en Unraid. El archivo `.sha256` coincidió
 con su huella esperada y el PLG pasó la comprobación con ese archivo.
 La publicación es una prerelease de descarga directa; el canal preview conserva RC2.
+
+## Icono de Ajustes, candidato RC7-r2
+
+En RC7-r1, el PNG original estaba instalado, pero la ficha de Ajustes seguía
+mostrando el engranaje por la declaración `Icon="cog"`. El candidato RC7-r2
+declara `Icon="fan.png"`, que el menú de Unraid 7.4.1 resuelve en el directorio
+`images` del plugin. Se comprobó que la ruta apunta al PNG del paquete.
+Queda comprobar la ficha visualmente en Unraid.

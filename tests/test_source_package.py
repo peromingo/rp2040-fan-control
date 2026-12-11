@@ -21,6 +21,16 @@ class SourcePackageTests(unittest.TestCase):
         expected = Path(str(path) + '.sha256').read_text().split()[0]
         self.assertEqual(digest(path.read_bytes()), expected)
 
+    def test_settings_entry_links_to_packaged_png(self):
+        from tools.build_integration_plg import WEB
+
+        files = collect_files(WHEEL)
+        header = files[WEB + 'RP2040FanControl.page'][0].split(b'\n---\n', 1)[0].decode()
+        attributes = dict(line.split('=', 1) for line in header.splitlines() if '=' in line)
+        icon = attributes.get('Icon', '').strip('"')
+        self.assertRegex(icon, r'^[A-Za-z0-9._-]+\.png$')
+        self.assertIn(WEB + 'images/' + icon, files)
+
     def test_changed_payload_is_rejected_even_with_valid_embedded_hash(self):
         files = collect_files(WHEEL)
         name = APP + 'fan_control/fan_controller.py'
