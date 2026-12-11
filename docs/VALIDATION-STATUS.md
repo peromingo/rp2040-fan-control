@@ -162,3 +162,16 @@ instalación. La captura muestra la fecha, la hora y la antigüedad con un decim
 en una sola línea, con conexión serie activa y sin fail-safe. La página
 Ventilación de la vista previa coincide con el comando y el objetivo de los
 dos ventiladores que muestra el panel principal.
+
+## Reinicio con RC7 y ENABLE presente, 2026-12-11
+
+Se confirmó el reinicio de Unraid mediante el cambio del identificador de
+arranque. El gancho startup registró el PID del daemon activo. RC7 mantuvo
+la conexión serie y la WebUI actualizó el estado y alternó las páginas de
+la vista previa. El array estaba iniciado.
+
+Quedó pendiente la comprobación de almacenamiento. Durante 90 s coincidieron
+cinco de las seis identidades de la referencia. La WebUI avisó que FAN2 no
+encontraba su HDD configurado y mostró un comando del 100 % para ese ventilador.
+Falta comparar el inventario actual para distinguir una ausencia de una
+identidad diferente.
