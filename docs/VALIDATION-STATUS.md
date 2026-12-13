@@ -1,6 +1,6 @@
 # Estado de validación y tareas pendientes
 
-Actualizado: 2026-12-11. La [prerelease **0.8.0-source-rc7-status-display-r1**](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc7-status-display-r1) se distribuye por descarga directa. La actualización y el arranque automático se probaron en la unidad con RP2040. La instalación limpia, el reinicio deshabilitado y la vuelta a RC3 se probaron en otro entorno Unraid. RC2 continúa publicada como [prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc2) y en el canal preview.
+Actualizado el 2026-12-13. La [prerelease **0.8.0-source-rc7-status-display-r1**](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc7-status-display-r1) se distribuye por descarga directa. La actualización y el arranque automático se probaron en la unidad con RP2040. La instalación limpia, el reinicio deshabilitado y la vuelta a RC3 se probaron en otro entorno Unraid. RC2 continúa publicada como [prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc2) y en el canal preview.
 
 ## Alcance de la evidencia
 
@@ -33,7 +33,7 @@ La unidad con hardware comenzó la validación del candidato OLED el 2026-12-10.
 La [evidencia inicial](OLED-RECOVERY.md) y la [comprobación posterior de RC4 con la
 corrección de apagado](../firmware/candidates/oled-powerfix-rc1/README.md) separan
 los resultados. Los candidatos
-safety e identity siguen pendientes de validación en placa. La instalación limpia comprobada corresponde a RC2, no se atribuye automáticamente a RC3. El orden de trabajo está en [ROADMAP.md](ROADMAP.md).
+las pruebas posteriores del firmware con protecciones safety están en el apartado de integración con OLED Powerfix. El candidato identity sigue pendiente de validación en placa. La instalación limpia comprobada corresponde a RC2, no se atribuye automáticamente a RC3. El orden de trabajo está en [ROADMAP.md](ROADMAP.md).
 
 ## Comprobaciones automáticas de RC2 (histórico)
 
@@ -85,7 +85,9 @@ El corte actuó sobre el enlace Linux con el RP2040 encendido. Los ensayos térm
 
 - [x] Comprobar la pérdida y recuperación de enlace serie y la pérdida parcial y total de fuentes térmicas con RC7 y el firmware instalado.
 - [x] Registrar la declaración de autoría propia del mantenedor para su código y firmware; incluir las licencias completas MIT y BSD en RC3.
-- [ ] Cerrar las correcciones y pruebas pendientes de firmware, y completar la revisión final del diff, materiales de terceros y privacidad.
+- [x] Probar en MicroPython y en la Radxa X4 la integración de las protecciones de safety-rc2 con OLED Powerfix, incluido su watchdog de comunicación, y verificar la instalación permanente en el equipo de prueba.
+- [ ] Validar el PLG que se vaya a publicar con el firmware integrado y repetir la pérdida parcial y total de fuentes térmicas con ambos.
+- [ ] Completar la revisión final del diff, materiales de terceros y privacidad.
 - [ ] Completar la revisión de compatibilidad y de dependencias para las plataformas que se anuncien como soportadas.
 - [ ] Revisar la PR y decidir la integración en main; la actualización de documentación no constituye una aprobación de merge.
 - [ ] Definir y verificar el canal estable de actualizaciones y preparar su versión y notas de publicación.
@@ -224,4 +226,17 @@ En RC7-r1, el PNG original estaba instalado, pero la ficha de Ajustes seguía
 mostrando el engranaje por la declaración `Icon="cog"`. El candidato RC7-r2
 declara `Icon="fan.png"`, que el menú de Unraid 7.4.1 resuelve en el directorio
 `images` del plugin. Se comprobó que la ruta apunta al PNG del paquete.
-Queda comprobar la ficha visualmente en Unraid.
+La comprobación posterior en Unraid 7.4.1 confirmó el icono del ventilador en Ajustes. Se verificaron la versión y el SHA-256 del PLG, con ENABLE ausente y el daemon detenido. Queda probar el PLG RC7-r2 en la unidad con RP2040 y el firmware integrado.
+
+## Integración de safety-rc2 con OLED Powerfix
+
+La versión probada fue `0.1.0-oled-powerfix-safety-rc1` con el PLG `0.8.0-source-rc7-status-display`. El firmware de la unidad se preparó a partir de una copia privada y esta validación registra su comportamiento.
+
+| Fecha | Prueba | Resultado |
+| --- | --- | --- |
+| 2026-12-11 | Simulación del programa completo en MicroPython 1.29.0 para Unix | Siete escenarios superados con periféricos simulados y tramas de RC7. Se conservaron las clases de control OLED y la secuencia SATA. Se comprobó el PWM de arranque, el rechazo de tramas, la protección de comunicación, el botón y la recuperación OLED. |
+| 2026-12-11 | Ejecución en RAM en la Radxa X4 | Se comprobaron los controles de la OLED física, la regulación y los seis discos. Volvió a ejecutarse Powerfix y se verificó el SHA-256 del `main.py` almacenado antes y después. |
+| 2026-12-11 | Corte serie de 25 segundos con el candidato en RAM | Se desvinculó solo la interfaz `cdc_acm`, con el array detenido. El mantenedor observó que ambos ventiladores aceleraron durante el corte y bajaron al reconectar. El mismo daemon recuperó la serie y la regulación. Después se restauró Powerfix, con el archivo almacenado verificado y los mismos seis discos. |
+| 2026-12-13 | Instalación permanente y arranque del RP2040 | Se guardó y verificó Powerfix. Se cotejó el candidato instalado con el probado en RAM. La reenumeración USB confirmó el reinicio del RP2040. Volvieron la comunicación serie, la OLED con páginas físicas actualizadas y la regulación. Los seis discos coincidieron por identidad y se observaron en tres muestras consecutivas. A continuación el mantenedor inició el array. |
+
+La prueba en placa comprobó el watchdog de comunicación por software. El tiempo exacto de activación y las RPM físicas no se midieron. Con el firmware integrado quedan pendientes los ensayos de pérdida parcial y total de fuentes térmicas y la validación con el PLG elegido para la estable.
