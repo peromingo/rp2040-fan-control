@@ -1,6 +1,6 @@
 # Lista de pruebas y tareas de publicación
 
-Actualizada el 2026-12-13. RC7-r1 está publicada como prerelease de descarga directa. RC2 sigue en el canal preview. Una casilla completada se limita al alcance indicado; no implica compatibilidad universal ni aprobación de una versión estable. La evidencia y los hashes públicos se resumen en [VALIDATION-STATUS.md](VALIDATION-STATUS.md).
+Actualizada el 2026-12-14. RC7-r1 está publicada como prerelease de descarga directa. RC2 sigue en el canal preview. Una casilla completada se limita al alcance indicado; no implica compatibilidad universal ni aprobación de una versión estable. La evidencia y los hashes públicos se resumen en [VALIDATION-STATUS.md](VALIDATION-STATUS.md).
 
 ## Implementación y paquete
 
@@ -48,7 +48,7 @@ Los resultados corresponden a RC7 con el firmware OLED powerfix. El método y lo
 - [x] Registrar la declaración del mantenedor sobre autoría de su código y firmware.
 - [ ] Completar la revisión de procedencia y derechos de materiales externos y conservar sus atribuciones.
 - [x] Validar la integración de safety-rc2 y OLED Powerfix en MicroPython y en la Radxa X4, incluido el corte serie en RAM y el arranque con instalación permanente. Véase el [registro del firmware integrado](VALIDATION-STATUS.md#integración-de-safety-rc2-con-oled-powerfix).
-- [ ] Probar la combinación final de PLG y firmware en la Radxa X4, incluidas la pérdida parcial y total de fuentes térmicas.
+- [x] Probar RC7-r2 con el firmware integrado en la Radxa X4, incluidas la pérdida parcial y total de fuentes térmicas. [Resultados](VALIDATION-STATUS.md#rc7-r2-con-el-firmware-integrado).
 - [ ] Revisar manualmente seguridad, privacidad y archivos comprometidos, además de la auditoría automática.
 - [ ] Revisar compatibilidad y dependencias para las plataformas que se anuncien como soportadas.
 - [x] Comprobar el enlace serie y la pérdida parcial y total de fuentes térmicas con RC7 y el firmware instalado.

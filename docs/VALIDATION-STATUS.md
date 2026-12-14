@@ -1,6 +1,6 @@
 # Estado de validación y tareas pendientes
 
-Actualizado el 2026-12-13. La [prerelease **0.8.0-source-rc7-status-display-r1**](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc7-status-display-r1) se distribuye por descarga directa. La actualización y el arranque automático se probaron en la unidad con RP2040. La instalación limpia, el reinicio deshabilitado y la vuelta a RC3 se probaron en otro entorno Unraid. RC2 continúa publicada como [prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc2) y en el canal preview.
+Actualizado el 2026-12-14. La [prerelease **0.8.0-source-rc7-status-display-r1**](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc7-status-display-r1) se distribuye por descarga directa. La actualización y el arranque automático se probaron en la unidad con RP2040. La instalación limpia, el reinicio deshabilitado y la vuelta a RC3 se probaron en otro entorno Unraid. RC2 continúa publicada como [prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc2) y en el canal preview.
 
 ## Alcance de la evidencia
 
@@ -86,7 +86,8 @@ El corte actuó sobre el enlace Linux con el RP2040 encendido. Los ensayos térm
 - [x] Comprobar la pérdida y recuperación de enlace serie y la pérdida parcial y total de fuentes térmicas con RC7 y el firmware instalado.
 - [x] Registrar la declaración de autoría propia del mantenedor para su código y firmware; incluir las licencias completas MIT y BSD en RC3.
 - [x] Probar en MicroPython y en la Radxa X4 la integración de las protecciones de safety-rc2 con OLED Powerfix, incluido su watchdog de comunicación, y verificar la instalación permanente en el equipo de prueba.
-- [ ] Validar el PLG que se vaya a publicar con el firmware integrado y repetir la pérdida parcial y total de fuentes térmicas con ambos.
+- [x] Validar RC7-r2 con el firmware integrado y repetir la pérdida parcial y total de fuentes térmicas con ambos.
+- [ ] Confirmar la versión y el SHA-256 del PLG elegido para el canal estable.
 - [ ] Completar la revisión final del diff, materiales de terceros y privacidad.
 - [ ] Completar la revisión de compatibilidad y de dependencias para las plataformas que se anuncien como soportadas.
 - [ ] Revisar la PR y decidir la integración en main; la actualización de documentación no constituye una aprobación de merge.
@@ -226,7 +227,7 @@ En RC7-r1, el PNG original estaba instalado, pero la ficha de Ajustes seguía
 mostrando el engranaje por la declaración `Icon="cog"`. El candidato RC7-r2
 declara `Icon="fan.png"`, que el menú de Unraid 7.4.1 resuelve en el directorio
 `images` del plugin. Se comprobó que la ruta apunta al PNG del paquete.
-La comprobación posterior en Unraid 7.4.1 confirmó el icono del ventilador en Ajustes. Se verificaron la versión y el SHA-256 del PLG, con ENABLE ausente y el daemon detenido. Queda probar el PLG RC7-r2 en la unidad con RP2040 y el firmware integrado.
+La comprobación posterior en Unraid 7.4.1 confirmó el icono del ventilador en Ajustes. Se verificaron la versión y el SHA-256 del PLG, con ENABLE ausente y el daemon detenido. RC7-r2 se probó también en la unidad con RP2040 y el firmware integrado.
 
 ## Integración de safety-rc2 con OLED Powerfix
 
@@ -239,4 +240,14 @@ La versión probada fue `0.1.0-oled-powerfix-safety-rc1` con el PLG `0.8.0-sourc
 | 2026-12-11 | Corte serie de 25 segundos con el candidato en RAM | Se desvinculó solo la interfaz `cdc_acm`, con el array detenido. El mantenedor observó que ambos ventiladores aceleraron durante el corte y bajaron al reconectar. El mismo daemon recuperó la serie y la regulación. Después se restauró Powerfix, con el archivo almacenado verificado y los mismos seis discos. |
 | 2026-12-13 | Instalación permanente y arranque del RP2040 | Se guardó y verificó Powerfix. Se cotejó el candidato instalado con el probado en RAM. La reenumeración USB confirmó el reinicio del RP2040. Volvieron la comunicación serie, la OLED con páginas físicas actualizadas y la regulación. Los seis discos coincidieron por identidad y se observaron en tres muestras consecutivas. A continuación el mantenedor inició el array. |
 
-La prueba en placa comprobó el watchdog de comunicación por software. El tiempo exacto de activación y las RPM físicas no se midieron. Con el firmware integrado quedan pendientes los ensayos de pérdida parcial y total de fuentes térmicas y la validación con el PLG elegido para la estable.
+La prueba en placa comprobó el watchdog de comunicación por software. El tiempo exacto de activación y las RPM físicas no se midieron. El PLG RC7-r2 se comprobó después con el firmware integrado.
+
+## RC7-r2 con el firmware integrado
+
+| Fecha | Prueba | Resultado |
+| --- | --- | --- |
+| 2026-12-13 | Actualización del PLG en la Radxa X4 | SHA-256 del PLG verificado. Se conservaron la configuración térmica y el puerto serie. La OLED volvió a estar disponible y los mismos seis discos aparecieron antes y después. |
+| 2026-12-14 | Pérdida parcial simulada con el array iniciado | FAN1 mantuvo una lectura de 35 °C y reguló al 35 % con un aviso por un disco ausente. FAN2 siguió regulando. Al restaurar se verificaron la configuración habitual y la desaparición del aviso. |
+| 2026-12-14 | Pérdida total simulada con el array detenido | FAN1 se quedó sin temperatura válida, registró cuatro avisos y mantuvo la orden del 100 %. FAN2 conservó 29 °C y la orden del 30 %. Tras restaurar, FAN1 volvió a regular al 35 %, FAN2 siguió al 30 % y desaparecieron los avisos. |
+
+Durante los ensayos se mantuvo el enlace serie. Las pérdidas se simularon con una configuración temporal del daemon. Los porcentajes son órdenes registradas por el daemon y las RPM físicas no se midieron.

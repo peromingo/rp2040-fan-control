@@ -1,6 +1,6 @@
 # Orden de trabajo y seguimiento
 
-Actualizado el 2026-12-13. Esta tabla conserva la numeración acordada para poder
+Actualizado el 2026-12-14. Esta tabla conserva la numeración acordada para poder
 referenciar cada paso. Un estado completado se limita a su criterio y evidencia;
 no equivale a aprobación de una versión estable.
 
@@ -17,7 +17,7 @@ con verificaciones necesarias abiertas. **Pendiente**: falta trabajo o verificac
 | 6 | Corregir la seguridad del firmware | Manejar entradas defectuosas, errores y bloqueos, establecer salida segura y evaluar watchdog de hardware considerando los efectos de reiniciar la placa. Generar un candidato separado; habilitar WDT solo después de validar el efecto del reset sobre SATA. | Protecciones de safety-rc2 integradas con OLED Powerfix y probadas en placa. La evaluación del watchdog de hardware queda como trabajo aparte. |
 | 7 | Validar el firmware corregido | Simulaciones y después pruebas controladas de arranque, errores, bloqueo, comunicación y recuperación; comprobar ambos canales, OLED, botón y efectos sobre la secuencia SATA. | Comprobados MicroPython Unix, el ensayo en RAM, el watchdog de comunicación y el arranque tras la instalación permanente. [Resultados](VALIDATION-STATUS.md#integración-de-safety-rc2-con-oled-powerfix). |
 | 8 | Añadir confirmación serie e identidad | Diseñar y probar ACK, versión e identificador de placa, adaptar el daemon y distinguir enviado de aceptado, manteniendo una estrategia de compatibilidad. Un ACK no mide RPM. | En curso — identity-rc1 añade consulta de versión como parche separado sobre la copia real; 21 simulaciones, preparación AST local y 18 comprobaciones del addon en MicroPython Unix; sin prueba en placa ni ACK |
-| 9 | Comprobar la pérdida de enlace serie y de fuentes térmicas | Corte lógico de la interfaz del RP2040 integrado y simulación de pérdida parcial y total de fuentes de FAN1. Comprobar la recuperación del enlace y la vuelta a la regulación. | Corte serie validado con ambos firmwares. Pérdida parcial y total verificada con OLED Powerfix y pendiente de repetir con el firmware integrado. [Resultados](VALIDATION-STATUS.md#pruebas-de-pérdida-y-recuperación-con-rc7). |
+| 9 | Comprobar la pérdida de enlace serie y de fuentes térmicas | Corte lógico de la interfaz del RP2040 integrado y simulación de pérdida parcial y total de fuentes de FAN1. Comprobar la recuperación del enlace y la vuelta a la regulación. | Corte serie validado con ambos firmwares. Pérdida parcial y total comprobada también con el firmware integrado y RC7-r2. [Resultados](VALIDATION-STATUS.md#rc7-r2-con-el-firmware-integrado). |
 | 10 | Definir la política de sensores perdidos | Distinguir standby, lectura antigua, sensor ausente y disco activo sin temperatura. Simular alternativas antes de cambiar la política actual de fuentes válidas restantes. | Pendiente |
 | 11 | Añadir histórico gráfico | Mostrar temperaturas, objetivos y comandos de FAN1/FAN2 con límites de memoria y retención; evitar escrituras frecuentes en el USB de arranque. | Pendiente |
 | 12 | Configurar curvas en la WebUI | Exponer parámetros existentes con validación, límites de protección, copia y reversión. Las rampas y la histéresis ya existen. | Pendiente |

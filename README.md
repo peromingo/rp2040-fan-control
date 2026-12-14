@@ -2,7 +2,7 @@
 
 Controlador y WebUI en desarrollo para regular ventiladores mediante un RP2040. El firmware no devuelve confirmaciones serie (ACK): un comando correcto confirma que el daemon ha aceptado la solicitud y completado la escritura por serie; no confirma las RPM físicas de los ventiladores.
 
-El candidato actual generado desde el código fuente es **0.8.0-source-rc7-status-display-r2**; [RC7-r1 está publicada como prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc7-status-display-r1) para descarga directa. RC2 sigue siendo el destino del canal preview. Combina asignaciones persistentes de discos y CPU en JSON, selección del puerto serie, una WebUI con datos en directo, avisos sobre las fuentes térmicas y arranque automático opcional, con protección contra instancias duplicadas y diagnóstico del intérprete Python. No es una versión estable. El [registro de validación](docs/VALIDATION-STATUS.md) recoge los cortes serie y los ensayos térmicos con RC7. Queda probar RC7-r2 en la unidad con RP2040 y repetir los ensayos térmicos con el firmware integrado.
+El candidato actual generado desde el código fuente es **0.8.0-source-rc7-status-display-r2**; [RC7-r1 está publicada como prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc7-status-display-r1) para descarga directa. RC2 sigue siendo el destino del canal preview. Combina asignaciones persistentes de discos y CPU en JSON, selección del puerto serie, una WebUI con datos en directo, avisos sobre las fuentes térmicas y arranque automático opcional, con protección contra instancias duplicadas y diagnóstico del intérprete Python. No es una versión estable. El [registro de validación](docs/VALIDATION-STATUS.md) recoge los cortes serie y los ensayos térmicos, incluidos los resultados de RC7-r2 con el firmware integrado.
 
 ## Estado de pruebas y tareas
 
@@ -19,7 +19,7 @@ Consulta las [notas de RC7-r1](docs/releases/v0.8.0-source-rc7-status-display.md
 | Desconexión/reconexión del RP2040 real | Aplazada |
 | Pérdida de fuentes térmicas y fallback físico | Aplazada |
 
-El [informe de RC3](docs/VALIDATION-RC3.md) recoge los resultados comunicados hasta el 2026-11-27. La [tabla de seguimiento](docs/ROADMAP.md) marca los pasos completados y pendientes. El siguiente es validar el PLG que se publicará junto con el firmware integrado.
+El [informe de RC3](docs/VALIDATION-RC3.md) recoge los resultados comunicados hasta el 2026-11-27. La [tabla de seguimiento](docs/ROADMAP.md) marca los pasos completados y pendientes. El siguiente es preparar la publicación estable y verificar el PLG elegido y el canal de actualización.
 
 La revisión final y el canal estable siguen pendientes. Consulta la [lista de tareas](docs/PUBLICATION-CHECKLIST.md) y el [procedimiento de publicación](docs/GITHUB-PUBLICATION.md).
 
