@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "version": "0.1.0-safety-rc2",
+  "status": "simulation-candidate-not-approved-for-device-installation",
+  "main_py_sha256": "1ff121ded7efa8ef97d18bb26a3067a501b3ea89643cad3c4d42752aca28eadd",
+  "main_py_bytes": 14458,
+  "reference_sha256": "1ad0cf8ef9a6b996bdc1c07c799d9c9c72f7aff159b1f933c3cb6ffd8a3e314f",
+  "hardware_watchdog_implemented": false,
+  "automatic_mcu_reset": false,
+  "firmware_ack": false,
+  "rx_max_frame_bytes": 512,
+  "rx_max_bytes_per_step": 64,
+  "rx_budget_ms": 4,
+  "command_timeout_ms": 10000,
+  "startup_pwm_percent_after_sata": 100,
+  "applied_percent_range": [
+    10,
+    100
+  ],
+  "target_micropython_version": "1.29.0",
+  "hardware_validation": "pending",
+  "recovery_validation_on_actual_board": "pending",
+  "target_micropython_build": "RPI_PICO",
+  "target_runtime_execution_verified": false,
+  "protocol_contract": "exact-four-page-startup-100-percent-or-eight-pages-with-required-mode",
+  "protocol_review_basis": "maintainer readback static review and public RC3 host source; not full firmware equivalence",
+  "simulation_test_count": 27
+}

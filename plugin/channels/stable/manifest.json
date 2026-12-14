@@ -1,0 +1,9 @@
+{
+  "channel": "stable",
+  "filename": "rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg",
+  "plugin_name": "rp2040-fan-control",
+  "plugin_url": "https://github.com/peromingo/rp2040-fan-control/releases/latest/download/rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg",
+  "plg_sha256": "f723c6421821a143345edef8c99fabfa02b10a8505048bb946c83edb08f08d71",
+  "schema_version": 1,
+  "version": "0.8.1"
+}
