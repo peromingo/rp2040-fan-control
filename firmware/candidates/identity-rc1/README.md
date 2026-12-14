@@ -1,6 +1,6 @@
 # Candidato 0.1.0-identity-rc1
 
-Estado: **addon validado en MicroPython Unix; no instalado ni aprobado para la placa**.
+Estado: **cuenta con una variante validada en la Radxa X4 sobre Safety + OLED Powerfix**. [Pruebas en MicroPython, en placa y en la WebUI](../../../docs/VALIDATION-STATUS.md#identidad-serie-en-safety--oled-powerfix).
 Fecha: 2026-12-03. Incremento de identidad sobre la copia real, independiente de
 safety-rc1/rc2 y del PLG RC3. No modifica canales de actualización ni releases.
 
@@ -39,7 +39,7 @@ solicita esta identidad ni la muestra. **No se debe abrir un segundo cliente del
 puerto mientras el daemon lo usa.** La consulta real tendrá una sesión posterior
 de mantenimiento o integración explícita con el propietario del puerto.
 
-## Preparación conservando el programa actual
+## Preparación original sobre la copia anterior a Safety
 
 No se publica un main.py basado en el readback privado. El módulo público
 [identity.py](identity.py), su [checksum](identity.py.sha256) y el
@@ -86,10 +86,4 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src/unraid \
 El addon pasó [18 comprobaciones en MicroPython 1.29.0 Unix](../../../docs/IDENTITY-MICROPYTHON-VALIDATION.md),
 incluido POLLOUT real de stdout Unix. No se ejecutó el main.py privado completo.
 
-Pendientes: comprobar POLLOUT de USB CDC y tiempos en RPI_PICO, contrastar
-entrada fragmentada/CRLF en el receptor real y realizar una instalación controlada
-con copia externa, array detenido y refrigeración independiente. Después comprobar
-consulta, control anterior, ambos ventiladores, OLED y botón. ACK y presentación
-de identidad en el daemon/WebUI son incrementos posteriores. La restauración de
-la misma copia ya está [verificada](../../../docs/FIRMWARE-RECOVERY-VALIDATION.md);
-no califica este candidato ni permite reiniciar el RP2040 con el array activo.
+Las pruebas posteriores en la Radxa X4 y la integración en el daemon de pruebas se realizaron con una variante local sobre Safety + OLED Powerfix. Falta comprobar el arranque automático del plugin candidato al reiniciar el host. ACK sigue pendiente.
