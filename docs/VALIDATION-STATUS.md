@@ -1,6 +1,6 @@
 # Estado de validación y tareas pendientes
 
-Actualizado el 2026-12-14. La [prerelease **0.8.0-source-rc7-status-display-r1**](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc7-status-display-r1) se distribuye por descarga directa. La actualización y el arranque automático se probaron en la unidad con RP2040. La instalación limpia, el reinicio deshabilitado y la vuelta a RC3 se probaron en otro entorno Unraid. RC2 continúa publicada como [prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc2) y en el canal preview.
+Actualizado el 2026-12-14. La [versión estable **v0.8.1**](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1) quedó publicada y verificada desde Unraid en el equipo de validación con Intel N100. La [prerelease **0.8.0-source-rc7-status-display-r1**](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc7-status-display-r1) se distribuye por descarga directa. La actualización y el arranque automático se probaron en la unidad con RP2040. La instalación limpia, el reinicio deshabilitado y la vuelta a RC3 se probaron en otro entorno Unraid. RC2 continúa publicada como [prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc2) y en el canal preview.
 
 ## Alcance de la evidencia
 
@@ -12,6 +12,7 @@ Este resumen no incluye logs, capturas de los servidores, direcciones de red, no
 
 | Paquete | SHA-256 | Alcance |
 | --- | --- | --- |
+| Estable 0.8.1 | `f723c6421821a143345edef8c99fabfa02b10a8505048bb946c83edb08f08d71` | PLG instalado y verificado en el N100. El canal estable devolvió los mismos bytes al comprobar actualizaciones desde Unraid. |
 | RC7 probado en Unraid 7.4.1 | `26e59572d981c0b95bd3ce51aa74ed626938ae55cdd76410e7d2dba488662554` | Actualización, arranque habilitado, instalación limpia, reinicio deshabilitado y vuelta a RC3. |
 | RC3 probado en ambos entornos | `c47776550584061234187ee419c58c4d52353b60d3fb6062e8e325a8ead3d9f2` | Actualización, reinstalación y reinicios con/sin ENABLE; pruebas funcionales con RP2040. |
 | RC2 generado desde el código fuente | `1bfa566f2d378fe25831b87dae5c4753ba095c65cdfe058d007d5cbce935d273` | Base de las pruebas del candidato RC2. |
@@ -81,17 +82,17 @@ Ensayos del 2026-12-11 con `0.8.0-source-rc7-status-display`, Unraid 7.4.1 y el 
 
 El corte actuó sobre el enlace Linux con el RP2040 encendido. Los ensayos térmicos se hicieron con los discos conectados. Estos resultados corresponden al firmware OLED powerfix y deberán volver a comprobarse si se cambia el firmware que se vaya a publicar.
 
-## Pendientes para una versión estable
+## Publicación estable y tareas abiertas
 
 - [x] Comprobar la pérdida y recuperación de enlace serie y la pérdida parcial y total de fuentes térmicas con RC7 y el firmware instalado.
 - [x] Registrar la declaración de autoría propia del mantenedor para su código y firmware; incluir las licencias completas MIT y BSD en RC3.
 - [x] Probar en MicroPython y en la Radxa X4 la integración de las protecciones de safety-rc2 con OLED Powerfix, incluido su watchdog de comunicación, y verificar la instalación permanente en el equipo de prueba.
 - [x] Validar RC7-r2 con el firmware integrado y repetir la pérdida parcial y total de fuentes térmicas con ambos.
-- [ ] Confirmar la versión y el SHA-256 del PLG elegido para el canal estable.
+- [x] Confirmar la versión `0.8.1` y el SHA-256 del PLG instalado y descargado desde el canal estable en el N100.
 - [ ] Completar la revisión final del diff, materiales de terceros y privacidad.
 - [ ] Completar la revisión de compatibilidad y de dependencias para las plataformas que se anuncien como soportadas.
 - [ ] Revisar la PR y decidir la integración en main; la actualización de documentación no constituye una aprobación de merge.
-- [ ] Definir y verificar el canal estable de actualizaciones y preparar su versión y notas de publicación.
+- [x] Publicar la versión `v0.8.1` con sus notas, el PLG y el archivo de checksum. Verificar el canal estable desde el N100.
 
 La limpieza de candidatos y borradores antiguos es opcional. Debe conservar las referencias necesarias para reproducir o revisar las pruebas. Mientras los plugins instalados utilicen el canal preview, la rama source-tree-review debe seguir disponible.
 
@@ -251,3 +252,13 @@ La prueba en placa comprobó el watchdog de comunicación por software. El tiemp
 | 2026-12-14 | Pérdida total simulada con el array detenido | FAN1 se quedó sin temperatura válida, registró cuatro avisos y mantuvo la orden del 100 %. FAN2 conservó 29 °C y la orden del 30 %. Tras restaurar, FAN1 volvió a regular al 35 %, FAN2 siguió al 30 % y desaparecieron los avisos. |
 
 Durante los ensayos se mantuvo el enlace serie. Las pérdidas se simularon con una configuración temporal del daemon. Los porcentajes son órdenes registradas por el daemon y las RPM físicas no se midieron.
+
+## Publicación estable v0.8.1
+
+| Fecha | Prueba | Resultado |
+| --- | --- | --- |
+| 2026-12-14 | Actualización de RC7-r2 a 0.8.1 en el N100 | SHA-256 instalado verificado. Se conservaron la configuración térmica y el puerto serie. La OLED y ambos ventiladores volvieron a funcionar y se detectaron los mismos seis discos. Se guardó una copia de RC7-r2. |
+| 2026-12-14 | Publicación estable y comprobación del adjunto | La etiqueta `v0.8.1` apunta al commit `fe439d404e281cc433306b85f16df548365353ee`, con [CI aprobada](https://github.com/peromingo/rp2040-fan-control/actions/runs/49256324631). El canal estable sirvió el PLG publicado y su checksum. [Publicación](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1) · [Verificación de los adjuntos](https://github.com/peromingo/rp2040-fan-control/actions/runs/49266710138) |
+| 2026-12-14 | Comprobación del canal estable desde Unraid en el N100 | `plugin check` descargó el PLG y devolvió `0.8.1`. `sha256sum -c` devolvió `OK` con el SHA-256 de referencia. |
+
+La verificación desde Unraid cierra la publicación estable de `v0.8.1`.

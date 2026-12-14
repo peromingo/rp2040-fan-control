@@ -1,8 +1,8 @@
 # Control de ventiladores RP2040 SATA HAT para Unraid
 
-Controlador y WebUI en desarrollo para regular ventiladores mediante un RP2040. El firmware no devuelve confirmaciones serie (ACK): un comando correcto confirma que el daemon ha aceptado la solicitud y completado la escritura por serie; no confirma las RPM físicas de los ventiladores.
+Controlador y WebUI para regular ventiladores mediante un RP2040. El firmware no devuelve confirmaciones serie (ACK): un comando correcto confirma que el daemon ha aceptado la solicitud y completado la escritura por serie; no confirma las RPM físicas de los ventiladores.
 
-El candidato actual generado desde el código fuente es **0.8.0-source-rc7-status-display-r2**; [RC7-r1 está publicada como prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc7-status-display-r1) para descarga directa. RC2 sigue siendo el destino del canal preview. Combina asignaciones persistentes de discos y CPU en JSON, selección del puerto serie, una WebUI con datos en directo, avisos sobre las fuentes térmicas y arranque automático opcional, con protección contra instancias duplicadas y diagnóstico del intérprete Python. No es una versión estable. El [registro de validación](docs/VALIDATION-STATUS.md) recoge los cortes serie y los ensayos térmicos, incluidos los resultados de RC7-r2 con el firmware integrado.
+La versión estable del plugin es **[v0.8.1](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1)**. Incluye asignación persistente de discos y CPU, selección del puerto serie, avisos sobre fuentes térmicas, arranque automático opcional y controles OLED cuando el firmware admite esas órdenes. [Descargar el PLG del canal estable](https://github.com/peromingo/rp2040-fan-control/releases/latest/download/rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg). La instalación y la consulta de actualizaciones se verificaron en el N100. Consulta el [registro de validación](docs/VALIDATION-STATUS.md) para ver el alcance y las pruebas de cada versión.
 
 ## Estado de pruebas y tareas
 
@@ -16,12 +16,13 @@ Consulta las [notas de RC7-r1](docs/releases/v0.8.0-source-rc7-status-display.md
 | Desinstalación/reinstalación de RC3 conservando configuración y logs | Completada en el entorno de pruebas |
 | WebUI, modos y comunicación serie con RP2040 en RC3 | Completados |
 | Reinicios reales de RC3 sin ENABLE y con ENABLE | Completados |
-| Desconexión/reconexión del RP2040 real | Aplazada |
-| Pérdida de fuentes térmicas y fallback físico | Aplazada |
+| Corte lógico y reconexión de la interfaz serie del RP2040 integrado | Verificados en el N100. Ambos ventiladores aceleraron durante el corte y volvieron a regular. |
+| Pérdida parcial y total de fuentes térmicas de FAN1 | Verificada con RC7-r2 y el firmware integrado. FAN1 reguló con las fuentes restantes y recibió una orden del 100 % al perderlas todas. |
+| Actualización a v0.8.1 y consulta del canal estable | Verificadas en el N100, incluido el SHA-256 del PLG descargado. |
 
-El [informe de RC3](docs/VALIDATION-RC3.md) recoge los resultados comunicados hasta el 2026-11-27. La [tabla de seguimiento](docs/ROADMAP.md) marca los pasos completados y pendientes. El siguiente es preparar la publicación estable y verificar el PLG elegido y el canal de actualización.
+El [informe de RC3](docs/VALIDATION-RC3.md) recoge los resultados comunicados hasta el 2026-11-27. La [tabla de seguimiento](docs/ROADMAP.md) marca los pasos completados y pendientes.
 
-La revisión final y el canal estable siguen pendientes. Consulta la [lista de tareas](docs/PUBLICATION-CHECKLIST.md) y el [procedimiento de publicación](docs/GITHUB-PUBLICATION.md).
+Consulta la [lista de tareas](docs/PUBLICATION-CHECKLIST.md) y el [procedimiento de publicación](docs/GITHUB-PUBLICATION.md).
 
 ## Placas utilizadas
 
@@ -85,24 +86,24 @@ El firmware recibe las tramas por `sys.stdin.buffer` y envía las solicitudes de
 
 El selector guarda la elección en `/boot/config/plugins/rp2040-fan-control/serial_port.conf`. En automático se exige un único candidato compatible: primero se buscan rutas `by-id` hacia un `ttyACM` y después dispositivos `ttyACM` directos. Si hay varios candidatos, hay que elegir uno explícitamente. La WebUI no ofrece los puertos `ttyS`.
 
-## Generar el PLG instalable para revisión
+## Generar el PLG instalable
 
 Con Python 3.11 o posterior:
 
 ```sh
-python3 tools/build_integration_plg.py /tmp/rp2040-source-rc3
+python3 tools/build_integration_plg.py /tmp/rp2040-build
 ```
 
 El generador descarga, si es necesario, el paquete wheel oficial de pyserial 3.5 y comprueba su SHA-256 fijado antes de empaquetarlo. Para generar el paquete sin conexión, utiliza `--wheel /path/to/pyserial-3.5-py2.py3-none-any.whl`. No se ejecuta ninguna instalación mediante pip en Unraid.
 
 Los archivos generados incluyen el `.plg` autocontenido, su `.sha256`, `payload.tar.gz` y los scripts de instalación y desinstalación que se pueden inspeccionar. El contenido se genera directamente desde `src/unraid`, `plugin/src` y `plugin/scripts`. Las plantillas de las operaciones de instalación y reversión están en `plugin/templates`. El verificador compara cada archivo extraído, sus permisos y cada bloque del instalador con su código fuente o con el wheel de la dependencia fijada. El contenido de la aplicación incluye un `build-manifest.json`.
 
-Se conserva deliberadamente el nombre histórico `rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg` para mantener la vía de actualización del plugin de integración existente. La versión interna identifica el candidato. No instales copias adicionales con otros nombres de archivo.
+Se conserva deliberadamente el nombre histórico `rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg` para mantener la vía de actualización del plugin de integración existente. La versión interna identifica la compilación. No instales copias adicionales con otros nombres de archivo.
 
 ```sh
-python3 tools/build_integration_plg.py /tmp/rp2040-source-rc3 \
+python3 tools/build_integration_plg.py /tmp/rp2040-build \
   --wheel /path/to/pyserial-3.5-py2.py3-none-any.whl \
-  --verify /tmp/rp2040-source-rc3/rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg
+  --verify /tmp/rp2040-build/rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg
 ```
 
 ## Comprobaciones de desarrollo
@@ -113,7 +114,7 @@ Instala las dependencias de `requirements.txt` en un entorno de desarrollo. PHP 
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src/unraid \
   RP2040_TEST_WHEEL=/path/to/pyserial-3.5-py2.py3-none-any.whl \
   python3 -m unittest discover -s tests -v
-python3 tools/test_boot_candidate.py /tmp/rp2040-source-rc3
+python3 tools/test_boot_candidate.py /tmp/rp2040-build
 ```
 
 Las pruebas utilizan sistemas de archivos temporales y operaciones simuladas del servicio y del puerto serie. No ponen en marcha el control del hardware. La integración continua (CI) ejecuta pruebas con Python 3.11 y 3.12, comprobaciones de sintaxis y protocolo PHP, auditorías del código fuente y del contenido publicable, simulaciones del ciclo de instalación y servicio, verificación del contenido frente al código fuente y comparación de generaciones reproducibles.
@@ -128,15 +129,15 @@ La ruta principal de la WebUI procesa los formularios que modifican el estado a 
 
 ## Publicación
 
-Los paquetes de integración auditfix21–24 se conservan como candidatos históricos. El candidato generado desde el código fuente sustituye su proceso de generación. El alcance de las pruebas completadas se documenta en [VALIDATION-STATUS.md](docs/VALIDATION-STATUS.md). La comprobación de actualizaciones del canal de pruebas (`pluginURL`) se describe más abajo; el canal estable sigue pendiente. Este comando de generación no publica ninguna versión estable.
+Los paquetes de integración auditfix21–24 se conservan como candidatos históricos. El generador actual incorpora al PLG estable el enlace a la última versión publicada en GitHub. [Descargar el PLG del canal estable](https://github.com/peromingo/rp2040-fan-control/releases/latest/download/rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg) y consulta sus [notas de publicación](docs/releases/v0.8.1.md).
 
-Consulta `docs/SOURCE-PACKAGE-REVIEW.md`, `docs/GITHUB-PUBLICATION.md`, `CONTRIBUTING.md` y `SECURITY.md`. La revisión de autoría, licencia y seguridad del código sigue siendo necesaria para aprobar una publicación. El firmware se incluye como referencia; generar o instalar el paquete de Unraid no lo graba en el RP2040.
+Consulta `docs/SOURCE-PACKAGE-REVIEW.md`, `docs/GITHUB-PUBLICATION.md`, `CONTRIBUTING.md` y `SECURITY.md`. El procedimiento recoge las revisiones de autoría, licencias y seguridad para futuras publicaciones. El firmware se incluye como referencia; generar o instalar el paquete de Unraid no lo graba en el RP2040.
 
 Los archivos antiguos `plugin/rp2040-fan-control.plg.in`, `tools/render_unraid_plg.py` y `plugin/scripts/install-from-payload.sh` son prototipos históricos o código de referencia; no son la vía de instalación de este candidato.
 
 ## Canal de actualizaciones preview
 
-El paquete RC2 revisado también está disponible con los metadatos de comprobación de actualizaciones en `plugin/channels/preview/`. Este es el canal de pruebas. Su `pluginURL` apunta a la propia definición mediante una URL persistente de contenido sin procesar en `source-tree-review`; conserva esa rama mientras las definiciones preview instaladas utilicen esa dirección. Todavía no hay un canal estable habilitado.
+El paquete RC2 revisado también está disponible con los metadatos de comprobación de actualizaciones en `plugin/channels/preview/`. Este es el canal de pruebas. Su `pluginURL` apunta a la propia definición mediante una URL persistente de contenido sin procesar en `source-tree-review`; conserva esa rama mientras las definiciones preview instaladas utilicen esa dirección.
 
 `tools/prepare_update_manifest.py` exige el SHA-256 exacto del paquete fuente revisado, añade `pluginURL` y normaliza el atributo interno `name` a `rp2040-fan-control` en la etiqueta de apertura PLUGIN. La verificación rechaza cambios en el código ejecutable, los scripts de instalación y desinstalación, la versión, el checksum o el registro de procedencia. CI verifica la generación reproducible del candidato actual y, por separado, compara la definición preview conservada con su paquete fuente RC2. El archivo original de source-rc2 se conserva sin cambios.
 

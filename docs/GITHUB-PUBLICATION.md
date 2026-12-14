@@ -1,13 +1,14 @@
 # Publicación y revisión en GitHub
 
-Actualizado: 2026-11-12.
+Actualizado el 2026-12-14.
 
 ## Estado actual
 
 - Repositorio: peromingo/rp2040-fan-control.
-- Rama de trabajo y canal preview: source-tree-review; rama predeterminada: main.
+- Rama de origen del canal preview: `source-tree-review`. Rama predeterminada: `main`.
 - [Prerelease v0.8.0-source-rc2](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc2) publicada con PLG y checksum descargados y verificados.
-- [PR de revisión #1](https://github.com/peromingo/rp2040-fan-control/pull/1) abierta en borrador en la revisión de este documento; no se ha fusionado main.
+- Versión estable [v0.8.1](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1) publicada con el PLG y su SHA-256. El N100 verificó la actualización, la regulación y el paquete que devuelve `plugin check`.
+- El [borrador #1](https://github.com/peromingo/rp2040-fan-control/pull/1) conserva la revisión original. La rama `integration/v0.8.1` reúne el commit etiquetado y su documentación para revisar la incorporación a `main`.
 - Código, README y documentación posteriores pueden avanzar sin cambiar el tag ni los adjuntos ya publicados.
 
 La evidencia vigente está en [VALIDATION-STATUS.md](VALIDATION-STATUS.md). El informe de noviembre sobre auditfix21 es histórico y no define los pendientes de RC2.
@@ -16,7 +17,7 @@ La evidencia vigente está en [VALIDATION-STATUS.md](VALIDATION-STATUS.md). El i
 
 La vía actual es tools/build_integration_plg.py, no los prototipos históricos de renderizado. El generador utiliza las fuentes, las plantillas transaccionales y pyserial fijado por hash. El README contiene los comandos y la opción de wheel sin conexión.
 
-La variante distribuida se prepara con tools/prepare_update_manifest.py: añade pluginURL y normaliza el nombre interno. Su verificación exige el hash del paquete fuente y rechaza cambios fuera de esos metadatos. Consulta [SOURCE-PACKAGE-REVIEW.md](SOURCE-PACKAGE-REVIEW.md).
+El generador incorpora el `pluginURL` estable en la definición de v0.8.1. El canal histórico de RC2 se genera por separado con `tools/prepare_update_manifest.py`, que añade su `pluginURL` y normaliza el nombre interno tras verificar el hash del paquete fuente. Consulta [SOURCE-PACKAGE-REVIEW.md](SOURCE-PACKAGE-REVIEW.md).
 
 CI comprueba Python 3.11/3.12, PHP/shell, contratos y simulaciones, auditoría estructural, correspondencia del payload y generaciones reproducibles. Las ejecuciones de referencia están enlazadas en el resumen de validación. Para aprobar cambios nuevos, comprueba todos los trabajos del commit correspondiente, incluidos los omitidos o cancelados.
 
@@ -29,6 +30,9 @@ CI comprueba Python 3.11/3.12, PHP/shell, contratos y simulaciones, auditoría e
 - Actualización real RC1 → RC2 desde Plugins, conservando exactamente la configuración.
 - Flujo WebUI/IPC, modos, puerto serie y comunicación con el RP2040 en el montaje probado.
 - Comprobación visual de actualizaciones y verificación de los adjuntos publicados.
+- Corte lógico y reconexión serie, con aceleración de ambos ventiladores y retorno a la regulación.
+- Pérdida parcial y total de fuentes de FAN1 y restauración en RC7-r2 con el firmware integrado.
+- Actualización a v0.8.1 en el N100 y verificación de versión y SHA-256 desde su canal estable.
 
 Estos resultados no certifican una instalación nueva del sistema operativo ni todas las versiones de Unraid. Python y smartctl siguen siendo requisitos externos; pyserial va incluido.
 
@@ -38,9 +42,7 @@ Estos resultados no certifican una instalación nueva del sistema operativo ni t
 - [ ] Confirmar procedencia, autoría y derechos de publicación de fuentes, módulos recuperados y firmware.
 - [ ] Revisar manualmente seguridad y privacidad; la auditoría estructural no sustituye una revisión de secretos o de contenido.
 - [ ] Revisar compatibilidad y dependencias para las plataformas que se vayan a anunciar.
-- [ ] Completar desconexión/reconexión del RP2040 real y pérdida de fuentes térmicas, con observación del comportamiento físico.
 - [ ] Resolver hallazgos, revisar la PR y decidir su integración.
-- [ ] Preparar y verificar un canal estable y sus notas de publicación.
 
 Las exclusiones de configuración local, logs, cachés, .env y dist/ están implementadas. Su existencia y los resultados automáticos se consideran comprobados; la revisión manual final de todo el contenido sigue pendiente. La licencia MIT está incluida, pero no sustituye la confirmación de derechos de cada componente.
 
@@ -54,11 +56,11 @@ Las exclusiones de configuración local, logs, cachés, .env y dist/ están impl
 6. Usar la marca prerelease mientras no se haya aprobado la promoción a estable.
 7. Descargar los adjuntos publicados y verificar hash, versión, nombre interno y URL.
 
-No reutilices un nombre de versión para cambiar un ejecutable ya publicado. Las correcciones de documentación en la rama no deben mover el tag de RC2.
+Publica un nuevo número de versión si cambia el ejecutable. Mantén las etiquetas de las versiones publicadas en sus commits originales.
 
 ## Canal de actualizaciones
 
-RC2 consulta plugin/channels/preview/ mediante una URL persistente en source-tree-review. Esa rama debe conservarse mientras haya instalaciones que la utilicen. main no debe convertirse implícitamente en el canal estable ni borrarse la rama preview al fusionar una PR.
+El [canal estable](https://github.com/peromingo/rp2040-fan-control/releases/latest/download/rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg) sirve el adjunto de la última versión estable de GitHub. RC2 consulta `plugin/channels/preview/` en `source-tree-review`. Conserva esa rama mientras haya instalaciones que consulten su URL.
 
 Comprobar actualizaciones no inicia ni reinstala el daemon. Instalar una actualización exige detener el servicio y retirar ENABLE mediante el auxiliar. La instalación conserva los ajustes y requiere un arranque explícito posterior.
 
