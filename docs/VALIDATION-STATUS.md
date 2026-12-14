@@ -1,6 +1,6 @@
 # Estado de validación y tareas pendientes
 
-Actualizado el 2026-12-14. La [versión estable **v0.8.1**](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1) quedó publicada y verificada desde Unraid en el equipo de validación con Intel N100. La [prerelease **0.8.0-source-rc7-status-display-r1**](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc7-status-display-r1) se distribuye por descarga directa. La actualización y el arranque automático se probaron en la unidad con RP2040. La instalación limpia, el reinicio deshabilitado y la vuelta a RC3 se probaron en otro entorno Unraid. RC2 continúa publicada como [prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc2) y en el canal preview.
+Actualizado el 2026-12-15. La [versión estable **v0.8.1**](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1) quedó publicada y verificada desde Unraid en el equipo de validación con Intel N100. La [prerelease **0.8.0-source-rc7-status-display-r1**](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc7-status-display-r1) se distribuye por descarga directa. La actualización y el arranque automático se probaron en la unidad con RP2040. La instalación limpia, el reinicio deshabilitado y la vuelta a RC3 se probaron en otro entorno Unraid. RC2 continúa publicada como [prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc2) y en el canal preview.
 
 ## Alcance de la evidencia
 
@@ -265,7 +265,7 @@ La verificación desde Unraid cierra la publicación estable de `v0.8.1`.
 
 ## Identidad serie en Safety + OLED Powerfix
 
-Pruebas del 2026-12-14 en una Radxa X4 con RP2040 integrado, MicroPython 1.29.0 y un host Intel N100 con Unraid 7.4.1. La consulta `?IDENTITY` anuncia la versión de la ampliación, la versión de MicroPython, el protocolo y la capacidad `identity`.
+Pruebas del 2026-12-14 y el 2026-12-15 en una Radxa X4 con RP2040 integrado, MicroPython 1.29.0 y un host Intel N100 con Unraid 7.4.1. La consulta `?IDENTITY` anuncia la versión de la ampliación, la versión de MicroPython, el protocolo y la capacidad `identity`.
 
 | Etapa | Resultado |
 | --- | --- |
@@ -273,7 +273,8 @@ Pruebas del 2026-12-14 en una Radxa X4 con RP2040 integrado, MicroPython 1.29.0 
 | Ensayo en RAM con el array detenido | El RP2040 devolvió 11 respuestas por USB CDC durante una ventana de 22 s, incluida una a los 20,7 s. La OLED siguió mostrando datos. El mantenedor observó la aceleración de ambos ventiladores durante el corte de tramas térmicas y la vuelta a la regulación. Se cotejó el hash de `main.py` antes y después y se verificó la restauración de Safety + OLED Powerfix y de los seis discos. |
 | Instalación permanente del firmware | Se guardó y verificó la copia de Safety + OLED Powerfix. La lectura de vuelta de `main.py` coincidió con el candidato ensayado en RAM. Tras reiniciar el RP2040, se observó su reenumeración USB y respondió a `?IDENTITY` antes de iniciar el daemon. La OLED, la regulación y los seis discos se recuperaron. El array volvió a funcionar. |
 | Candidato de plugin `0.8.1-identity-rc1` | 113 pruebas locales de serie, OLED, WebUI, firmware simulado y empaquetado. El N100 pasó la comprobación de sintaxis PHP y nueve casos del indicador. La actualización conservó la configuración térmica y el puerto serie. Con el array iniciado se verificaron los mismos seis discos, la serie, la OLED y la regulación. La WebUI mostró `0.1.0-identity-rc1 · MicroPython 1.29.0`. Se guardó una copia verificada del PLG estable. |
+| Reinicio de Unraid con `ENABLE`, 2026-12-15 | Se confirmó un nuevo arranque del N100. El PID activo del daemon `0.8.1-identity-rc1` coincidió con el registrado por el gancho `startup` en el tramo nuevo del log. Con el array iniciado se verificaron los mismos seis discos en tres muestras recientes, serie conectada, OLED lista y regulación de ambos ventiladores. La identidad volvió a mostrarse en la WebUI. |
 
 El ensayo físico de corte comprobó la aceleración y la recuperación observadas. Los plazos exactos del watchdog se comprobaron en simulación. El firmware con Identity quedó instalado en ese equipo de pruebas. El PLG de Identity se probó como candidato local y el canal estable sigue publicando v0.8.1.
 
-**Pendiente:** reinicio completo del N100 para comprobar que el daemon del candidato arranca con `ENABLE`, recupera la identidad y funciona con la OLED, ambos ventiladores y los mismos seis discos. Durante la actualización se inició el daemon manualmente. El ACK de las órdenes serie sigue pendiente.
+El ACK de las órdenes serie sigue pendiente.

@@ -86,4 +86,4 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src/unraid \
 El addon pasó [18 comprobaciones en MicroPython 1.29.0 Unix](../../../docs/IDENTITY-MICROPYTHON-VALIDATION.md),
 incluido POLLOUT real de stdout Unix. No se ejecutó el main.py privado completo.
 
-Las pruebas posteriores en la Radxa X4 y la integración en el daemon de pruebas se realizaron con una variante local sobre Safety + OLED Powerfix. Falta comprobar el arranque automático del plugin candidato al reiniciar el host. ACK sigue pendiente.
+Las pruebas posteriores en la Radxa X4 y la integración en el daemon de pruebas se realizaron con una variante local sobre Safety + OLED Powerfix. El plugin candidato arrancó automáticamente con `ENABLE` al reiniciar el N100 y volvió a mostrar la identidad. El ACK queda pendiente.

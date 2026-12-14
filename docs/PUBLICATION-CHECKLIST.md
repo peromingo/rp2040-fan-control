@@ -1,6 +1,6 @@
 # Lista de pruebas y tareas de publicación
 
-Actualizada el 2026-12-14. La [estable v0.8.1](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1) quedó publicada y su canal se verificó desde el N100. RC7-r1 está publicada como prerelease de descarga directa. RC2 sigue en el canal preview. Una casilla completada se limita al alcance indicado; no implica compatibilidad universal ni aprobación de una versión estable. La evidencia y los hashes públicos se resumen en [VALIDATION-STATUS.md](VALIDATION-STATUS.md).
+Actualizada el 2026-12-15. La [estable v0.8.1](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1) quedó publicada y su canal se verificó desde el N100. RC7-r1 está publicada como prerelease de descarga directa. RC2 sigue en el canal preview. Una casilla completada se limita al alcance indicado; no implica compatibilidad universal ni aprobación de una versión estable. La evidencia y los hashes públicos se resumen en [VALIDATION-STATUS.md](VALIDATION-STATUS.md).
 
 ## Implementación y paquete
 
@@ -64,7 +64,7 @@ Publicación de `v0.8.1` cerrada con la comprobación del canal desde el N100. P
 - [x] Validar el firmware con Identity en MicroPython Unix y en RAM en el N100. Comprobar la restauración del firmware de producción tras la prueba en RAM.
 - [x] Verificar la instalación permanente en el RP2040 y la respuesta a `?IDENTITY` tras reiniciar la placa.
 - [x] Verificar el PHP y la WebUI del PLG local `0.8.1-identity-rc1`, con el array iniciado y los mismos seis discos.
-- [ ] Reiniciar el N100 y comprobar el arranque automático del daemon con `ENABLE`, la identidad en la WebUI, la OLED, la regulación y los seis discos.
+- [x] Reiniciar el N100 con `ENABLE`. El gancho de arranque inició el daemon y reaparecieron la identidad en la WebUI, la OLED, la regulación y los mismos seis discos.
 
 [Resultados y alcance de Identity](VALIDATION-STATUS.md#identidad-serie-en-safety--oled-powerfix).
 
