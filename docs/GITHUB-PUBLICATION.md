@@ -39,7 +39,7 @@ Estos resultados no certifican una instalación nueva del sistema operativo ni t
 ## Revisiones que siguen pendientes
 
 - [ ] Revisar el diff completo contra main y la lista de archivos.
-- [ ] Confirmar procedencia, autoría y derechos de publicación de fuentes, módulos recuperados y firmware.
+- [ ] Completar la revisión de procedencia y derechos de los materiales externos. El mantenedor ha declarado la autoría de su código y firmware. Los PLG históricos anteriores a RC7-r1 y el canal preview de RC2 aún contienen el icono anterior, de procedencia por confirmar. El PLG estable incorpora el icono original del proyecto.
 - [ ] Revisar manualmente seguridad y privacidad; la auditoría estructural no sustituye una revisión de secretos o de contenido.
 - [ ] Revisar compatibilidad y dependencias para las plataformas que se vayan a anunciar.
 - [ ] Resolver hallazgos, revisar la PR y decidir su integración.

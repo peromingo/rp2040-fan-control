@@ -129,7 +129,7 @@ La ruta principal de la WebUI procesa los formularios que modifican el estado a 
 
 ## Publicación
 
-Los paquetes de integración auditfix21–24 se conservan como candidatos históricos. El generador actual incorpora al PLG estable el enlace a la última versión publicada en GitHub. [Descargar el PLG del canal estable](https://github.com/peromingo/rp2040-fan-control/releases/latest/download/rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg) y consulta sus [notas de publicación](docs/releases/v0.8.1.md).
+Los paquetes de integración auditfix21–24 se conservan como candidatos históricos. El generador actual incorpora al PLG estable el enlace a la última versión publicada en GitHub. [Descargar el PLG del canal estable](https://github.com/peromingo/rp2040-fan-control/releases/latest/download/rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg) y consulta sus [notas de publicación](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1).
 
 Consulta `docs/SOURCE-PACKAGE-REVIEW.md`, `docs/GITHUB-PUBLICATION.md`, `CONTRIBUTING.md` y `SECURITY.md`. El procedimiento recoge las revisiones de autoría, licencias y seguridad para futuras publicaciones. El firmware se incluye como referencia; generar o instalar el paquete de Unraid no lo graba en el RP2040.
 
