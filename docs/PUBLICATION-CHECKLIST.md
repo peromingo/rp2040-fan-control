@@ -1,6 +1,6 @@
 # Lista de pruebas y tareas de publicación
 
-Actualizada el 2026-12-14. RC7-r1 está publicada como prerelease de descarga directa. RC2 sigue en el canal preview. Una casilla completada se limita al alcance indicado; no implica compatibilidad universal ni aprobación de una versión estable. La evidencia y los hashes públicos se resumen en [VALIDATION-STATUS.md](VALIDATION-STATUS.md).
+Actualizada el 2026-12-14. La [estable v0.8.1](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1) quedó publicada y su canal se verificó desde el N100. RC7-r1 está publicada como prerelease de descarga directa. RC2 sigue en el canal preview. Una casilla completada se limita al alcance indicado; no implica compatibilidad universal ni aprobación de una versión estable. La evidencia y los hashes públicos se resumen en [VALIDATION-STATUS.md](VALIDATION-STATUS.md).
 
 ## Implementación y paquete
 
@@ -43,7 +43,7 @@ Los resultados corresponden a RC7 con el firmware OLED powerfix. El método y lo
 - [x] Documentación de validación y tareas actualizada, con históricos separados del estado actual.
 - [x] Prerelease v0.8.0-source-rc2 publicada con PLG y checksum verificados.
 
-## Revisión y promoción a estable
+## Publicación estable y tareas abiertas
 
 - [x] Registrar la declaración del mantenedor sobre autoría de su código y firmware.
 - [ ] Completar la revisión de procedencia y derechos de materiales externos y conservar sus atribuciones.
@@ -53,9 +53,11 @@ Los resultados corresponden a RC7 con el firmware OLED powerfix. El método y lo
 - [ ] Revisar compatibilidad y dependencias para las plataformas que se anuncien como soportadas.
 - [x] Comprobar el enlace serie y la pérdida parcial y total de fuentes térmicas con RC7 y el firmware instalado.
 - [ ] Revisar la PR y decidir su integración en main.
-- [ ] Definir y verificar la URL del canal estable, su versión y sus notas de publicación.
+- [x] Verificar la actualización al PLG exacto `0.8.1` en el N100, con su SHA-256, la configuración, la serie, la OLED y los seis discos.
+- [x] Publicar `v0.8.1` desde el commit con CI aprobada y adjuntar el PLG y su archivo SHA-256.
+- [x] Comprobar el canal estable con `plugin check` desde Unraid en el N100. El PLG descargado devolvió `0.8.1` y el SHA-256 coincidió. [Resultados](VALIDATION-STATUS.md#publicación-estable-v081)
 
-La comprobación de CI debe repetirse sobre el commit que se vaya a aprobar. Ni la prerelease ni esta lista autorizan por sí mismas una promoción a estable.
+Publicación de `v0.8.1` cerrada con la comprobación del canal desde el N100. Para futuras publicaciones, la CI debe comprobar el commit elegido para el lanzamiento.
 
 ## Seguimiento RC3 (actualizado 2026-11-27)
 
