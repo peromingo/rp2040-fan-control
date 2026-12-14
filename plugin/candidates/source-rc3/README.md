@@ -6,8 +6,8 @@ para actualizar el plugin registrado sin instalar un segundo plugin.
 
 SHA-256 del PLG: `c47776550584061234187ee419c58c4d52353b60d3fb6062e8e325a8ead3d9f2`.
 
-[Descargar PLG](rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg) ·
-[Checksum](rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg.sha256)
+[Descargar PLG](https://raw.githubusercontent.com/peromingo/rp2040-fan-control/source-tree-review/plugin/candidates/source-rc3/rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg) ·
+[Checksum](https://github.com/peromingo/rp2040-fan-control/blob/source-tree-review/plugin/candidates/source-rc3/rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg.sha256)
 
 RC3 restaura el estado inmediatamente anterior cuando falla una instalación, sin
 reutilizar para esa operación la copia histórica de desinstalación. Añade bloqueo

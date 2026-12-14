@@ -129,7 +129,7 @@ La ruta principal de la WebUI procesa los formularios que modifican el estado a 
 
 ## Publicación
 
-Los paquetes de integración auditfix21–24 se conservan como candidatos históricos. El generador actual incorpora al PLG estable el enlace a la última versión publicada en GitHub. [Descargar el PLG del canal estable](https://github.com/peromingo/rp2040-fan-control/releases/latest/download/rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg) y consulta sus [notas de publicación](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1).
+Los PLG históricos y sus SHA-256 se conservan en [el archivo de candidatos de `source-tree-review`](https://github.com/peromingo/rp2040-fan-control/tree/source-tree-review/plugin/candidates). El generador actual incorpora al PLG estable el enlace a la última versión publicada en GitHub. [Descargar el PLG del canal estable](https://github.com/peromingo/rp2040-fan-control/releases/latest/download/rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg) y consulta sus [notas de publicación](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1).
 
 Consulta `docs/SOURCE-PACKAGE-REVIEW.md`, `docs/GITHUB-PUBLICATION.md`, `CONTRIBUTING.md` y `SECURITY.md`. El procedimiento recoge las revisiones de autoría, licencias y seguridad para futuras publicaciones. El firmware se incluye como referencia; generar o instalar el paquete de Unraid no lo graba en el RP2040.
 
@@ -137,9 +137,9 @@ Los archivos antiguos `plugin/rp2040-fan-control.plg.in`, `tools/render_unraid_p
 
 ## Canal de actualizaciones preview
 
-El paquete RC2 revisado también está disponible con los metadatos de comprobación de actualizaciones en `plugin/channels/preview/`. Este es el canal de pruebas. Su `pluginURL` apunta a la propia definición mediante una URL persistente de contenido sin procesar en `source-tree-review`; conserva esa rama mientras las definiciones preview instaladas utilicen esa dirección.
+El paquete RC2 revisado sigue disponible con los metadatos de comprobación de actualizaciones en [el canal preview de `source-tree-review`](https://github.com/peromingo/rp2040-fan-control/tree/source-tree-review/plugin/channels/preview). Este es el canal de pruebas. Su `pluginURL` apunta a la propia definición mediante una URL persistente de contenido sin procesar en `source-tree-review`; conserva esa rama mientras las definiciones preview instaladas utilicen esa dirección.
 
-`tools/prepare_update_manifest.py` exige el SHA-256 exacto del paquete fuente revisado, añade `pluginURL` y normaliza el atributo interno `name` a `rp2040-fan-control` en la etiqueta de apertura PLUGIN. La verificación rechaza cambios en el código ejecutable, los scripts de instalación y desinstalación, la versión, el checksum o el registro de procedencia. CI verifica la generación reproducible del candidato actual y, por separado, compara la definición preview conservada con su paquete fuente RC2. El archivo original de source-rc2 se conserva sin cambios.
+`tools/prepare_update_manifest.py` exige el SHA-256 exacto del paquete fuente revisado, añade `pluginURL` y normaliza el atributo interno `name` a `rp2040-fan-control` en la etiqueta de apertura PLUGIN. La verificación rechaza cambios en el código ejecutable, los scripts de instalación y desinstalación, la versión, el checksum o el registro de procedencia. CI verifica la generación reproducible del candidato actual y, por separado, compara la definición preview con su paquete fuente RC2 desde una revisión fijada del archivo histórico. El archivo original de source-rc2 se conserva sin cambios.
 
 La comprobación de actualizaciones no modifica el daemon en ejecución. Para instalar una actualización ofrecida, sigue siendo necesario detener el servicio y retirar ENABLE mediante el auxiliar; después de instalarla, hay que arrancarlo explícitamente. El instalador rechaza deliberadamente las actualizaciones con el servicio habilitado o en ejecución.
 

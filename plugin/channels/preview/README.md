@@ -5,7 +5,7 @@ This definition contains the reviewed `0.8.0-source-rc2` package with the `plugi
 - Source package SHA-256: `1bfa566f2d378fe25831b87dae5c4753ba095c65cdfe058d007d5cbce935d273`
 - Preview definition SHA-256: `117be7d210f87bb6041089835d142efd8455f7590edb462ace5928c27400bdfa`
 
-Prepare or verify it from the repository root:
+Prepare or verify it from a checkout of [`source-tree-review`](https://github.com/peromingo/rp2040-fan-control/tree/source-tree-review/plugin/channels/preview), which contains the archived RC2 packages:
 
 ```sh
 python3 tools/prepare_update_manifest.py \

@@ -22,7 +22,7 @@ con verificaciones necesarias abiertas. **Pendiente**: falta trabajo o verificac
 | 11 | Añadir histórico gráfico | Mostrar temperaturas, objetivos y comandos de FAN1/FAN2 con límites de memoria y retención; evitar escrituras frecuentes en el USB de arranque. | Pendiente |
 | 12 | Configurar curvas en la WebUI | Exponer parámetros existentes con validación, límites de protección, copia y reversión. Las rampas y la histéresis ya existen. | Pendiente |
 | 13 | Evaluar las temperaturas de Unraid | Comparar discos.ini con SMART, antigüedad, cobertura, standby y latencia; decidir si una solución híbrida mantiene la respuesta térmica necesaria. | Pendiente |
-| 14 | Publicar la versión estable e integrar su código | Verificar el paquete y el canal estable, revisar el diff hacia `main` y ejecutar CI en la rama de integración. | [v0.8.1](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1) publicada. El paquete y el canal estable se verificaron en el N100. Integración en `main` pendiente. |
+| 14 | Publicar la versión estable e integrar su código | Verificar el paquete y el canal estable, revisar el diff hacia `main` y ejecutar CI en la rama de integración. | [v0.8.1](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1) publicada. El paquete y el canal estable se verificaron en el N100. La [PR #2](https://github.com/peromingo/rp2040-fan-control/pull/2) registra la integración en `main`. |
 
 Las notas fechadas anteriores al 2026-12-03 conservan estados históricos; para
 el estado actual, consultar la tabla y el [registro de validación](VALIDATION-STATUS.md).

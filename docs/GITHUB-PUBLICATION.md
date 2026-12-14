@@ -39,7 +39,7 @@ Estos resultados no certifican una instalación nueva del sistema operativo ni t
 ## Revisiones que siguen pendientes
 
 - [ ] Revisar el diff completo contra main y la lista de archivos.
-- [ ] Completar la revisión de procedencia y derechos de los materiales externos. El mantenedor ha declarado la autoría de su código y firmware. Los PLG históricos anteriores a RC7-r1 y el canal preview de RC2 aún contienen el icono anterior, de procedencia por confirmar. El PLG estable incorpora el icono original del proyecto.
+- [ ] Completar la revisión de procedencia y derechos de los materiales externos. El mantenedor ha declarado la autoría de su código y firmware. El PLG estable incorpora el icono original del proyecto. Los PLG históricos con el icono anterior, de procedencia por confirmar, se conservan en el archivo de `source-tree-review`.
 - [ ] Revisar manualmente seguridad y privacidad; la auditoría estructural no sustituye una revisión de secretos o de contenido.
 - [ ] Revisar compatibilidad y dependencias para las plataformas que se vayan a anunciar.
 - [ ] Resolver hallazgos, revisar la PR y decidir su integración.
@@ -60,7 +60,7 @@ Publica un nuevo número de versión si cambia el ejecutable. Mantén las etique
 
 ## Canal de actualizaciones
 
-El [canal estable](https://github.com/peromingo/rp2040-fan-control/releases/latest/download/rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg) sirve el adjunto de la última versión estable de GitHub. RC2 consulta `plugin/channels/preview/` en `source-tree-review`. Conserva esa rama mientras haya instalaciones que consulten su URL.
+El [canal estable](https://github.com/peromingo/rp2040-fan-control/releases/latest/download/rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg) sirve el adjunto de la última versión estable de GitHub. RC2 consulta [su canal preview](https://github.com/peromingo/rp2040-fan-control/tree/source-tree-review/plugin/channels/preview) en `source-tree-review`, donde también se conservan [los PLG históricos y sus SHA-256](https://github.com/peromingo/rp2040-fan-control/tree/source-tree-review/plugin/candidates). La CI verifica RC2 con los archivos de una revisión fijada de esa rama. Conserva la rama mientras haya instalaciones que consulten su URL.
 
 Comprobar actualizaciones no inicia ni reinstala el daemon. Instalar una actualización exige detener el servicio y retirar ENABLE mediante el auxiliar. La instalación conserva los ajustes y requiere un arranque explícito posterior.
 
