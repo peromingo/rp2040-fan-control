@@ -1,4 +1,5 @@
 """Build correspondence and tamper rejection without any hardware access."""
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -15,11 +16,27 @@ class SourcePackageTests(unittest.TestCase):
             self.assertEqual(first.read_bytes(), second.read_bytes())
             self.assertGreater(verify(first, WHEEL), 0)
 
-    def test_committed_review_package_and_checksum_match_sources(self):
-        path = ROOT / 'plugin/candidates' / source_version().split('-', 1)[1] / PLG_NAME
-        self.assertGreater(verify(path, WHEEL), 0)
-        expected = Path(str(path) + '.sha256').read_text().split()[0]
-        self.assertEqual(digest(path.read_bytes()), expected)
+    def test_current_package_matches_recorded_checksum(self):
+        version = source_version()
+        _, separator, candidate = version.partition('-')
+        if separator:
+            path = ROOT / 'plugin/candidates' / candidate / PLG_NAME
+            self.assertGreater(verify(path, WHEEL), 0)
+            expected = Path(str(path) + '.sha256').read_text().split()[0]
+            self.assertEqual(digest(path.read_bytes()), expected)
+        else:
+            from tools.build_integration_plg import UPDATE_URL
+
+            path = ROOT / 'plugin/channels/stable/manifest.json'
+            stable = json.loads(path.read_text())
+            plg, _ = render_plg(payload_bytes(collect_files(WHEEL)))
+            self.assertEqual(stable['version'], version)
+            self.assertEqual(stable['filename'], PLG_NAME)
+            self.assertEqual(stable['plugin_url'], UPDATE_URL)
+            self.assertEqual(stable['plg_sha256'], digest(plg))
+            # Unraid compares plugin versions with strcmp, so a plain 0.8.0
+            # orders below its already installed 0.8.0-source-* builds.
+            self.assertGreater(version, '0.8.0-source-rc7-status-display-r2')
 
     def test_settings_entry_links_to_packaged_png(self):
         from tools.build_integration_plg import WEB
@@ -76,8 +93,9 @@ class SourcePackageTests(unittest.TestCase):
 
     def test_plugin_identity_and_update_url_are_built_in(self):
         import xml.etree.ElementTree as ET
-        from tools.prepare_update_manifest import PLUGIN_ID, PREVIEW_URL
+        from tools.prepare_update_manifest import PLUGIN_ID, PLG_NAME
         data, _ = render_plg(payload_bytes(collect_files(WHEEL)))
         metadata = ET.fromstring(data).attrib
         self.assertEqual(metadata['name'], PLUGIN_ID)
-        self.assertEqual(metadata['pluginURL'], PREVIEW_URL)
+        self.assertEqual(metadata['pluginURL'],
+                         'https://github.com/peromingo/rp2040-fan-control/releases/latest/download/' + PLG_NAME)

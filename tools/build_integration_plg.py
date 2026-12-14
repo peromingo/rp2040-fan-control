@@ -20,6 +20,8 @@ WHEEL_SHA256 = 'c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0
 WHEEL_URL = 'https://files.pythonhosted.org/packages/07/bc/587a445451b253b285629263eb51c2d8e9bcea4fc97826266d186f96f558/' + WHEEL_NAME
 # Preserve the existing registered basename for upgrades of integration candidates.
 PLG_NAME = 'rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg'
+UPDATE_URL = ('https://github.com/peromingo/rp2040-fan-control/releases/latest/download/'
+              + PLG_NAME)
 APP = 'usr/local/share/rp2040-fan-control/app/'
 WEB = 'usr/local/emhttp/plugins/rp2040-fan-control/'
 MANIFEST = APP + 'build-manifest.json'
@@ -126,8 +128,8 @@ def render_plg(payload, root=ROOT):
             raise ValueError('Unresolved installer placeholder')
         blocks.append(block)
     text = ('<?xml version="1.0"?>\n'
-            '<PLUGIN name="rp2040-fan-control" author="peromingo" version="' + version + '" launch="Settings/RP2040FanControl" pluginURL="https://raw.githubusercontent.com/peromingo/rp2040-fan-control/source-tree-review/plugin/channels/preview/rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg">\n'
-            '<CHANGES>\nSource-built review candidate: JSON and serial configuration, live WebUI, protected instance locking, persistent Python selection, opt-in startup restoration, per-install rollback snapshots and bundled MIT/BSD licenses. Thermal packets retain write-only status; capable firmware confirms optional OLED operations.\n</CHANGES>\n'
+            '<PLUGIN name="rp2040-fan-control" author="peromingo" version="' + version + '" launch="Settings/RP2040FanControl" pluginURL="' + UPDATE_URL + '">\n'
+            '<CHANGES>\nPersistent FAN1/FAN2 temperature sources and serial selection, live WebUI with OLED controls and preview, opt-in startup and transactional installation. OLED commands require compatible firmware.\n</CHANGES>\n'
             '<FILE Run="/bin/bash"><INLINE><![CDATA[' + blocks[0] + ']]></INLINE></FILE>\n'
             '<FILE Run="/bin/bash" Method="remove"><INLINE><![CDATA[' + blocks[1] + ']]></INLINE></FILE>\n</PLUGIN>\n')
     return text.encode(), blocks
