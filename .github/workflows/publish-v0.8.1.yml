@@ -1,0 +1,74 @@
+name: Publish reviewed v0.8.1
+on:
+  push:
+    branches: ['release/v0.8.1-publish']
+permissions:
+  contents: read
+concurrency:
+  group: release-v0.8.1
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'peromingo/rp2040-fan-control'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    env:
+      TAG: v0.8.1
+      REVIEWED: fe439d404e281cc433306b85f16df548365353ee
+      PLG: rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg
+      EXPECTED: f723c6421821a143345edef8c99fabfa02b10a8505048bb946c83edb08f08d71
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: publication
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: fe439d404e281cc433306b85f16df548365353ee
+          path: reviewed
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Rebuild the exact package verified on Unraid
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C reviewed rev-parse HEAD)" = "$REVIEWED"
+          python -m pip download --only-binary=:all: --no-deps --dest "$RUNNER_TEMP/rp2040-deps" pyserial==3.5
+          python reviewed/tools/build_integration_plg.py "$RUNNER_TEMP/release" --wheel "$RUNNER_TEMP/rp2040-deps/pyserial-3.5-py2.py3-none-any.whl"
+          cd "$RUNNER_TEMP/release"
+          printf '%s  %s\n' "$EXPECTED" "$PLG" | sha256sum -c -
+          sha256sum -c "$PLG.sha256"
+      - name: Publish the verified assets and check the stable URL
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/49256324631" --jq '.head_sha + ":" + .conclusion')" = "$REVIEWED:success"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
+             gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo 'The release or tag already exists; refusing to overwrite it.' >&2
+            exit 1
+          fi
+          cd "$RUNNER_TEMP/release"
+          gh release create "$TAG" "$PLG" "$PLG.sha256" --repo "$GITHUB_REPOSITORY" \
+            --target "$REVIEWED" --draft --title 'RP2040 Fan Control 0.8.1' \
+            --notes-file "$GITHUB_WORKSPACE/publication/docs/releases/v0.8.1.md"
+          mkdir downloaded
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir downloaded --pattern "$PLG" --pattern "$PLG.sha256"
+          cmp "$PLG" "downloaded/$PLG"
+          cmp "$PLG.sha256" "downloaded/$PLG.sha256"
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha)" = "$REVIEWED"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$TAG"
+          for asset in "$PLG" "$PLG.sha256"; do
+            curl -fLSs --retry 5 --retry-all-errors --retry-delay 4 --max-time 30 \
+              "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/$asset" -o "downloaded/stable-$asset"
+            cmp "$asset" "downloaded/stable-$asset"
+          done
+          echo "Stable channel verified: $TAG $EXPECTED"
