@@ -1,6 +1,6 @@
 # Orden de trabajo y seguimiento
 
-Actualizado el 2026-12-15. Esta tabla conserva la numeración acordada para poder
+Actualizado el 2026-12-16. Esta tabla conserva la numeración acordada para poder
 referenciar cada paso. Un estado completado se limita a su criterio y evidencia;
 no equivale a aprobación de una versión estable.
 
@@ -19,7 +19,7 @@ con verificaciones necesarias abiertas. **Pendiente**: falta trabajo o verificac
 | 8 | Añadir confirmación serie e identidad | Consultar la versión y capacidades del firmware. Diseñar y comprobar el ACK de órdenes en un incremento posterior. | Identidad validada en MicroPython, en RAM, tras reiniciar la placa y en la WebUI del N100. El arranque automático del daemon con `ENABLE` se verificó tras reiniciar Unraid. El ACK de órdenes queda pendiente. [Resultados](VALIDATION-STATUS.md#identidad-serie-en-safety--oled-powerfix). |
 | 9 | Comprobar la pérdida de enlace serie y de fuentes térmicas | Corte lógico de la interfaz del RP2040 integrado y simulación de pérdida parcial y total de fuentes de FAN1. Comprobar la recuperación del enlace y la vuelta a la regulación. | Corte serie validado con ambos firmwares. Pérdida parcial y total comprobada también con el firmware integrado y RC7-r2. [Resultados](VALIDATION-STATUS.md#rc7-r2-con-el-firmware-integrado). |
 | 10 | Definir la política de sensores perdidos | Distinguir standby, lectura antigua, sensor ausente y disco activo sin temperatura. Simular alternativas antes de cambiar la política actual de fuentes válidas restantes. | Pendiente |
-| 11 | Añadir histórico gráfico | Mostrar temperaturas, objetivos y comandos de FAN1/FAN2 con límites de memoria y retención; evitar escrituras frecuentes en el USB de arranque. | Pendiente |
+| 11 | Añadir histórico gráfico | Mostrar temperaturas, objetivos y comandos de FAN1/FAN2 con límites de memoria y retención. | Candidato local verificado en el N100. Vistas de 1 h, 6 h y 24 h, cadencia de 30 s y retirada de muestras al alcanzar el límite en RAM. [Resultados](VALIDATION-STATUS.md#histórico-gráfico-de-la-webui). |
 | 12 | Configurar curvas en la WebUI | Exponer parámetros existentes con validación, límites de protección, copia y reversión. Las rampas y la histéresis ya existen. | Pendiente |
 | 13 | Evaluar las temperaturas de Unraid | Comparar discos.ini con SMART, antigüedad, cobertura, standby y latencia; decidir si una solución híbrida mantiene la respuesta térmica necesaria. | Pendiente |
 | 14 | Publicar la versión estable e integrar su código | Verificar el paquete y el canal estable, revisar el diff hacia `main` y ejecutar CI en la rama de integración. | [v0.8.1](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1) publicada. El paquete y el canal estable se verificaron en el N100. La [PR #2](https://github.com/peromingo/rp2040-fan-control/pull/2) registra la integración en `main`. |
@@ -94,7 +94,7 @@ con el botón físico. El paso 5 sigue en curso por la restauración escrita pen
 | 5.7 | Esperar recuperación de almacenamiento | Herramienta preparada con 24 pruebas simuladas; espera por identidad persistente, STOPPED y daemon reciente. Captura y espera reales comprobadas en el primer ensayo OLED en RAM; integración general y otros escenarios pendientes. |
 | 5.8 | Recuperación aislada de OLED | oled-recovery-rc1 con 26 pruebas CPython y 16 checks MicroPython Unix simulados. Completadas recuperación manual y automática ante excepción I2C simulada, conservación de apagado, instalación permanente y arranque desde main.py tras reinicio MCU. Observación prolongada y fallos eléctricos reales pendientes. |
 | 5.9 | Controles OLED en el plugin | Completado en una unidad. Powerfix corrige el apagado y pasa las cuatro acciones con RC4 en RAM y después del arranque persistente. Se recuperaron los seis discos. Ver [evidencia](../firmware/candidates/oled-powerfix-rc1/README.md). |
-| 5.10 | Gráficos y animaciones OLED | Propuesta pendiente: resumen con barras, histórico acotado en RAM e indicador de datos nuevos; animaciones opcionales después de medir carga. Separado del histórico WebUI y del ensayo de órdenes; ver [propuesta](OLED-VISUALS.md). |
+| 5.10 | Gráficos OLED | Resumen, barras PWM y nombres grandes en páginas individuales. Legibilidad y controles verificados en RAM. Instalación permanente y array iniciado con los mismos seis discos en el N100. Histórico y animaciones de la OLED siguen como propuestas. [Resultados](VALIDATION-STATUS.md#oled-gráfica-con-nombres-grandes-en-el-n100). |
 
 Estos resultados no instalan el candidato safety ni habilitan WDT de hardware.
 La revisión física de placa y las garantías eléctricas de reset/SATA siguen sin
