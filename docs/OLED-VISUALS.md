@@ -1,15 +1,18 @@
-# Mejoras visuales de la OLED: propuesta pendiente
+# Mejoras visuales de la OLED
 
-Revisado: 2026-12-10. El roadmap contenía histórico gráfico para la WebUI, pero no
-una tarea específica para gráficos o animaciones en la OLED. Esta propuesta recoge
-la petición del mantenedor. **No hay gráficos nuevos ni animaciones implementados.**
-No forma parte del ensayo de recuperación/encendido/apagado oled-controls-rc1.
+Revisado el 2026-12-16. Se validó en el N100 un resumen con temperatura de CPU y
+modo de ventilación, barras de PWM, cuatro páginas de discos con DejaVu Sans Mono
+Bold y una pantalla de alerta. Los nombres de los discos se dibujan a 16 píxeles,
+con la temperatura o el estado en la segunda línea. La legibilidad y las cuatro
+operaciones de pantalla se comprobaron en RAM. Tras la instalación permanente y
+el arranque del array, se verificaron la actualización de las páginas y los seis
+discos. [Resultados del N100](VALIDATION-STATUS.md#oled-gráfica-con-nombres-grandes-en-el-n100).
 
 ## Orden propuesto para el panel 128×32
 
 | Orden | Mejora | Qué mostraría | Estado |
 | --- | --- | --- | --- |
-| 1 | Página resumen con barras | FAN1/FAN2: temperatura usada y porcentaje de comando PWM, con barras simples. | Pendiente después de los controles OLED. |
+| 1 | Resumen, barras y discos | Temperatura de CPU y modo, órdenes de PWM de FAN1/FAN2 y cuatro páginas individuales de discos. | Validado en el N100 el 2026-12-16. |
 | 2 | Histórico pequeño | Temperaturas de ambos grupos con muestras limitadas en RAM, por ejemplo 64 puntos cada 10 s, unos diez minutos. | Propuesta; verificar memoria y forma de transmitir datos antes de implementar. |
 | 3 | Indicador discreto de actualización | Un cambio breve cuando llega una trama térmica válida nueva; se congela o muestra aviso si los datos caducan. | Propuesta; no debe aparentar salud solo porque el bucle sigue vivo. |
 | 4 | Transiciones/animaciones opcionales | Transición corta entre páginas o indicador de actividad, desactivable. | Menor prioridad; evaluar legibilidad y coste en placa. |
@@ -32,9 +35,9 @@ no extraer números de textos arbitrarios de páginas ni inventar muestras perdi
   tocar PWM, SATA ni renovar el watchdog por una animación.
 - Medir latencia del bucle/serie y memoria libre con el firmware completo antes de
   fijar límites definitivos. Una escritura I2C nativa no es preemptible por Python.
-- No combinar cambios de representación con la prueba actual de controles: primero
-  comprobar órdenes reales, aislamiento y recuperación; después un candidato visual
-  independiente que permita comparar y volver a texto.
+- El candidato visual se ensayó en RAM con las cuatro operaciones de OLED antes
+  de la instalación permanente. El ensayo verificó la restauración de Identity
+  antes de pasar a la instalación.
 
 La [recuperación OLED](OLED-RECOVERY.md), los [controles](OLED-CONTROLS.md) y el
 [histórico de WebUI](ROADMAP.md) tienen criterios de prueba distintos. No se dan
