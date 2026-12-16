@@ -1,6 +1,6 @@
 # Estado de validación y tareas pendientes
 
-Actualizado el 2026-12-14. La [versión estable **v0.8.1**](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1) quedó publicada y verificada desde Unraid en el equipo de validación con Intel N100. La [prerelease **0.8.0-source-rc7-status-display-r1**](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc7-status-display-r1) se distribuye por descarga directa. La actualización y el arranque automático se probaron en la unidad con RP2040. La instalación limpia, el reinicio deshabilitado y la vuelta a RC3 se probaron en otro entorno Unraid. RC2 continúa publicada como [prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc2) y en el canal preview.
+Actualizado el 2026-12-16. La [versión estable **v0.8.1**](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1) quedó publicada y verificada desde Unraid en el equipo de validación con Intel N100. La [prerelease **0.8.0-source-rc7-status-display-r1**](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc7-status-display-r1) se distribuye por descarga directa. La actualización y el arranque automático se probaron en la unidad con RP2040. La instalación limpia, el reinicio deshabilitado y la vuelta a RC3 se probaron en otro entorno Unraid. RC2 continúa publicada como [prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc2) y en el canal preview.
 
 ## Alcance de la evidencia
 
@@ -34,7 +34,7 @@ La unidad con hardware comenzó la validación del candidato OLED el 2026-12-10.
 La [evidencia inicial](OLED-RECOVERY.md) y la [comprobación posterior de RC4 con la
 corrección de apagado](../firmware/candidates/oled-powerfix-rc1/README.md) separan
 los resultados. Los candidatos
-las pruebas posteriores del firmware con protecciones safety están en el apartado de integración con OLED Powerfix. El candidato identity sigue pendiente de validación en placa. La instalación limpia comprobada corresponde a RC2, no se atribuye automáticamente a RC3. El orden de trabajo está en [ROADMAP.md](ROADMAP.md).
+las pruebas posteriores del firmware con protecciones safety están en el apartado de integración con OLED Powerfix. La [variante de Identity sobre Safety + OLED Powerfix](#identidad-serie-en-safety--oled-powerfix) se ha validado en placa. La instalación limpia comprobada corresponde a RC2, no se atribuye automáticamente a RC3. El orden de trabajo está en [ROADMAP.md](ROADMAP.md).
 
 ## Comprobaciones automáticas de RC2 (histórico)
 
@@ -91,7 +91,7 @@ El corte actuó sobre el enlace Linux con el RP2040 encendido. Los ensayos térm
 - [x] Confirmar la versión `0.8.1` y el SHA-256 del PLG instalado y descargado desde el canal estable en el N100.
 - [ ] Completar la revisión final del diff, materiales de terceros y privacidad.
 - [ ] Completar la revisión de compatibilidad y de dependencias para las plataformas que se anuncien como soportadas.
-- [ ] Revisar la PR y decidir la integración en main; la actualización de documentación no constituye una aprobación de merge.
+- [x] Integrar el commit de v0.8.1 y su validación en main. [PR #2](https://github.com/peromingo/rp2040-fan-control/pull/2).
 - [x] Publicar la versión `v0.8.1` con sus notas, el PLG y el archivo de checksum. Verificar el canal estable desde el N100.
 
 La limpieza de candidatos y borradores antiguos es opcional. Debe conservar las referencias necesarias para reproducir o revisar las pruebas. Mientras los plugins instalados utilicen el canal preview, la rama source-tree-review debe seguir disponible.
@@ -262,3 +262,42 @@ Durante los ensayos se mantuvo el enlace serie. Las pérdidas se simularon con u
 | 2026-12-14 | Comprobación del canal estable desde Unraid en el N100 | `plugin check` descargó el PLG y devolvió `0.8.1`. `sha256sum -c` devolvió `OK` con el SHA-256 de referencia. |
 
 La verificación desde Unraid cierra la publicación estable de `v0.8.1`.
+
+## Identidad serie en Safety + OLED Powerfix
+
+Pruebas del 2026-12-14 y el 2026-12-15 en una Radxa X4 con RP2040 integrado, MicroPython 1.29.0 y un host Intel N100 con Unraid 7.4.1. La consulta `?IDENTITY` anuncia la versión de la ampliación, la versión de MicroPython, el protocolo y la capacidad `identity`.
+
+| Etapa | Resultado |
+| --- | --- |
+| Programa completo en MicroPython Unix | 11 escenarios con serie, PWM, GPIO e I²C simulados. La consulta dejó intactos el PWM y el estado de la OLED. El watchdog conservó la gracia de arranque de 15 s y el plazo de 10 s sin trama térmica; una trama válida recuperó la regulación. Un error de escritura desactivó la consulta y el tráfico térmico y OLED siguió funcionando. |
+| Ensayo en RAM con el array detenido | El RP2040 devolvió 11 respuestas por USB CDC durante una ventana de 22 s, incluida una a los 20,7 s. La OLED siguió mostrando datos. El mantenedor observó la aceleración de ambos ventiladores durante el corte de tramas térmicas y la vuelta a la regulación. Se cotejó el hash de `main.py` antes y después y se verificó la restauración de Safety + OLED Powerfix y de los seis discos. |
+| Instalación permanente del firmware | Se guardó y verificó la copia de Safety + OLED Powerfix. La lectura de vuelta de `main.py` coincidió con el candidato ensayado en RAM. Tras reiniciar el RP2040, se observó su reenumeración USB y respondió a `?IDENTITY` antes de iniciar el daemon. La OLED, la regulación y los seis discos se recuperaron. El array volvió a funcionar. |
+| Candidato de plugin `0.8.1-identity-rc1` | 113 pruebas locales de serie, OLED, WebUI, firmware simulado y empaquetado. El N100 pasó la comprobación de sintaxis PHP y nueve casos del indicador. La actualización conservó la configuración térmica y el puerto serie. Con el array iniciado se verificaron los mismos seis discos, la serie, la OLED y la regulación. La WebUI mostró `0.1.0-identity-rc1 · MicroPython 1.29.0`. Se guardó una copia verificada del PLG estable. |
+| Reinicio de Unraid con `ENABLE`, 2026-12-15 | Se confirmó un nuevo arranque del N100. El PID activo del daemon `0.8.1-identity-rc1` coincidió con el registrado por el gancho `startup` en el tramo nuevo del log. Con el array iniciado se verificaron los mismos seis discos en tres muestras recientes, serie conectada, OLED lista y regulación de ambos ventiladores. La identidad volvió a mostrarse en la WebUI. |
+
+El ensayo físico de corte comprobó la aceleración y la recuperación observadas. Los plazos exactos del watchdog se comprobaron en simulación. El firmware con Identity quedó instalado en ese equipo de pruebas. El PLG de Identity se probó como candidato local y el canal estable sigue publicando v0.8.1.
+
+El ACK de las órdenes serie sigue pendiente.
+
+## Histórico gráfico de la WebUI
+
+Validación local del candidato `0.8.1-rc1-history` en el N100 con Unraid 7.4.1.
+
+| Prueba | Resultado |
+| --- | --- |
+| Instalación y muestreo | Se verificó el PLG, la sintaxis PHP y la carga del gráfico. La serie, Identity, la OLED y la regulación funcionaron con los mismos seis discos. La cadencia observada fue de 30 s por muestra. |
+| Ventana móvil de 24 h, 2026-12-16 | Dos tomas de la misma sesión, separadas por 60 s, tenían 2880 muestras ordenadas y 87,3 KiB. Entraron dos muestras y se retiraron dos. La cobertura fue de 23 h 59 min 30 s en la segunda toma. El archivo estaba en `/run` sobre `tmpfs`. |
+| Vistas 1 h, 6 h y 24 h | Ambas gráficas cambiaron de tramo con la selección. En la vista de 6 h apareció una muestra nueva y se mantuvo el intervalo elegido. |
+
+## OLED gráfica con nombres grandes en el N100
+
+Validación de la variante OLED del firmware con Identity en la Radxa X4, MicroPython 1.29.0 y Unraid 7.4.1 el 2026-12-16.
+
+| Prueba | Resultado |
+| --- | --- |
+| Legibilidad en la OLED física | El mantenedor confirmó que DejaVu Sans Mono Bold facilitaba la lectura de la temperatura de CPU y los porcentajes de PWM. Con una página por disco y los nombres a 16 píxeles, se leyeron mejor los cuatro nombres que transmite el protocolo actual. |
+| Controles y retorno tras el ensayo en RAM | Apagar, recuperar apagada, encender y recuperar encendida funcionaron en la OLED física. El `main.py` leído después coincidió por SHA-256 con la copia original de Identity y volvieron los mismos seis discos. |
+| Instalación permanente y arranque de la RP2040 | Se guardó y verificó una copia de Identity y del histórico. El `main.py` instalado coincidió con el candidato ensayado en RAM. La reenumeración USB confirmó el reinicio de la placa. |
+| Comprobación tras el arranque y puesta en servicio | La comprobación de `STOPPED` del instalador interrumpió el procedimiento justo después de volver el USB. Con el array confirmado como detenido, se inició el daemon y se verificaron Identity, la OLED y PWM del 35 % y 33 % en sus respectivos objetivos. Los mismos seis discos aparecieron en tres muestras consecutivas. Después se inició el array. El mantenedor confirmó los seis discos y las páginas físicas con nombres grandes y datos actualizados. |
+
+Los cuatro nombres que recorre la OLED corresponden a las ranuras de pantalla del protocolo. El inventario de seis discos se comprobó en Unraid. El ensayo corresponde al N100 y al candidato local de firmware.

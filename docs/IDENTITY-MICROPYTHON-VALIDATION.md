@@ -43,8 +43,4 @@ completo, GPIO, PWM, OLED, botones, SATA ni el main.py completo generado.** La
 respuesta no es ACK de una orden térmica y no mide RPM. Una llamada nativa de
 escritura todavía puede bloquear; no se garantiza un tiempo máximo en placa.
 
-Siguiente gate: usar la [espera de almacenamiento](STORAGE-READINESS.md) en una
-sesión de mantenimiento validada y preparar una prueba controlada del candidato
-en la placa, con recuperación ya comprobada, array detenido y refrigeración
-externa. No hay comandos de instalación en este registro y el N100 sigue con
-su firmware anterior.
+La [validación posterior de la variante Safety + OLED Powerfix](VALIDATION-STATUS.md#identidad-serie-en-safety--oled-powerfix) recoge el ensayo en RAM, la instalación en la placa y la integración con la WebUI. Los resultados de arriba corresponden al ensayo aislado inicial.

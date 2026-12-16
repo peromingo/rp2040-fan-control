@@ -1,6 +1,6 @@
 # Lista de pruebas y tareas de publicación
 
-Actualizada el 2026-12-14. La [estable v0.8.1](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1) quedó publicada y su canal se verificó desde el N100. RC7-r1 está publicada como prerelease de descarga directa. RC2 sigue en el canal preview. Una casilla completada se limita al alcance indicado; no implica compatibilidad universal ni aprobación de una versión estable. La evidencia y los hashes públicos se resumen en [VALIDATION-STATUS.md](VALIDATION-STATUS.md).
+Actualizada el 2026-12-15. La [estable v0.8.1](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1) quedó publicada y su canal se verificó desde el N100. RC7-r1 está publicada como prerelease de descarga directa. RC2 sigue en el canal preview. Una casilla completada se limita al alcance indicado; no implica compatibilidad universal ni aprobación de una versión estable. La evidencia y los hashes públicos se resumen en [VALIDATION-STATUS.md](VALIDATION-STATUS.md).
 
 ## Implementación y paquete
 
@@ -52,12 +52,21 @@ Los resultados corresponden a RC7 con el firmware OLED powerfix. El método y lo
 - [ ] Revisar manualmente seguridad, privacidad y archivos comprometidos, además de la auditoría automática.
 - [ ] Revisar compatibilidad y dependencias para las plataformas que se anuncien como soportadas.
 - [x] Comprobar el enlace serie y la pérdida parcial y total de fuentes térmicas con RC7 y el firmware instalado.
-- [ ] Revisar la PR y decidir su integración en main.
+- [x] Integrar v0.8.1 y la validación del N100 en main. [PR #2](https://github.com/peromingo/rp2040-fan-control/pull/2).
 - [x] Verificar la actualización al PLG exacto `0.8.1` en el N100, con su SHA-256, la configuración, la serie, la OLED y los seis discos.
 - [x] Publicar `v0.8.1` desde el commit con CI aprobada y adjuntar el PLG y su archivo SHA-256.
 - [x] Comprobar el canal estable con `plugin check` desde Unraid en el N100. El PLG descargado devolvió `0.8.1` y el SHA-256 coincidió. [Resultados](VALIDATION-STATUS.md#publicación-estable-v081)
 
 Publicación de `v0.8.1` cerrada con la comprobación del canal desde el N100. Para futuras publicaciones, la CI debe comprobar el commit elegido para el lanzamiento.
+
+## Candidato de Identity
+
+- [x] Validar el firmware con Identity en MicroPython Unix y en RAM en el N100. Comprobar la restauración del firmware de producción tras la prueba en RAM.
+- [x] Verificar la instalación permanente en el RP2040 y la respuesta a `?IDENTITY` tras reiniciar la placa.
+- [x] Verificar el PHP y la WebUI del PLG local `0.8.1-identity-rc1`, con el array iniciado y los mismos seis discos.
+- [x] Reiniciar el N100 con `ENABLE`. El gancho de arranque inició el daemon y reaparecieron la identidad en la WebUI, la OLED, la regulación y los mismos seis discos.
+
+[Resultados y alcance de Identity](VALIDATION-STATUS.md#identidad-serie-en-safety--oled-powerfix).
 
 ## Seguimiento RC3 (actualizado 2026-11-27)
 
