@@ -86,8 +86,10 @@ El firmware recibe las tramas por `sys.stdin.buffer` y envía las solicitudes de
 
 El selector guarda la elección en `/boot/config/plugins/rp2040-fan-control/serial_port.conf`. En automático se exige un único candidato compatible: primero se buscan rutas `by-id` hacia un `ttyACM` y después dispositivos `ttyACM` directos. Si hay varios candidatos, hay que elegir uno explícitamente. La WebUI no ofrece los puertos `ttyS`.
 
-## Candidato de integración 0.8.2-rc1
+## Candidato de integración para v0.8.2
 
+El PLG usa la versión interna `0.8.1-rc4-integration` para quedar entre el
+candidato OLED ya instalado y `0.8.2` en la comparación de versiones de Unraid.
 El candidato reúne la identidad USB del RP2040, el histórico de temperaturas y
 PWM de 1, 6 y 24 horas y la selección de discos y páginas en la OLED. El
 histórico toma una muestra cada 30 segundos y empieza una sesión nueva al

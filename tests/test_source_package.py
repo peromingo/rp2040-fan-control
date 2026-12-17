@@ -19,7 +19,20 @@ class SourcePackageTests(unittest.TestCase):
     def test_current_package_matches_recorded_checksum(self):
         version = source_version()
         _, separator, candidate = version.partition('-')
-        if separator:
+        manifest = ROOT / 'plugin/candidates' / version / 'manifest.json'
+        if separator and manifest.is_file():
+            release_candidate = json.loads(manifest.read_text())
+            if version == '0.8.1-rc4-integration':
+                self.assertLess('0.8.1-rc3-oled-selection', version)
+                self.assertLess(version, '0.8.2')
+            plg, _ = render_plg(payload_bytes(collect_files(WHEEL)))
+            self.assertEqual(release_candidate, {
+                'schema_version': 1,
+                'version': version,
+                'filename': PLG_NAME,
+                'plg_sha256': digest(plg),
+            })
+        elif separator:
             path = ROOT / 'plugin/candidates' / candidate / PLG_NAME
             self.assertGreater(verify(path, WHEEL), 0)
             expected = Path(str(path) + '.sha256').read_text().split()[0]

@@ -2,9 +2,11 @@
 import ast
 import hashlib
 from pathlib import Path
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+from fan_control.oled_display import packet_preferences
 from test_firmware_safety_candidate import Simulation
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,11 +62,18 @@ class FirmwareSafetyRC2Tests(unittest.TestCase):
         self.assertEqual(app.pages[4:], remaining_pages)
         self.assertEqual(app.mode, 'TURBO')
 
-    def test_real_rc3_packet_builder_modes_and_alerts_are_compatible(self):
+    def test_real_packet_builder_modes_and_alerts_are_compatible_with_selected_pages(self):
         path = ROOT / 'src/unraid/rp2040_fan_control_webui_dev.py'
         fn = next(n for n in ast.parse(path.read_text()).body
                   if isinstance(n, ast.FunctionDef) and n.name == 'build_packet')
+        preferences = {
+            'schema_version': 1,
+            'pages': ['summary', 'ventilation', 'disks'],
+            'disks': [{'model': 'MODEL_D', 'serial': 'FIXTURE_D'}],
+        }
         fixture = {
+            'OLED_DISPLAY': SimpleNamespace(current=lambda: preferences),
+            'packet_preferences': packet_preferences,
             'FAN1_DISKS': {('MODEL_A', 'FIXTURE_A'), ('MODEL_B', 'FIXTURE_B')},
             'FAN2_DISKS': {('MODEL_C', 'FIXTURE_C'), ('MODEL_D', 'FIXTURE_D')},
             'FAN1_USE_CPU': True, 'FAN2_USE_CPU': False,
@@ -88,6 +97,9 @@ class FirmwareSafetyRC2Tests(unittest.TestCase):
                     self.assertEqual(parsed['fans'], (35, 40))
                     self.assertEqual(parsed['mode'], mode)
                     self.assertEqual(len(parsed['pages']), 8)
+                    self.assertEqual(parsed['pages'][0][0], 'UNRAID SYSTEM 0B')
+                    self.assertEqual(parsed['pages'][2][0], 'HDD 1/4 F2')
+                    self.assertEqual(parsed['pages'][3][1], 'NO CONFIGURADO')
 
     def test_maximum_display_fields_and_alert_fit_512_byte_limit(self):
         pages = '#'.join(['|'.join(['X' * 16] * 3)] * 8)
