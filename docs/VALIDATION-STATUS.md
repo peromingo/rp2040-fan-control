@@ -315,6 +315,17 @@ Validación del candidato `0.8.1-rc3-oled-selection` el 2026-12-17 en el N100 co
 
 Prueba cerrada para este candidato en el N100. La versión estable publicada sigue siendo `v0.8.1`.
 
+## Candidato de integración RC4 en NAS-PERO y N100
+
+Pruebas del 2026-12-17 y el 2026-12-18 con Unraid 7.4.1. El PLG declara la versión `0.8.1-rc4-integration` y su SHA-256 es `94143ee14fe939618490ea9049dfe1639747ddfa518134c32639e698233661a0`. La [CI del commit `cc7ebdf`](https://github.com/peromingo/rp2040-fan-control/actions/runs/50099724486) aprobó Python 3.11, Python 3.12 y MicroPython Unix, y reprodujo ese PLG.
+
+| Prueba | Resultado |
+| --- | --- |
+| Instalación limpia en NAS-PERO | Se archivó el estado anterior y se comprobó el SHA-256 del PLG descargado y del instalado. El instalador creó la configuración de ejemplo. `ENABLE` siguió ausente y el daemon quedó detenido al terminar. |
+| Actualización en el N100 | Se verificó el PLG nuevo y se guardó una copia del anterior, `0.8.1-rc3-oled-selection`, junto con la configuración y el histórico. Con el array detenido se comprobó el funcionamiento inicial del candidato y la presencia de los mismos seis discos. |
+| Arranque automático del N100 después de reiniciar Unraid | El PID activo del daemon coincidió con el registrado por el gancho `startup` en el tramo nuevo del log. `ENABLE` y la selección OLED coincidieron con la copia anterior. Con el array iniciado se verificaron los mismos seis discos en tres tomas consecutivas. |
+| Histórico, OLED y regulación después del reinicio | El histórico tenía 18 muestras de la nueva sesión, con un intervalo de 30 s. La OLED quedó lista y el mantenedor confirmó el Toshiba y las páginas elegidas en la pantalla física. La serie se conectó, Identity respondió y FAN1 y FAN2 alcanzaron sus objetivos de PWM del 38 % y el 33 %. |
+
 ## Reposo del ST1000NX y lectura SMART
 
 Captura pasiva en el N100 el 2026-12-17, con el array y el daemon en marcha. El script leyó `disks.ini` y el estado del plugin en cada toma de 5 s. Se observaron tres ciclos en dos horas. Horas locales del servidor (UTC+1).
