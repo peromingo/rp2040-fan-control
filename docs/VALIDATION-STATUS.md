@@ -302,6 +302,19 @@ Validación de la variante OLED del firmware con Identity en la Radxa X4, MicroP
 
 Los cuatro nombres que recorre la OLED corresponden a las ranuras de pantalla del protocolo. El inventario de seis discos se comprobó en Unraid. El ensayo corresponde al N100 y al candidato local de firmware.
 
+## Selección de discos y páginas OLED en el N100
+
+Validación del candidato `0.8.1-rc3-oled-selection` el 2026-12-17 en el N100 con Unraid 7.4.1 y la RP2040 integrada de la Radxa X4.
+
+| Prueba | Resultado |
+| --- | --- |
+| Dos tablas y selección de páginas | En la WebUI se movieron discos entre «Disponibles» y «Mostrar en OLED». Tras guardar y recargar, la selección se conservó. El mantenedor confirmó que el Toshiba MQ01ABF050 y las páginas elegidas aparecían en la OLED física. La lectura de la rotación al detener el daemon mostró la rotación completa. |
+| Retorno del ensayo en RAM | Se restauró el PLG `0.8.1-rc1-history` y se verificó por SHA-256 el `main.py` original. La serie y la OLED volvieron a estar disponibles y se confirmaron los mismos seis discos en tres muestras consecutivas. |
+| Instalación permanente y arranque de la RP2040 | Se guardaron copias del PLG anterior, del `main.py` original y del histórico. La lectura de vuelta de `main.py` coincidió con el candidato ensayado en RAM y se verificó la reenumeración USB. El candidato inició con serie conectada, fail-safe desactivado, Identity disponible e histórico activo en la sesión nueva. |
+| Regulación y puesta en servicio | Antes de iniciar el array, se verificaron los mismos seis discos en tres muestras consecutivas. FAN1 y FAN2 alcanzaron sus objetivos de PWM del 37 % y 32 %. Con el array iniciado, el mantenedor confirmó los seis discos, la regulación de ambos ventiladores y la pantalla física mostrando el Toshiba. |
+
+Prueba cerrada para este candidato en el N100. La versión estable publicada sigue siendo `v0.8.1`.
+
 ## Reposo del ST1000NX y lectura SMART
 
 Captura pasiva en el N100 el 2026-12-17, con el array y el daemon en marcha. El script leyó `disks.ini` y el estado del plugin en cada toma de 5 s. Se observaron tres ciclos en dos horas. Horas locales del servidor (UTC+1).
