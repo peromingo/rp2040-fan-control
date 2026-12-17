@@ -14,6 +14,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST'
 }
 
 $statusFile = '/var/run/rp2040-fan-control/status.json';
+$historyFile = '/var/run/rp2040-fan-control/history.json';
 $commandFile = '/var/run/rp2040-fan-control/command.json';
 $resultFile = '/var/run/rp2040-fan-control/command-result.json';
 $oledCommandFile = '/var/run/rp2040-fan-control/oled-command.json';
@@ -30,10 +31,10 @@ $modeReturnUrl = null;
 function rp2040_h($value): string {
     return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
-function rp2040_read_json(string $path): ?array {
+function rp2040_read_json(string $path, int $limit = 65536): ?array {
     if (!is_readable($path)) return null;
-    $raw = @file_get_contents($path);
-    if ($raw === false || strlen($raw) > 65536) return null;
+    $raw = @file_get_contents($path, false, null, 0, $limit + 1);
+    if ($raw === false || strlen($raw) > $limit) return null;
     $value = json_decode($raw, true);
     return is_array($value) ? $value : null;
 }
@@ -45,8 +46,20 @@ function rp2040_temp($value): string {
     if (!is_numeric($value)) return '—';
     return rp2040_h(number_format((float)$value, 1, ',', '.')) . ' °C';
 }
+function rp2040_identity_label(?array $status, bool $ready): string {
+    if (!$ready || ($status['serial']['connected'] ?? false) !== true
+        || ($status['serial']['fail_safe'] ?? true) !== false) return '—';
+    $identity = $status['identity'] ?? null;
+    if (!is_array($identity)) return '—';
+    if (($identity['state'] ?? '') === 'waiting') return 'Consultando…';
+    if (($identity['state'] ?? '') === 'unanswered') return 'Sin respuesta';
+    if (($identity['state'] ?? '') !== 'available'
+        || !is_string($identity['firmware'] ?? null)
+        || !is_string($identity['micropython'] ?? null)) return '—';
+    return $identity['firmware'] . ' · MicroPython ' . $identity['micropython'];
+}
 function rp2040_helper_json(string $action): ?array {
-    $allowed = ['status', 'inventory', 'get-config', 'serial-config'];
+    $allowed = ['status', 'inventory', 'get-config', 'serial-config', 'get-oled-display'];
     if (!in_array($action, $allowed, true)) return null;
     $cmd = 'sudo -n /usr/local/sbin/rp2040-fan-control-webui ' . $action . ' 2>/dev/null';
     $raw = @shell_exec($cmd);
@@ -55,7 +68,7 @@ function rp2040_helper_json(string $action): ?array {
     return is_array($value) ? $value : null;
 }
 function rp2040_helper_action(string $action, ?array $payload = null): array {
-    $allowed = ['start', 'stop', 'restart', 'save-config', 'save-serial-port'];
+    $allowed = ['start', 'stop', 'restart', 'save-config', 'save-serial-port', 'save-oled-display'];
     if (!in_array($action, $allowed, true)) return [false, 'Acción no permitida.'];
     $descriptors = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
     $proc = @proc_open('sudo -n /usr/local/sbin/rp2040-fan-control-webui ' . $action, $descriptors, $pipes);
@@ -67,6 +80,33 @@ function rp2040_helper_action(string $action, ?array $payload = null): array {
     $code = proc_close($proc);
     if ($code !== 0) return [false, 'La operación falló. Comprueba el registro del plugin.' . ($stderr !== '' ? ' ' . trim($stderr) : '')];
     return [true, trim((string)$stdout) !== '' ? trim((string)$stdout) : 'Operación completada.'];
+}
+
+function rp2040_oled_pages(): array {
+    return [
+        'summary' => 'Resumen',
+        'ventilation' => 'Ventilación',
+        'cpu_ram' => 'CPU y memoria',
+        'disks' => 'Discos',
+        'docker_array' => 'Docker y array',
+        'network' => 'IP y tiempo de actividad',
+    ];
+}
+function rp2040_oled_disk_key(array $disk): string {
+    return hash('sha256', $disk['model'] . "\0" . $disk['serial']);
+}
+function rp2040_oled_disk_choices(?array $config): array {
+    $choices = [];
+    foreach (['fan1', 'fan2'] as $group) {
+        foreach ($config['fans'][$group]['disks'] ?? [] as $disk) {
+            if (!is_array($disk) || !is_string($disk['model'] ?? null) || !is_string($disk['serial'] ?? null)) continue;
+            $choices[rp2040_oled_disk_key($disk)] = $disk;
+        }
+    }
+    uasort($choices, static function (array $a, array $b): int {
+        return [$a['model'], $a['serial']] <=> [$b['model'], $b['serial']];
+    });
+    return $choices;
 }
 
 function rp2040_oled_controls(?array $status, bool $ready): array {
@@ -99,6 +139,33 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $port = (string)($_POST['serial_port'] ?? 'auto');
         [$ok, $message] = rp2040_helper_action('save-serial-port', ['port' => $port]);
         if ($ok) $notice = $message; else { http_response_code(400); $error = $message; }
+    } elseif ($action === 'save_oled_display') {
+        $pages = $_POST['oled_pages'] ?? [];
+        $diskKeys = $_POST['oled_disks'] ?? [];
+        $automatic = ($_POST['oled_disks_auto'] ?? '') === '1';
+        try {
+            if (!is_array($pages) || !is_array($diskKeys)) {
+                throw new RuntimeException('Selección de pantallas no válida.');
+            }
+            $known = rp2040_oled_disk_choices(rp2040_helper_json('get-config'));
+            $disks = null;
+            if (!$automatic) {
+                if (count($diskKeys) > 4) throw new RuntimeException('Puedes mostrar hasta cuatro discos.');
+                $disks = [];
+                foreach ($diskKeys as $key) {
+                    if (!is_string($key) || !isset($known[$key])) {
+                        throw new RuntimeException('Se ha seleccionado un disco sin asignación en FAN1 o FAN2.');
+                    }
+                    $disks[] = $known[$key];
+                }
+            }
+            [$ok, $message] = rp2040_helper_action('save-oled-display', [
+                'schema_version' => 1, 'pages' => array_values($pages), 'disks' => $disks,
+            ]);
+            if ($ok) $notice = $message; else { http_response_code(400); $error = $message; }
+        } catch (Throwable $e) {
+            http_response_code(400); $error = $e->getMessage();
+        }
     } elseif ($action === 'save_config') {
         $inventory = rp2040_helper_json('inventory');
         if (!is_array($inventory)) {
@@ -218,6 +285,17 @@ $rawStatusAge = $timestamp > 0 ? time() - $timestamp : null;
 /* Reject implausibly future-dated snapshots instead of treating them as fresh. */
 $statusAge = ($rawStatusAge !== null && $rawStatusAge >= -5) ? max(0, $rawStatusAge) : null;
 $statusFresh = $statusAge !== null && $statusAge <= 10;
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && ($_GET['rp2040_history'] ?? '') === '1') {
+    $session = $status['history_session'] ?? null;
+    $history = $statusFresh && is_string($session) && ($status['daemon']['state'] ?? '') === 'running'
+        ? rp2040_read_json($historyFile, 262144) : null;
+    $matches = ($history['schema_version'] ?? null) === 1 && ($history['session'] ?? null) === $session;
+    if ($matches) $history['now'] = time();
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store, max-age=0');
+    echo json_encode($matches ? $history : null);
+    exit;
+}
 $vars = is_readable($varIniFile) ? @parse_ini_file($varIniFile) : false;
 $csrfToken = is_array($vars) ? (string)($vars['csrf_token'] ?? '') : '';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && ($_GET['rp2040_live'] ?? '') === '1') {
@@ -231,6 +309,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && ($_GET['rp2040_live'] ?? 
         'fresh' => $statusFresh,
         'controls' => $statusFresh && $csrfToken !== '' && is_dir(dirname($commandFile)) && is_writable(dirname($commandFile)),
         'service' => (string)($liveService['state'] ?? 'unavailable'),
+        'identity_label' => rp2040_identity_label($status, $statusFresh && ($liveService['state'] ?? '') === 'running'),
         'oled_controls' => rp2040_oled_controls($status, $statusFresh && $csrfToken !== '' && is_writable(dirname($oledCommandFile)) && ($liveService['state'] ?? '') === 'running'),
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     exit;
@@ -242,6 +321,8 @@ $serviceState = (string)($serviceInfo['state'] ?? 'unavailable');
 $oledControls = rp2040_oled_controls($status, $controlsEnabled && $serviceState === 'running');
 $inventory = rp2040_helper_json('inventory');
 $config = rp2040_helper_json('get-config');
+$displayPreferences = rp2040_helper_json('get-oled-display');
+$oledDiskChoices = rp2040_oled_disk_choices($config);
 $serialConfig = rp2040_helper_json('serial-config');
 if (!is_array($serialConfig) || !is_array($serialConfig['ports'] ?? null)) $serialConfig = ['selected' => 'auto', 'ports' => []];
 $selectedSerialPort = is_string($serialConfig['selected'] ?? null) ? $serialConfig['selected'] : 'auto';
@@ -286,6 +367,22 @@ foreach (['fan1', 'fan2'] as $fanKey) {
     .rp2040-fan-control .rp2040-oled-screen{aspect-ratio:4/1;box-sizing:border-box;display:grid;align-items:center;overflow:hidden;padding:0 10px;border:1px solid #444;border-radius:4px;background:#000;color:#b9f4e3;font:700 12px/1.35 ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
     .rp2040-fan-control .rp2040-oled-lines>div{display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
     .rp2040-fan-control .rp2040-oled-lines[hidden]{display:none}
+    .rp2040-fan-control [data-rp2040-history]{--history-fan1:#0e7490;--history-fan2:#ac4c12}
+    .rp2040-history-tools,.rp2040-history-key,.rp2040-history-detail{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+    .rp2040-history-tools{justify-content:space-between;margin-bottom:12px}
+    .rp2040-history-tools .btn{min-width:50px;margin:0 4px 0 0}
+    .rp2040-history-tools [aria-pressed="true"]{font-weight:700;box-shadow:inset 0 -2px currentColor}
+    .rp2040-history-key{margin-bottom:14px}
+    .rp2040-history-key i{display:inline-block;width:20px;margin-right:5px;border-top:2px solid currentColor;vertical-align:middle}
+    .rp2040-history-key .fan1{color:var(--history-fan1)}
+    .rp2040-history-key .fan2{color:var(--history-fan2)}
+    .rp2040-history-key .target{border-top-style:dashed}
+    .rp2040-history-plots figure{margin:0 0 12px}
+    .rp2040-history-plots figcaption{font-weight:700;margin-bottom:4px}
+    .rp2040-history-plots canvas{display:block;width:100%;height:145px;cursor:crosshair}
+    .rp2040-history-detail{border-top:1px solid #ccc;padding-top:10px;font-variant-numeric:tabular-nums}
+    .rp2040-history-detail time{font-weight:700}
+    .rp2040-history-plots[hidden]{display:none}
     .rp2040-fan-control h3{margin-top:0}
     @media(max-width:800px){.rp2040-fan-control .rp2040-layout,.rp2040-fan-control .rp2040-status-grid,.rp2040-fan-control .rp2040-fan-metrics,.rp2040-fan-control .rp2040-status-layout{grid-template-columns:minmax(0,1fr)}.rp2040-fan-control .rp2040-full{grid-column:auto}}
   </style>
@@ -379,6 +476,7 @@ foreach (['fan1', 'fan2'] as $fanKey) {
     <div class="panel-body">
       <div class="rp2040-metric"><strong>Daemon</strong><span data-live="daemon"><?= rp2040_value($status['daemon']['state'] ?? null) ?></span></div>
       <div class="rp2040-metric"><strong>Versión</strong><span data-live="version"><?= rp2040_value($status['daemon']['version'] ?? null) ?></span></div>
+      <div class="rp2040-metric"><strong>Identidad RP2040</strong><span data-live="identity"><?= rp2040_h(rp2040_identity_label($status, $statusFresh && $serviceState === 'running')) ?></span></div>
       <div class="rp2040-metric"><strong>Modo actual</strong><span><strong data-live="mode"><?= rp2040_value($currentMode) ?></strong></span></div>
       <div class="rp2040-metric"><strong>Serie conectada</strong><span data-live="connected"><?= array_key_exists('connected', $status['serial'] ?? []) ? (($status['serial']['connected'] === true) ? 'Sí' : 'No') : '—' ?></span></div>
       <div class="rp2040-metric"><strong>Fail-safe</strong><span data-live="failsafe"><?= array_key_exists('fail_safe', $status['serial'] ?? []) ? (($status['serial']['fail_safe'] === true) ? 'ACTIVO' : 'No') : '—' ?></span></div>
@@ -427,6 +525,43 @@ foreach (['fan1', 'fan2'] as $fanKey) {
   </div>
 
   </div>
+  <section class="panel panel-default rp2040-card" data-rp2040-history>
+    <div class="panel-heading">Histórico de ventilación</div>
+    <div class="panel-body">
+      <div class="rp2040-history-tools">
+        <div role="group" aria-label="Intervalo del histórico">
+          <button type="button" class="btn btn-default" data-history-hours="1" aria-pressed="true">1 h</button>
+          <button type="button" class="btn btn-default" data-history-hours="6" aria-pressed="false">6 h</button>
+          <button type="button" class="btn btn-default" data-history-hours="24" aria-pressed="false">24 h</button>
+        </div>
+        <span class="text-muted">Muestras cada 30 s. Se borran al reiniciar el daemon.</span>
+      </div>
+      <p data-history-status role="status">Cargando el histórico…</p>
+      <div class="rp2040-history-plots" data-history-plots hidden>
+        <div class="rp2040-history-key" aria-label="Leyenda">
+          <span><i class="fan1"></i>FAN1</span>
+          <span><i class="fan2"></i>FAN2</span>
+          <span><i></i>PWM enviado</span>
+          <span><i class="target"></i>Objetivo</span>
+        </div>
+        <figure>
+          <figcaption>Temperatura (°C)</figcaption>
+          <canvas data-history-chart="temperature" tabindex="0" role="img"
+            aria-label="Temperaturas de FAN1 y FAN2. Usa las flechas para recorrer las muestras."></canvas>
+        </figure>
+        <figure>
+          <figcaption>PWM enviado y objetivo (%)</figcaption>
+          <canvas data-history-chart="pwm" tabindex="0" role="img"
+            aria-label="PWM enviado y objetivo de FAN1 y FAN2. Usa las flechas para recorrer las muestras."></canvas>
+        </figure>
+        <div class="rp2040-history-detail">
+          <time data-history-time></time>
+          <span data-history-fan="1"></span>
+          <span data-history-fan="2"></span>
+        </div>
+      </div>
+    </div>
+  </section>
   <div class="panel panel-default rp2040-card">
     <div class="panel-heading">Pantalla OLED</div>
     <div class="panel-body">
@@ -457,6 +592,132 @@ foreach (['fan1', 'fan2'] as $fanKey) {
         </figure>
       </div>
       <p class="text-muted">Recuperar conserva el apagado. El firmware confirma la operación, pero no puede comprobar los píxeles visibles. Las alertas térmicas tienen prioridad.</p>
+      <?php if ($displayPreferences !== null): ?>
+        <style>
+          .rp2040-oled-disk-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:12px 0}
+          .rp2040-oled-disk-list{width:100%;border-collapse:collapse}
+          .rp2040-oled-disk-list caption{text-align:left;font-weight:bold;padding:6px 0}
+          .rp2040-oled-disk-list td,.rp2040-oled-disk-list th{text-align:left;padding:6px 4px;vertical-align:top}
+          .rp2040-oled-disk-list td:first-child{overflow-wrap:anywhere}
+          .rp2040-oled-disk-list td:last-child{white-space:nowrap}
+          .rp2040-oled-display-options[data-oled-enhanced] [data-oled-checkbox]{display:none}
+          @media(max-width:720px){.rp2040-oled-disk-lists{grid-template-columns:1fr}}
+        </style>
+        <form method="post" action="" class="rp2040-oled-display-options">
+          <input type="hidden" name="csrf_token" value="<?= rp2040_h($csrfToken) ?>">
+          <input type="hidden" name="operation" value="save_oled_display">
+          <fieldset>
+            <legend>Páginas de la OLED física</legend>
+            <p class="text-muted">La selección de páginas se aplica con el firmware OLED compatible.</p>
+            <?php foreach (rp2040_oled_pages() as $pageKey => $pageLabel): ?>
+              <label>
+                <input type="checkbox" name="oled_pages[]" value="<?= rp2040_h($pageKey) ?>"
+                  <?= in_array($pageKey, $displayPreferences['pages'], true) ? 'checked' : '' ?>>
+                <?= rp2040_h($pageLabel) ?>
+              </label>
+            <?php endforeach; ?>
+          </fieldset>
+          <fieldset>
+            <legend>Discos que se muestran en la OLED</legend>
+            <?php
+              $automatic = $displayPreferences['disks'] === null;
+              $diskKeys = array_keys($oledDiskChoices);
+              $defaultDisks = array_slice($diskKeys, 0, 4);
+              $diskOrder = array_flip($diskKeys);
+              $chosen = $automatic ? $defaultDisks : array_values(array_intersect(
+                  array_map('rp2040_oled_disk_key', $displayPreferences['disks']), $diskKeys
+              ));
+              $diskLists = [
+                  'available' => ['Disponibles', array_values(array_diff($diskKeys, $chosen))],
+                  'shown' => ['Mostrar en OLED', $chosen],
+              ];
+            ?>
+            <label>
+              <input type="checkbox" name="oled_disks_auto" value="1" data-oled-auto
+                <?= $automatic ? 'checked' : '' ?>>
+              Seleccionar automáticamente
+            </label>
+            <p class="text-muted" data-oled-count role="status"><?= count($chosen) ?> de 4 discos seleccionados.</p>
+            <div class="rp2040-oled-disk-lists">
+              <?php foreach ($diskLists as $list => [$listLabel, $keys]): ?>
+                <section>
+                  <table class="rp2040-oled-disk-list">
+                    <caption><?= rp2040_h($listLabel) ?></caption>
+                    <tbody data-oled-list="<?= rp2040_h($list) ?>">
+                      <?php foreach ($keys as $diskKey): $disk = $oledDiskChoices[$diskKey]; ?>
+                        <tr data-oled-row data-oled-index="<?= (int)$diskOrder[$diskKey] ?>"
+                          <?= in_array($diskKey, $defaultDisks, true) ? 'data-oled-default' : '' ?>>
+                          <td>
+                            <label>
+                              <input type="checkbox" name="oled_disks[]" value="<?= rp2040_h($diskKey) ?>"
+                                data-oled-checkbox <?= $list === 'shown' ? 'checked' : '' ?>>
+                              <strong data-oled-model><?= rp2040_h($disk['model']) ?></strong>
+                              <br><small><?= rp2040_h($disk['serial']) ?></small>
+                            </label>
+                          </td>
+                          <td><button type="button" class="btn btn-default" data-oled-move hidden></button></td>
+                        </tr>
+                      <?php endforeach; ?>
+                    </tbody>
+                  </table>
+                  <p class="text-muted" data-oled-empty="<?= rp2040_h($list) ?>" <?= $keys ? 'hidden' : '' ?>>Sin discos.</p>
+                </section>
+              <?php endforeach; ?>
+            </div>
+          </fieldset>
+          <button type="submit" class="btn btn-default" <?= $csrfToken === '' ? 'disabled' : '' ?>>
+            Guardar selección OLED
+          </button>
+          <script data-rp2040-disk-transfer>
+          (() => {
+            const form = document.currentScript.closest('form');
+            const available = form.querySelector('[data-oled-list="available"]');
+            const shown = form.querySelector('[data-oled-list="shown"]');
+            const automatic = form.querySelector('[data-oled-auto]');
+            const limit = 4;
+            const rows = [...form.querySelectorAll('[data-oled-row]')];
+            const byModel = [...rows].sort((a, b) => Number(a.dataset.oledIndex) - Number(b.dataset.oledIndex));
+            function render() {
+              const count = shown.children.length;
+              form.querySelector('[data-oled-count]').textContent = count + ' de ' + limit + ' discos seleccionados.'
+                + (count === limit && available.children.length ? ' Quita uno para añadir otro.' : '');
+              form.querySelector('[data-oled-empty="available"]').hidden = available.children.length > 0;
+              form.querySelector('[data-oled-empty="shown"]').hidden = count > 0;
+              rows.forEach(row => {
+                const selected = row.parentElement === shown;
+                const button = row.querySelector('[data-oled-move]');
+                const model = row.querySelector('[data-oled-model]').textContent;
+                const verb = selected ? 'Quitar' : 'Añadir';
+                row.querySelector('[data-oled-checkbox]').checked = selected;
+                button.textContent = verb;
+                button.setAttribute('aria-label', verb + ' ' + model);
+                button.disabled = !selected && count >= limit;
+                button.hidden = false;
+              });
+            }
+            rows.forEach(row => {
+              const button = row.querySelector('[data-oled-move]');
+              button.addEventListener('click', () => {
+                const selected = row.parentElement === shown;
+                if (!selected && shown.children.length >= limit) return;
+                automatic.checked = false;
+                (selected ? available : shown).appendChild(row);
+                render();
+                button.focus();
+              });
+            });
+            automatic.addEventListener('change', () => {
+              if (automatic.checked) {
+                byModel.forEach(row => (row.hasAttribute('data-oled-default') ? shown : available).appendChild(row));
+                render();
+              }
+            });
+            form.setAttribute('data-oled-enhanced', '');
+            render();
+          })();
+          </script>
+        </form>
+      <?php endif; ?>
     </div>
   </div>
   <div class="panel panel-default rp2040-card">
@@ -474,6 +735,210 @@ foreach (['fan1', 'fan2'] as $fanKey) {
     </div>
   </div>
 </div>
+<script>
+(() => {
+  const panel = document.querySelector('[data-rp2040-history]');
+  if (!panel) return;
+  const plots = panel.querySelector('[data-history-plots]');
+  const status = panel.querySelector('[data-history-status]');
+  const timeLabel = panel.querySelector('[data-history-time]');
+  const fanLabels = [1, 2].map(n => panel.querySelector('[data-history-fan="' + n + '"]'));
+  const temp = panel.querySelector('[data-history-chart="temperature"]');
+  const pwm = panel.querySelector('[data-history-chart="pwm"]');
+  const buttons = Array.from(panel.querySelectorAll('[data-history-hours]'));
+  const clock = new Intl.DateTimeFormat('es-ES', {hour:'2-digit', minute:'2-digit'});
+  const fullClock = new Intl.DateTimeFormat('es-ES', {dateStyle:'short', timeStyle:'medium'});
+  const number = new Intl.NumberFormat('es-ES', {maximumFractionDigits:1});
+  const left = 44, right = 18, top = 14;
+  const endpoint = '/plugins/rp2040-fan-control/pages/index.php?rp2040_history=1';
+  let hours = 1, data = null, rows = [], selected = null, from = 0, until = 0, loading = false;
+  let temperatureBounds = [0, 60];
+
+  function validated(payload) {
+    if (!payload || payload.schema_version !== 1 || payload.interval_seconds !== 30 ||
+        typeof payload.session !== 'string' || !Number.isInteger(payload.now) ||
+        !Array.isArray(payload.samples) || payload.samples.length > 2880) return null;
+    let previous = 0;
+    for (const sample of payload.samples) {
+      if (!Array.isArray(sample) || sample.length !== 7 || !Number.isInteger(sample[0]) ||
+          sample[0] <= previous || sample[0] > payload.now + 5 ||
+          sample.slice(1).some(value => value !== null && !Number.isFinite(value))) return null;
+      previous = sample[0];
+    }
+    return payload;
+  }
+
+  function draw(canvas, bounds, series, timeAxis) {
+    const box = canvas.getBoundingClientRect();
+    const ctx = canvas.getContext('2d');
+    if (!ctx || box.width <= left + right || box.height <= 50) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(box.width * ratio);
+    canvas.height = Math.round(box.height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const width = box.width - left - right;
+    const bottom = box.height - (timeAxis ? 25 : 8);
+    const x = t => left + (t - from) / (until - from) * width;
+    const y = v => bottom - (v - bounds[0]) / (bounds[1] - bounds[0]) * (bottom - top);
+    const style = window.getComputedStyle(panel);
+    ctx.font = '12px system-ui, sans-serif';
+    ctx.strokeStyle = ctx.fillStyle = style.color;
+    ctx.lineWidth = 1;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i <= 4; i++) {
+      const value = bounds[0] + (bounds[1] - bounds[0]) * i / 4;
+      const yy = y(value);
+      ctx.globalAlpha = .14;
+      ctx.beginPath();
+      ctx.moveTo(left, yy);
+      ctx.lineTo(left + width, yy);
+      ctx.stroke();
+      ctx.globalAlpha = .9;
+      ctx.fillText(number.format(value), left - 7, yy);
+    }
+    ctx.globalAlpha = 1;
+    if (timeAxis) {
+      const count = width < 360 ? 2 : 4;
+      for (let i = 0; i <= count; i++) {
+        const stamp = from + (until - from) * i / count;
+        ctx.textAlign = i === 0 ? 'left' : i === count ? 'right' : 'center';
+        ctx.fillText(clock.format(stamp * 1000), x(stamp), bottom + 14);
+      }
+    }
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left, top - 1, width + 1, bottom - top + 2);
+    ctx.clip();
+    const colors = [style.getPropertyValue('--history-fan1').trim(), style.getPropertyValue('--history-fan2').trim()];
+    for (const [column, fan, target] of series) {
+      ctx.strokeStyle = colors[fan];
+      ctx.lineWidth = target ? 1.5 : 2;
+      ctx.lineCap = 'round';
+      ctx.setLineDash(target ? [5, 4] : []);
+      ctx.beginPath();
+      let previous = null;
+      for (const sample of rows) {
+        const value = sample[column];
+        if (value === null) {
+          previous = null;
+          continue;
+        }
+        const xx = x(sample[0]), yy = y(value);
+        if (previous === null || sample[0] - previous > 2 * data.interval_seconds) {
+          ctx.moveTo(xx, yy);
+          ctx.lineTo(xx + .05, yy);
+        } else ctx.lineTo(xx, yy);
+        previous = sample[0];
+      }
+      ctx.stroke();
+    }
+    if (selected !== null) {
+      ctx.strokeStyle = style.color;
+      ctx.globalAlpha = .45;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(x(selected), top);
+      ctx.lineTo(x(selected), bottom);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawSelection() {
+    if (!rows.length) return;
+    draw(temp, temperatureBounds, [[1, 0, false], [4, 1, false]], false);
+    draw(pwm, [0, 100], [[3, 0, true], [6, 1, true], [2, 0, false], [5, 1, false]], true);
+    const sample = rows.find(row => row[0] === selected) || rows[rows.length - 1];
+    const format = (value, unit) => value === null ? '—' : number.format(value) + unit;
+    timeLabel.dateTime = new Date(sample[0] * 1000).toISOString();
+    timeLabel.textContent = fullClock.format(sample[0] * 1000);
+    fanLabels.forEach((element, fan) => {
+      const i = fan * 3 + 1;
+      element.textContent = 'FAN' + (fan + 1) + ' · ' + format(sample[i], ' °C') +
+        ' · PWM ' + format(sample[i + 1], '%') + ' · objetivo ' + format(sample[i + 2], '%');
+    });
+  }
+
+  function render() {
+    until = data ? data.now : 0;
+    rows = data ? data.samples.filter(row => row[0] >= until - hours * 3600 && row[0] <= until) : [];
+    plots.hidden = !rows.length;
+    status.hidden = Boolean(rows.length);
+    status.textContent = data ? 'Aún no hay muestras en este intervalo.' : 'Histórico no disponible.';
+    if (!rows.length) return;
+    from = Math.max(until - hours * 3600, Math.min(until - 300, rows[0][0]));
+    if (!rows.some(row => row[0] === selected)) selected = null;
+    const measured = rows.flatMap(row => [row[1], row[4]]).filter(Number.isFinite);
+    temperatureBounds = measured.length ? [
+      Math.floor((Math.min(...measured) - 2) / 5) * 5,
+      Math.ceil((Math.max(...measured) + 2) / 5) * 5
+    ] : [0, 60];
+    drawSelection();
+  }
+
+  function select(index) {
+    const stamp = rows[index]?.[0] ?? null;
+    if (stamp === selected) return;
+    selected = stamp;
+    drawSelection();
+  }
+
+  buttons.forEach(button => button.addEventListener('click', () => {
+    hours = Number(button.dataset.historyHours);
+    buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    render();
+  }));
+  [temp, pwm].forEach(canvas => {
+    function selectPoint(event) {
+      const box = canvas.getBoundingClientRect();
+      const width = box.width - left - right;
+      if (!rows.length || width <= 0) return;
+      const at = from + (event.clientX - box.left - left) / width * (until - from);
+      let index = rows.findIndex(row => row[0] >= at);
+      if (index < 0) index = rows.length - 1;
+      else if (index > 0 && at - rows[index - 1][0] < rows[index][0] - at) index--;
+      select(index);
+    }
+    canvas.addEventListener('pointermove', selectPoint);
+    canvas.addEventListener('pointerdown', selectPoint);
+    canvas.addEventListener('pointerleave', event => {
+      if (event.pointerType !== 'touch') select(-1);
+    });
+    canvas.addEventListener('keydown', event => {
+      if (!rows.length || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const index = selected === null ? rows.length - 1 : rows.findIndex(row => row[0] === selected);
+      if (event.key === 'Home') select(0);
+      else if (event.key === 'End') select(rows.length - 1);
+      else select(Math.max(0, Math.min(rows.length - 1, index + (event.key === 'ArrowLeft' ? -1 : 1))));
+    });
+  });
+
+  async function refreshHistory() {
+    if (document.hidden || loading) return;
+    loading = true;
+    try {
+      const response = await fetch(endpoint, {cache:'no-store', credentials:'same-origin'});
+      const next = response.ok ? validated(await response.json()) : null;
+      if (next?.session !== data?.session) selected = null;
+      data = next;
+    } catch (error) {
+      data = null;
+      selected = null;
+    } finally {
+      loading = false;
+      render();
+    }
+  }
+  if (typeof ResizeObserver === 'function') new ResizeObserver(drawSelection).observe(plots);
+  else window.addEventListener('resize', drawSelection);
+  document.addEventListener('visibilitychange', refreshHistory);
+  refreshHistory();
+  window.setInterval(refreshHistory, 30000);
+})();
+</script>
 <?php if ($modeReturnUrl !== null): ?>
 <script>
 window.location.replace(<?= json_encode($modeReturnUrl, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) ?>);
@@ -556,7 +1021,7 @@ window.location.replace(<?= json_encode($modeReturnUrl, JSON_HEX_TAG | JSON_HEX_
   }
   root.querySelectorAll('[data-oled-form]').forEach(form=>form.addEventListener('submit',()=>disableOled()));
   async function update(){try{
-    const response=await fetch(endpoint,{cache:'no-store',credentials:'same-origin'});if(!response.ok){oledUnavailable();return}
+    const response=await fetch(endpoint,{cache:'no-store',credentials:'same-origin'});if(!response.ok){oledUnavailable();put('identity',null);return}
     const data=await response.json(),s=data.status||{},serial=s.serial||{},fans=s.fans||{},daemon=s.daemon||{};
     updateOled(data,s);
     const result=data.command_result;
@@ -565,6 +1030,7 @@ window.location.replace(<?= json_encode($modeReturnUrl, JSON_HEX_TAG | JSON_HEX_
       if(notice){notice.textContent=String(result.message||'Solicitud procesada.')+(result.ok&&result.applied_mode?' Modo: '+result.applied_mode:'');notice.classList.toggle('alert-info',result.ok===true);notice.classList.toggle('alert-danger',result.ok!==true)}
     }
     put('service',data.service);put('daemon',daemon.state);put('version',daemon.version);put('mode',s.mode);
+    put('identity',data.identity_label);
     put('connected',serial.connected===true?'Sí':serial.connected===false?'No':'—');put('failsafe',serial.fail_safe===true?'ACTIVO':serial.fail_safe===false?'No':'—');
     put('lasttx',fmtVal(serial.last_tx_age_seconds==null?null:Number(serial.last_tx_age_seconds).toFixed(1),' s'));put('reconnects',serial.reconnect_count);put('cpu',fmtTemp(s.cpu_temperature_c));
     const ts=Number(s.timestamp||0);
@@ -575,7 +1041,7 @@ window.location.replace(<?= json_encode($modeReturnUrl, JSON_HEX_TAG | JSON_HEX_
     let stale=root.querySelector('[data-live="stale"]');if(!data.fresh&&!stale){stale=document.createElement('div');stale.className='alert alert-warning';stale.dataset.live='stale';stale.textContent='El estado no está disponible o lleva más de 10 segundos sin actualizarse. Los controles de modo quedan deshabilitados.';root.querySelector('h2').after(stale)}else if(data.fresh&&stale)stale.remove();
     let warnings=root.querySelector('[data-live="warnings"]');const all=[];Object.entries(s.source_warnings||{}).forEach(([fan,items])=>(items||[]).forEach(item=>all.push((fan==='fan1'?'FAN1':'FAN2')+': '+item)));
     if(all.length){if(!warnings){warnings=document.createElement('div');warnings.className='alert alert-warning';warnings.dataset.live='warnings';root.querySelector('.rp2040-status-layout').prepend(warnings)}warnings.innerHTML='<strong>Advertencias de fuentes térmicas</strong><ul>'+all.map(x=>'<li>'+x.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</li>').join('')+'</ul><p>Las fuentes restantes con lecturas válidas siguen regulando el ventilador. Si no queda ninguna fuente válida, se ordena el 100 %.</p>'}else if(warnings)warnings.remove();
-  }catch(e){oledUnavailable();console.error('RP2040 Fan Control: fallo al actualizar el estado',e)}}
+  }catch(e){oledUnavailable();put('identity',null);console.error('RP2040 Fan Control: fallo al actualizar el estado',e)}}
   update();window.setInterval(update,5000);
 })();
 </script>

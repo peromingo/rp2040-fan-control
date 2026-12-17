@@ -86,6 +86,17 @@ print(json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
 PYCONFIG
     fi
     ;;
+  get-oled-display)
+    [ "$#" -eq 1 ] || { echo 'error: invalid arguments' >&2; exit 2; }
+    "$PYTHON" -c 'import json; from fan_control.oled_display import read_preferences; print(json.dumps(read_preferences(), ensure_ascii=False))'
+    ;;
+  save-oled-display)
+    [ "$#" -eq 1 ] || { echo 'error: invalid arguments' >&2; exit 2; }
+    input=$(head -c 4097)
+    [ "${#input}" -le 4096 ] || { echo 'error: config too large' >&2; exit 1; }
+    printf '%s' "$input" | "$PYTHON" -c 'import json, sys; from fan_control.oled_display import save_preferences; save_preferences(json.load(sys.stdin))'
+    echo 'Selección de pantallas OLED guardada.'
+    ;;
   save-config)
     [ "$#" -eq 1 ] || { echo 'error: invalid arguments' >&2; exit 2; }
     # Limit input size before handing it to the validator.

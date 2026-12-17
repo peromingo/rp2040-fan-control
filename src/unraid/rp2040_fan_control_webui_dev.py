@@ -57,6 +57,7 @@ from fan_control.utils import (
     unraid_array_info,
 )
 from fan_control.fan_controller import FanController
+from fan_control.history import FanHistory
 from fan_control.serial_manager import SerialManager
 from fan_control.ipc import RuntimeIPC, finalize_mode_request
 from fan_control.version import __version__
@@ -75,9 +76,11 @@ SUMMARY_INTERVAL = 300
 # ============================================================
 
 from fan_control.configuration import load_configuration
+from fan_control.oled_display import DisplayPreferences, packet_preferences
 
 FAN1_DISKS, FAN2_DISKS, FAN1_USE_CPU, FAN2_USE_CPU = load_configuration()
 ALL_DISKS = FAN1_DISKS | FAN2_DISKS
+OLED_DISPLAY = DisplayPreferences()
 
 # ============================================================
 # CURVA DE TEMPERATURA
@@ -598,7 +601,8 @@ def build_packet():
 
     disk_pages = []
 
-    for index, item in enumerate(all_disks[:4]):
+    page0[0], selected_disks = packet_preferences(OLED_DISPLAY.current(), all_disks)
+    for index, item in enumerate(selected_disks):
 
         fan_name, identity = item
         temp = disk_temperature(identity)
@@ -611,7 +615,7 @@ def build_packet():
                 index + 1,
                 fan_name
             ),
-            disk_text(identity),
+            disk_text(identity).translate(str.maketrans("@#|!", "????")),
             state_line[:16]
         ])
 
@@ -742,11 +746,13 @@ def main():
     # IPC web: fallo de la interfaz no debe interrumpir el control térmico.
     runtime_ipc = None
     oled_ipc = None
+    history = None
     pending_mode_request = None
     try:
         runtime_ipc = RuntimeIPC()
         runtime_ipc.ensure_runtime_dir()
         oled_ipc = RuntimeIPC(channel="oled")
+        history = FanHistory()
     except Exception as exc:
         log_warning(LOGGER, "IPC", "IPC no disponible: %s" % exc)
 
@@ -1190,6 +1196,9 @@ def main():
         except Exception as exc:
             log_warning(LOGGER, "OLED", "Canal OLED no disponible: %s" % exc)
 
+        if tx_ok and not serial_manager.fail_safe:
+            serial_manager.service_identity()
+
         # Snapshot para el panel. Solo contiene datos derivados del estado actual;
         # el panel no controla el puerto serie ni calcula la curva térmica.
         if runtime_ipc is not None:
@@ -1202,6 +1211,8 @@ def main():
                 status_cpu_temp = cpu_temperature()
                 status = {
                     "schema_version": 1,
+                    "timestamp": now_status,
+                    "history_session": history.session if history is not None else None,
                     "source_warnings": {
                         "fan1": group_source_warnings(
                             FAN1_DISKS, disk_paths, temps, FAN1_USE_CPU, status_cpu_temp
@@ -1213,6 +1224,7 @@ def main():
                     "daemon": {"state": "running", "version": __version__, "pid": os.getpid()},
                     "mode": CURRENT_MODE,
                     "oled": serial_manager.oled.snapshot(),
+                    "identity": serial_manager.identity.snapshot(),
                     "fans": {
                         "fan1": {
                             "temperature_c": t1,
@@ -1236,6 +1248,10 @@ def main():
                     },
                 }
                 runtime_ipc.publish_status(status)
+                if history is not None:
+                    snapshot = history.record(now_status, time.monotonic(), status["fans"], tx_ok)
+                    if snapshot is not None:
+                        runtime_ipc.publish_history(snapshot)
             except Exception as exc:
                 # Publicar estado es best-effort: nunca afecta a los ventiladores.
                 log_warning(LOGGER, "IPC", "No se pudo publicar el estado: %s" % exc)
