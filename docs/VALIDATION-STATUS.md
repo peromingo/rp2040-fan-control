@@ -1,6 +1,6 @@
 # Estado de validación y tareas pendientes
 
-Actualizado el 2026-12-16. La [versión estable **v0.8.1**](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1) quedó publicada y verificada desde Unraid en el equipo de validación con Intel N100. La [prerelease **0.8.0-source-rc7-status-display-r1**](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc7-status-display-r1) se distribuye por descarga directa. La actualización y el arranque automático se probaron en la unidad con RP2040. La instalación limpia, el reinicio deshabilitado y la vuelta a RC3 se probaron en otro entorno Unraid. RC2 continúa publicada como [prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc2) y en el canal preview.
+Actualizado el 2026-12-17. La [versión estable **v0.8.1**](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1) quedó publicada y verificada desde Unraid en el equipo de validación con Intel N100. La [prerelease **0.8.0-source-rc7-status-display-r1**](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc7-status-display-r1) se distribuye por descarga directa. La actualización y el arranque automático se probaron en la unidad con RP2040. La instalación limpia, el reinicio deshabilitado y la vuelta a RC3 se probaron en otro entorno Unraid. RC2 continúa publicada como [prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.0-source-rc2) y en el canal preview.
 
 ## Alcance de la evidencia
 
@@ -301,3 +301,17 @@ Validación de la variante OLED del firmware con Identity en la Radxa X4, MicroP
 | Comprobación tras el arranque y puesta en servicio | La comprobación de `STOPPED` del instalador interrumpió el procedimiento justo después de volver el USB. Con el array confirmado como detenido, se inició el daemon y se verificaron Identity, la OLED y PWM del 35 % y 33 % en sus respectivos objetivos. Los mismos seis discos aparecieron en tres muestras consecutivas. Después se inició el array. El mantenedor confirmó los seis discos y las páginas físicas con nombres grandes y datos actualizados. |
 
 Los cuatro nombres que recorre la OLED corresponden a las ranuras de pantalla del protocolo. El inventario de seis discos se comprobó en Unraid. El ensayo corresponde al N100 y al candidato local de firmware.
+
+## Reposo del ST1000NX y lectura SMART
+
+Captura pasiva en el N100 el 2026-12-17, con el array y el daemon en marcha. El script leyó `disks.ini` y el estado del plugin en cada toma de 5 s. Se observaron tres ciclos en dos horas. Horas locales del servidor (UTC+1).
+
+| Ciclo | Reposo en Unraid | Aviso de temperatura SMART ausente | Fuera de reposo en Unraid | Aviso retirado |
+| --- | --- | --- | --- | --- |
+| 1 | 01:06:08 | 01:06:23 | 01:15:13 | 01:15:13 |
+| 2 | 01:30:10 | 01:30:25 | 01:43:16 | 01:43:21 |
+| 3 | 02:21:39 | 02:21:54 | 02:24:59 | 02:25:04 |
+
+De 1438 tomas, 306 registraron reposo y 299 el aviso. Ambas condiciones coincidieron en 297 tomas. Durante los episodios, FAN1 mantuvo temperatura de grupo de 34–35 °C y PWM enviado y objetivo del 38 %. La serie siguió conectada.
+
+Las diferencias de 15 s hasta observar el aviso y de 0–5 s hasta observar su retirada se midieron entre tomas de dos cachés. El resultado documenta el comportamiento del ST1000NX en esta unidad. Queda definir y simular la política para lecturas caducadas, discos ausentes y discos activos sin temperatura.
