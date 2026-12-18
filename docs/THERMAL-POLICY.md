@@ -102,3 +102,16 @@ por v0.8.2, sin emitir nuevas consultas SMART, órdenes de energía ni comandos
 serie. El paso 13 conserva la evaluación de fuentes de Unraid y SMART y su
 latencia. La aceptación de los límites propuestos y la integración del nuevo
 control quedan sujetas al resultado de estas pruebas sobre el equipo real.
+
+El observador `tools/observe_thermal_policy.py` lee `config.json`, `status.json`,
+`history.json`, `var.ini` y las cachés `disks.ini` y `devs.ini`. El informe CSV se
+guarda en `/run` con permisos privados. Ocho pruebas de captura con archivos
+sintéticos comprueban las identidades, el análisis INI, los estados discrepantes,
+los avisos y la conservación exacta de los archivos fuente. El observador indica
+por separado la evaluación conservadora y lo que decidiría la política si el
+estado de energía mostrado por una caché reciente se confirmara. La fecha del
+archivo completo es una condición necesaria de esa hipótesis, y la edad de la
+lectura individual sigue pendiente de instrumentación. El resumen muestra los
+PWM y objetivos reales del daemon, los modos, los estados de serie y fail-safe,
+y la continuidad del histórico y la configuración. Se propone observar 120
+minutos a intervalos de 5 s con el array iniciado.
