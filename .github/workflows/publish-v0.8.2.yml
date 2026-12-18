@@ -1,0 +1,66 @@
+name: Publish reviewed v0.8.2
+on:
+  push:
+    branches: ['release/v0.8.2-publish']
+permissions:
+  contents: read
+concurrency:
+  group: release-v0.8.2-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'peromingo/rp2040-fan-control'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    env:
+      TAG: v0.8.2
+      REVIEWED: 3676aa30a17705b445b7319ab942bab564e4d5ae
+      PLG: rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg
+      EXPECTED: 4682bc7e012f3a36b9858fffb3b04e02571b2a14e61f0a849bae4d3efb94f72d
+    steps:
+      - name: Verify the reviewed draft and publish the exact commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/50191201681" --jq '.head_sha + ":" + .conclusion')" = "$REVIEWED:success"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/50194092067" --jq .conclusion)" = success
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,targetCommitish,tagName,assets,url > "$RUNNER_TEMP/release.json"
+          jq -e --arg target "$REVIEWED" --arg tag "$TAG" --arg plg "$PLG" \
+            '(.isPrerelease | not) and .targetCommitish == $target and .tagName == $tag and ([.assets[].name] | sort) == [$plg, ($plg + ".sha256")]' \
+            "$RUNNER_TEMP/release.json"
+          mkdir "$RUNNER_TEMP/verified"
+          cd "$RUNNER_TEMP/verified"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$PLG" --pattern "$PLG.sha256"
+          printf '%s  %s\n' "$EXPECTED" "$PLG" | cmp - "$PLG.sha256"
+          sha256sum -c "$PLG.sha256"
+
+          if jq -e .isDraft "$RUNNER_TEMP/release.json" >/dev/null; then
+            test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = v0.8.1
+            if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
+              gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+                -f ref="refs/tags/$TAG" -f sha="$REVIEWED" --jq '.object.sha'
+            fi
+            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.type + ":" + .object.sha')" = "commit:$REVIEWED"
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          fi
+
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.type + ":" + .object.sha')" = "commit:$REVIEWED"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,targetCommitish,tagName,assets,url > "$RUNNER_TEMP/published.json"
+          jq -e --arg tag "$TAG" --arg plg "$PLG" \
+            '(.isDraft | not) and (.isPrerelease | not) and .tagName == $tag and ([.assets[].name] | sort) == [$plg, ($plg + ".sha256")]' \
+            "$RUNNER_TEMP/published.json"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$TAG"
+          for channel in "download/$TAG" latest/download; do
+            for asset in "$PLG" "$PLG.sha256"; do
+              curl -fLSs --retry 5 --retry-all-errors --retry-delay 4 --max-time 30 \
+                "https://github.com/$GITHUB_REPOSITORY/releases/$channel/$asset" -o "public-$asset"
+              cmp "$asset" "public-$asset"
+            done
+          done
+          jq '{isDraft,isPrerelease,tagName,assets: [.assets[] | {name,size}],url}' "$RUNNER_TEMP/published.json"
+          echo "Stable channel verified: $TAG $REVIEWED $EXPECTED"
