@@ -19,6 +19,7 @@ import glob
 import os
 import time
 import serial
+from .identity_channel import IdentityChannel
 from .oled_channel import OLEDChannel
 
 
@@ -72,6 +73,7 @@ class SerialManager:
         self.reconnect_count = 0
         self.recovery_pending = False
         self.oled = OLEDChannel()
+        self.identity = IdentityChannel()
 
     def _log_info(self, category, message):
         if self.log_info is not None:
@@ -142,6 +144,8 @@ class SerialManager:
     def mark_disconnected(self, reason=None):
         if getattr(self, "oled", None) is not None:
             self.oled.disconnect()
+        if getattr(self, "identity", None) is not None:
+            self.identity.disconnect()
         self.rx_discarding = False
         if self.port is not None:
             try:
@@ -181,6 +185,7 @@ class SerialManager:
             return False
 
         self.last_connect_attempt = now
+        self.identity.disconnect()
 
         device = self.find_port()
 
@@ -205,12 +210,15 @@ class SerialManager:
                 timeout=1,
                 write_timeout=2,
             )
+            self.rx_buffer = ""
+            self.rx_discarding = False
 
             try:
                 self.oled.connect()
             except Exception as error:
                 self.oled.disconnect()
                 self._log_warning("OLED", "No se pudo iniciar el canal opcional: %s" % error)
+            self.identity.connect()
             self.last_device = device
             self.state = "RECONNECTING"
 
@@ -314,6 +322,8 @@ class SerialManager:
 
             if getattr(self, "oled", None) is not None:
                 self.oled.disconnect()
+            if getattr(self, "identity", None) is not None:
+                self.identity.disconnect()
             self.port = None
             self.connected = False
             self.rx_buffer = ""
@@ -379,6 +389,10 @@ class SerialManager:
                         line = self.rx_buffer.strip()
                         if line in ("!MODE|AUTO", "!MODE|SILENT", "!MODE|TURBO"):
                             modes.append(line.split("|", 1)[1])
+                        elif line.startswith("!IDENTITY|"):
+                            identity = getattr(self, "identity", None)
+                            if identity is not None:
+                                identity.handle_line(line)
                         elif getattr(self, "oled", None) is not None:
                             try:
                                 self.oled.handle_line(line)
@@ -413,16 +427,27 @@ class SerialManager:
         self.oled.service(self._send_oled)
 
     def _send_oled(self, line):
+        return self._write_optional_line(line, "OLED")
+
+    def service_identity(self):
+        """Probe after thermal TX, using the existing serial owner."""
+        if self.port is not None and self.connected and not self.fail_safe:
+            self.identity.service(self._send_identity)
+
+    def _send_identity(self, line):
+        return self._write_optional_line(line, "IDENTITY")
+
+    def _write_optional_line(self, line, channel):
         if self.port is None or not self.connected or self.fail_safe:
             return False
         try:
             data = line.encode("ascii")
             if len(data) > 80 or self.port.write(data) != len(data):
-                raise serial.SerialTimeoutException("Escritura OLED incompleta")
+                raise serial.SerialTimeoutException("Escritura %s incompleta" % channel)
             # Never refresh last_tx_ok or clear fail_safe for optional traffic.
             return True
         except Exception as error:
-            self.mark_disconnected("OLED TX: %s" % error)
+            self.mark_disconnected("%s TX: %s" % (channel, error))
             self.fail_safe = True
             self.state = "FAIL-SAFE"
             return False

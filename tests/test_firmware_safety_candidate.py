@@ -9,6 +9,8 @@ import types
 import unittest
 from unittest.mock import patch
 
+from fan_control.oled_display import default_preferences, packet_preferences
+
 ROOT = Path(__file__).resolve().parents[1]
 CANDIDATE = ROOT / 'firmware/candidates/safety-rc1/main.py'
 REFERENCE_SHA = '1ad0cf8ef9a6b996bdc1c07c799d9c9c72f7aff159b1f933c3cb6ffd8a3e314f'
@@ -210,7 +212,7 @@ class FirmwareSafetyTests(unittest.TestCase):
                 self.assertEqual(frame['mode'], mode)
         self.assertEqual(self.fw.parse_frame('@0,100')['fans'], (0, 100))
 
-    def test_real_rc3_packet_builder_is_compatible(self):
+    def test_real_packet_builder_is_compatible(self):
         path = ROOT / 'src/unraid/rp2040_fan_control_webui_dev.py'
         fn = next(x for x in ast.parse(path.read_text()).body if isinstance(x, ast.FunctionDef) and x.name == 'build_packet')
         namespace = {'FAN1_DISKS': {('MODEL_A', 'FIXTURE_A'), ('MODEL_B', 'FIXTURE_B')},
@@ -223,7 +225,9 @@ class FirmwareSafetyTests(unittest.TestCase):
                      'system_info': lambda: 'SYS ' + 'X' * 100,
                      'disk_text': lambda x: x[0] + 'X' * 100,
                      'disk_temperature': lambda x: '35C', 'disk_state': lambda x: 'ACTIVE',
-                     'fan1_current': 35, 'fan2_current': 40}
+                     'fan1_current': 35, 'fan2_current': 40,
+                     'OLED_DISPLAY': types.SimpleNamespace(current=default_preferences),
+                     'packet_preferences': packet_preferences}
         exec(compile(ast.Module(body=[fn], type_ignores=[]), str(path), 'exec'), namespace)
         body = namespace['build_packet']()
         for mode in self.fw.MODES:

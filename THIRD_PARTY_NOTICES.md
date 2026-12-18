@@ -26,3 +26,9 @@ Unraid y MicroPython no se redistribuyen dentro de este paquete.
 El archivo `fan.png` de RC7-r1 es un dibujo geométrico original creado
 para RP2040 Fan Control. Forma parte del proyecto y se distribuye bajo
 su licencia MIT.
+
+## Tipografía de la OLED
+
+El candidato de firmware OLED usa mapas de píxeles derivados de DejaVu Sans
+Mono Bold. Su [licencia completa](firmware/candidates/oled-selection-rc1/DEJAVU-LICENSE.txt)
+acompaña al código de dibujo del candidato.

@@ -129,7 +129,7 @@ def render_plg(payload, root=ROOT):
         blocks.append(block)
     text = ('<?xml version="1.0"?>\n'
             '<PLUGIN name="rp2040-fan-control" author="peromingo" version="' + version + '" launch="Settings/RP2040FanControl" pluginURL="' + UPDATE_URL + '">\n'
-            '<CHANGES>\nPersistent FAN1/FAN2 temperature sources and serial selection, live WebUI with OLED controls and preview, opt-in startup and transactional installation. OLED commands require compatible firmware.\n</CHANGES>\n'
+            '<CHANGES>\nUSB firmware identity, 24-hour in-memory fan history and disk/page selection for compatible OLED firmware. Keeps the existing thermal control, OLED controls, opt-in startup and transactional installation.\n</CHANGES>\n'
             '<FILE Run="/bin/bash"><INLINE><![CDATA[' + blocks[0] + ']]></INLINE></FILE>\n'
             '<FILE Run="/bin/bash" Method="remove"><INLINE><![CDATA[' + blocks[1] + ']]></INLINE></FILE>\n</PLUGIN>\n')
     return text.encode(), blocks

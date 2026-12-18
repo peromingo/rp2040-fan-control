@@ -5,6 +5,8 @@ nobody ALL=(root) NOPASSWD: \
   /usr/local/sbin/rp2040-fan-control-webui get-config, \
   /usr/local/sbin/rp2040-fan-control-webui serial-config, \
   /usr/local/sbin/rp2040-fan-control-webui save-serial-port, \
+  /usr/local/sbin/rp2040-fan-control-webui get-oled-display, \
+  /usr/local/sbin/rp2040-fan-control-webui save-oled-display, \
   /usr/local/sbin/rp2040-fan-control-webui save-config, \
   /usr/local/sbin/rp2040-fan-control-webui start, \
   /usr/local/sbin/rp2040-fan-control-webui stop, \

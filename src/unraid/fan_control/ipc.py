@@ -36,6 +36,7 @@ class RuntimeIPC:
         self.channel = channel
         self.runtime_dir = Path(runtime_dir)
         self.status_path = self.runtime_dir / "status.json"
+        self.history_path = self.runtime_dir / "history.json"
         self.command_path = self.runtime_dir / "command.json"
         self.result_path = self.runtime_dir / "command-result.json"
         self.seen_path = self.runtime_dir / "seen-requests.json"
@@ -96,6 +97,14 @@ class RuntimeIPC:
             return True
         except (OSError, TypeError, ValueError):
             # A web/status problem must not stop the fan-control loop.
+            return False
+
+    def publish_history(self, history: dict[str, Any]) -> bool:
+        """Expose the current daemon's samples via the same volatile IPC directory."""
+        try:
+            self._atomic_json(self.history_path, history)
+            return True
+        except (OSError, TypeError, ValueError):
             return False
 
     def _write_result(self, request_id: str | None, ok: bool, message: str,
