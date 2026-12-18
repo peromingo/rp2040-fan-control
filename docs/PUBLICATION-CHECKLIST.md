@@ -1,6 +1,6 @@
 # Lista de pruebas y tareas de publicación
 
-Actualizada el 2026-12-15. La [estable v0.8.1](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1) quedó publicada y su canal se verificó desde el N100. RC7-r1 está publicada como prerelease de descarga directa. RC2 sigue en el canal preview. Una casilla completada se limita al alcance indicado; no implica compatibilidad universal ni aprobación de una versión estable. La evidencia y los hashes públicos se resumen en [VALIDATION-STATUS.md](VALIDATION-STATUS.md).
+Actualizada el 2026-12-18. La prerelease [v0.8.2-rc1](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.2-rc1) se verificó desde NAS-PERO. La [estable v0.8.1](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1) quedó publicada y su canal se verificó desde el N100. RC7-r1 está publicada como prerelease de descarga directa. RC2 sigue en el canal preview. Una casilla completada se limita al alcance indicado; no implica compatibilidad universal ni aprobación de una versión estable. La evidencia y los hashes públicos se resumen en [VALIDATION-STATUS.md](VALIDATION-STATUS.md).
 
 ## Implementación y paquete
 
@@ -67,6 +67,21 @@ Publicación de `v0.8.1` cerrada con la comprobación del canal desde el N100. P
 - [x] Reiniciar el N100 con `ENABLE`. El gancho de arranque inició el daemon y reaparecieron la identidad en la WebUI, la OLED, la regulación y los mismos seis discos.
 
 [Resultados y alcance de Identity](VALIDATION-STATUS.md#identidad-serie-en-safety--oled-powerfix).
+
+## Prerelease v0.8.2-rc1 y preparación de v0.8.2 estable
+
+- [x] Integrar Identity, histórico gráfico y selección OLED. La [CI del commit `cc7ebdf`](https://github.com/peromingo/rp2040-fan-control/actions/runs/50099724486) aprobó Python, MicroPython Unix y la reconstrucción del PLG.
+- [x] Verificar la instalación limpia de RC4 Integration en NAS-PERO con `ENABLE` ausente y el daemon detenido.
+- [x] Verificar la actualización y el arranque automático del N100 con `ENABLE`, recuperación del histórico, selección OLED, regulación y seis discos.
+- [x] Comprobar los cuatro controles OLED, la reversión a `v0.8.1` y la vuelta a RC4 conservando la configuración.
+- [x] Publicar la [prerelease v0.8.2-rc1](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.2-rc1) con el PLG `0.8.1-rc4-integration` y su SHA-256. Etiqueta verificada en `cc7ebdf5d6c7c34588a2f81594413317625d53d3`.
+- [x] Descargar ambos adjuntos desde la prerelease en NAS-PERO. El SHA-256 del PLG coincide con `94143ee14fe939618490ea9049dfe1639747ddfa518134c32639e698233661a0`.
+- [ ] Preparar el PLG exacto `0.8.2`, revisar su diff respecto al candidato aprobado y ejecutar CI sobre el commit de lanzamiento.
+- [ ] Completar la revisión final de seguridad, licencias, dependencias y compatibilidad documentada.
+- [ ] Comprobar el PLG estable preparado en NAS-PERO y el N100, incluida la actualización y el funcionamiento del histórico, la OLED y la regulación.
+- [ ] Publicar `v0.8.2` desde el commit aprobado, adjuntar el PLG con su checksum y verificar la consulta del canal estable desde el N100.
+
+[Registro de validación de RC4](VALIDATION-STATUS.md#candidato-de-integración-rc4-en-nas-pero-y-n100).
 
 ## Seguimiento RC3 (actualizado 2026-11-27)
 
