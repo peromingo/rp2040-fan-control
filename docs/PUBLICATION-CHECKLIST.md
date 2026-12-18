@@ -81,7 +81,9 @@ Publicación de `v0.8.1` cerrada con la comprobación del canal desde el N100. P
 - [x] Comprobar el PLG `0.8.2` corregido en NAS-PERO y el N100. SHA-256: `4682bc7e012f3a36b9858fffb3b04e02571b2a14e61f0a849bae4d3efb94f72d`. En NAS-PERO se conservaron `ENABLE` ausente y daemon detenido; en el N100 se verificaron los scripts, permisos, configuración, serie, seis discos, histórico, OLED y regulación y el mantenedor confirmó el funcionamiento con el array iniciado. [Resultados](VALIDATION-STATUS.md#preparación-y-validación-de-v082).
 - [x] Preparar el borrador estable `v0.8.2` con los dos adjuntos y el destino fijado al commit aprobado. La [ejecución de preparación](https://github.com/peromingo/rp2040-fan-control/actions/runs/50194092067) reconstruyó el paquete exacto y cotejó ambos adjuntos descargados. Durante la preparación, el canal estable permaneció en `v0.8.1`.
 - [x] Publicar la [estable `v0.8.2`](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.2). La [ejecución de publicación](https://github.com/peromingo/rp2040-fan-control/actions/runs/50194562122) confirmó la etiqueta en `3676aa30a17705b445b7319ab942bab564e4d5ae` y ambos adjuntos descargados desde la versión y el canal estable, con el SHA-256 probado.
-- [ ] Verificar la consulta del canal estable desde el N100.
+- [x] Verificar la consulta del canal estable desde el N100. El 2026-12-18 `plugin check` descargó el PLG e informó de `0.8.2`. El checksum del canal coincidió con el valor fijado y `sha256sum -c` devolvió `OK` para el PLG. [Resultados](VALIDATION-STATUS.md#preparación-y-validación-de-v082).
+
+Publicación estable `v0.8.2` cerrada el 2026-12-18 con la verificación del canal desde el N100.
 
 [Registro de validación de RC4](VALIDATION-STATUS.md#candidato-de-integración-rc4-en-nas-pero-y-n100).
 
