@@ -332,6 +332,19 @@ Pruebas del 2026-12-17 y el 2026-12-18 con Unraid 7.4.1. El PLG declara la versi
 | Descarga de la prerelease desde NAS-PERO | El 2026-12-18 se descargaron directamente desde GitHub el PLG y su archivo `.sha256`. El archivo de checksum coincidió con el valor fijado del candidato y `sha256sum -c` devolvió `OK` para el PLG. |
 
 
+## Preparación y validación de v0.8.2
+
+El PLG estable preparado declara `0.8.2`, con SHA-256 `4682bc7e012f3a36b9858fffb3b04e02571b2a14e61f0a849bae4d3efb94f72d`. La [CI del commit `3676aa3`](https://github.com/peromingo/rp2040-fan-control/actions/runs/50191201681) aprobó 390 pruebas en cada versión de Python, MicroPython Unix y la reconstrucción del paquete.
+
+| Prueba | Resultado |
+| --- | --- |
+| Revisión de preparación | Se aisló la ejecución de Python en el auxiliar privilegiado y el wrapper y se añadieron tres pruebas de regresión. Se verificaron las licencias distribuidas, la dependencia fijada, el contenido publicable y la compatibilidad documentada. |
+| Actualización en NAS-PERO, 2026-12-18 | Se verificó el SHA-256 del PLG `0.8.2` y de los dos scripts corregidos. Se archivó RC4 y se confirmó la versión instalada, `ENABLE` ausente y daemon detenido. |
+| Actualización en el N100, 2026-12-18 | Se verificaron las copias de RC4 y de `0.8.2`, el PLG instalado y los dos scripts corregidos. Se comprobó que `nobody` carece de permiso de escritura en la aplicación, sus rutas padre y auxiliares. Se mantuvieron la configuración térmica, el puerto serie, la selección OLED y `ENABLE`. |
+| Regulación y puesta en servicio en el N100 | Se confirmaron los mismos seis discos en tres tomas recientes, serie conectada y fail-safe desactivado. Identity respondió, la OLED quedó lista con el Toshiba visible, y FAN1 y FAN2 alcanzaron sus objetivos del 40 % y 33 %. El histórico registró tres muestras de la nueva sesión y las 142 anteriores quedaron archivadas. El mantenedor confirmó el funcionamiento tras iniciar el array. |
+
+La prueba del PLG corregido quedó completada en ambos equipos. La publicación y la comprobación del canal estable desde Unraid corresponden a la siguiente etapa.
+
 ## Reposo del ST1000NX y lectura SMART
 
 Captura pasiva en el N100 el 2026-12-17, con el array y el daemon en marcha. El script leyó `disks.ini` y el estado del plugin en cada toma de 5 s. Se observaron tres ciclos en dos horas. Horas locales del servidor (UTC+1).
