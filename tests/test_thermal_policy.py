@@ -102,13 +102,13 @@ class ThermalPolicyTests(unittest.TestCase):
                 self.assertEqual(assess_disk(observation, NOW).state, "unverified")
 
     def test_invalid_values_cannot_count_as_temperatures(self):
-        for value in (0, -127, -21, 101, float("nan"), float("inf"), True, "38"):
+        for value in (0, -127, -21, 101, 10**400, float("nan"), float("inf"), True, "38"):
             with self.subTest(value=value):
                 result = assess_disk(disk(value, power="STBY"), NOW)
                 self.assertEqual((result.state, result.temperature_c), ("invalid", None))
 
     def test_future_or_invalid_timestamp_is_not_fresh(self):
-        for stamp in (NOW + 1, float("nan"), float("inf"), True, None):
+        for stamp in (NOW + 1, -(10**400), 10**400, float("nan"), float("inf"), True, None):
             with self.subTest(stamp=stamp):
                 result = assess_disk(DiskObservation(True, Reading(38, stamp), PowerObservation("STBY", stamp)), NOW)
                 self.assertEqual((result.state, result.temperature_c), ("stale", None))

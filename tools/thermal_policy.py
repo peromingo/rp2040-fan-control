@@ -47,13 +47,13 @@ class GroupAssessment:
 
 
 def _finite_number(value):
-    return type(value) in (int, float) and isfinite(value)
+    return type(value) is int or (type(value) is float and isfinite(value))
 
 
 def _fresh(observed_at, now, max_age):
     return (
         _finite_number(observed_at) and _finite_number(now)
-        and 0 <= now - observed_at < max_age
+        and now - max_age < observed_at <= now
     )
 
 
