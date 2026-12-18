@@ -79,7 +79,9 @@ Publicación de `v0.8.1` cerrada con la comprobación del canal desde el N100. P
 - [x] Preparar el PLG exacto `0.8.2` y verificar el diff. La [CI del commit `3676aa3`](https://github.com/peromingo/rp2040-fan-control/actions/runs/50191201681) aprobó 390 pruebas por entorno Python, MicroPython Unix y la reconstrucción del PLG.
 - [x] Completar la revisión de seguridad, licencias, dependencias y compatibilidad para el PLG `0.8.2`. Se aisló la ejecución de Python del auxiliar privilegiado y el wrapper, se añadieron pruebas de regresión y se reconstruyó el PLG con su SHA-256 definitivo.
 - [x] Comprobar el PLG `0.8.2` corregido en NAS-PERO y el N100. SHA-256: `4682bc7e012f3a36b9858fffb3b04e02571b2a14e61f0a849bae4d3efb94f72d`. En NAS-PERO se conservaron `ENABLE` ausente y daemon detenido; en el N100 se verificaron los scripts, permisos, configuración, serie, seis discos, histórico, OLED y regulación y el mantenedor confirmó el funcionamiento con el array iniciado. [Resultados](VALIDATION-STATUS.md#preparación-y-validación-de-v082).
-- [ ] Publicar `v0.8.2` desde el commit aprobado, adjuntar el PLG con su checksum y verificar la consulta del canal estable desde el N100.
+- [x] Preparar el borrador estable `v0.8.2` con los dos adjuntos y el destino fijado al commit aprobado. La [ejecución de preparación](https://github.com/peromingo/rp2040-fan-control/actions/runs/50194092067) reconstruyó el paquete exacto y cotejó ambos adjuntos descargados. El canal estable sigue en `v0.8.1`.
+- [ ] Publicar `v0.8.2`, verificar que la etiqueta apunta al commit aprobado y cotejar los adjuntos publicados.
+- [ ] Verificar la consulta del canal estable desde el N100.
 
 [Registro de validación de RC4](VALIDATION-STATUS.md#candidato-de-integración-rc4-en-nas-pero-y-n100).
 
