@@ -1,0 +1,105 @@
+name: Prepare reviewed v0.8.2 draft
+on:
+  push:
+    branches: ['release/v0.8.2-draft']
+permissions:
+  contents: read
+concurrency:
+  group: release-v0.8.2-draft
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.repository == 'peromingo/rp2040-fan-control'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    env:
+      TAG: v0.8.2
+      REVIEWED: 3676aa30a17705b445b7319ab942bab564e4d5ae
+      PLG: rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg
+      EXPECTED: 4682bc7e012f3a36b9858fffb3b04e02571b2a14e61f0a849bae4d3efb94f72d
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3676aa30a17705b445b7319ab942bab564e4d5ae
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Rebuild the package verified on Unraid
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$REVIEWED"
+          python -m pip download --only-binary=:all: --no-deps --dest "$RUNNER_TEMP/rp2040-deps" pyserial==3.5
+          python tools/build_integration_plg.py "$RUNNER_TEMP/release" --wheel "$RUNNER_TEMP/rp2040-deps/pyserial-3.5-py2.py3-none-any.whl"
+          cd "$RUNNER_TEMP/release"
+          printf '%s  %s\n' "$EXPECTED" "$PLG" | cmp - "$PLG.sha256"
+          sha256sum -c "$PLG.sha256"
+      - name: Create and verify an unpublished draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/50191201681" --jq '.head_sha + ":" + .conclusion')" = "$REVIEWED:success"
+          latest_before=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo 'The release tag already exists; refusing to overwrite it.' >&2
+            exit 1
+          fi
+          cd "$RUNNER_TEMP/release"
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            cat > "$RUNNER_TEMP/release-notes.md" <<'NOTES'
+          ## RP2040 Fan Control 0.8.2
+          
+          Versión estable del plugin para Unraid, basada en la integración validada en `v0.8.2-rc1` y revisada antes de la publicación.
+          
+          ### Cambios
+          
+          - Identidad RP2040 en la WebUI, con versión de firmware y MicroPython cuando el controlador admite la consulta `?IDENTITY`.
+          - Histórico de temperaturas, PWM enviado y objetivos de FAN1 y FAN2, con vistas de 1, 6 y 24 horas. Registra una muestra cada 30 segundos, conserva hasta 2880 muestras en memoria y empieza una sesión nueva al reiniciar el daemon.
+          - Selección de páginas y discos de la OLED desde la WebUI, con listas de discos disponibles y seleccionados. Se guarda independientemente de las fuentes térmicas.
+          - Recuperación y encendido/apagado de la OLED y vista previa simulada con firmware compatible.
+          - Ejecución aislada de Python en el auxiliar privilegiado y el wrapper, con pruebas de regresión.
+          
+          ### Validación
+          
+          - NAS-PERO (Unraid 7.4.1): PLG y auxiliares verificados, `ENABLE` ausente y daemon detenido.
+          - Unraid-N100 (Unraid 7.4.1): actualización con los seis discos originales, configuración conservada, serie conectada, regulación de ambos ventiladores, Identity, histórico y selección OLED. Funcionamiento confirmado con el array iniciado.
+          - CI del commit probado: 390 pruebas por entorno Python 3.11 y 3.12, MicroPython Unix y reconstrucción reproducible del PLG.
+          
+          [Resultados de validación](https://github.com/peromingo/rp2040-fan-control/blob/main/docs/VALIDATION-STATUS.md#preparación-y-validación-de-v082) · [CI](https://github.com/peromingo/rp2040-fan-control/actions/runs/50191201681)
+          
+          ### Instalación y compatibilidad
+          
+          Requiere Python 3.11 o posterior, `smartctl` y un puerto serie compatible. Se ha probado en Unraid 7.4.1. Las funciones Identity y de la OLED requieren el firmware correspondiente. El PLG conserva el firmware instalado y la configuración local. Consulta el [README del commit probado](https://github.com/peromingo/rp2040-fan-control/blob/3676aa30a17705b445b7319ab942bab564e4d5ae/README.md) para los requisitos y el procedimiento.
+          
+          Detén el servicio desde la WebUI antes de actualizar. Instala el PLG con su nombre original y, si usas el controlador, inicia el servicio y comprueba la conexión, las fuentes térmicas y la regulación.
+          
+          Descarga ambos adjuntos y verifica el PLG desde el directorio de descarga con `sha256sum -c rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg.sha256`.
+          
+          SHA-256 del PLG
+          
+          ```text
+          4682bc7e012f3a36b9858fffb3b04e02571b2a14e61f0a849bae4d3efb94f72d
+          ```
+          NOTES
+            gh release create "$TAG" "$PLG" "$PLG.sha256" --repo "$GITHUB_REPOSITORY" \
+              --target "$REVIEWED" --draft --title 'RP2040 Fan Control 0.8.2' \
+              --notes-file "$RUNNER_TEMP/release-notes.md"
+          fi
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,targetCommitish,tagName,assets,url > "$RUNNER_TEMP/draft.json"
+          jq -e --arg target "$REVIEWED" --arg tag "$TAG" --arg plg "$PLG" \
+            '.isDraft and (.isPrerelease | not) and .targetCommitish == $target and .tagName == $tag and ([.assets[].name] | sort) == [$plg, ($plg + ".sha256")]' \
+            "$RUNNER_TEMP/draft.json"
+          mkdir downloaded
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir downloaded --pattern "$PLG" --pattern "$PLG.sha256"
+          cmp "$PLG" "downloaded/$PLG"
+          cmp "$PLG.sha256" "downloaded/$PLG.sha256"
+          (cd downloaded && sha256sum -c "$PLG.sha256")
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$latest_before"
+          jq '{isDraft,isPrerelease,targetCommitish,tagName,assets: [.assets[] | {name,size}],url}' "$RUNNER_TEMP/draft.json"
+          echo "Draft verified: $TAG $EXPECTED; stable channel remains $latest_before"
