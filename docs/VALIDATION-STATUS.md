@@ -315,6 +315,23 @@ Validación del candidato `0.8.1-rc3-oled-selection` el 2026-12-17 en el N100 co
 
 Prueba cerrada para este candidato en el N100. La versión estable publicada sigue siendo `v0.8.1`.
 
+## Candidato de integración RC4 en NAS-PERO y N100
+
+Pruebas del 2026-12-17 y el 2026-12-18 con Unraid 7.4.1. El PLG declara la versión `0.8.1-rc4-integration` y su SHA-256 es `94143ee14fe939618490ea9049dfe1639747ddfa518134c32639e698233661a0`. La [CI del commit `cc7ebdf`](https://github.com/peromingo/rp2040-fan-control/actions/runs/50099724486) aprobó Python 3.11, Python 3.12 y MicroPython Unix, y reprodujo ese PLG.
+
+| Prueba | Resultado |
+| --- | --- |
+| Instalación limpia en NAS-PERO | Se archivó el estado anterior y se comprobó el SHA-256 del PLG descargado y del instalado. El instalador creó la configuración de ejemplo. `ENABLE` siguió ausente y el daemon quedó detenido al terminar. |
+| Actualización en el N100 | Se verificó el PLG nuevo y se guardó una copia del anterior, `0.8.1-rc3-oled-selection`, junto con la configuración y el histórico. Con el array detenido se comprobó el funcionamiento inicial del candidato y la presencia de los mismos seis discos. |
+| Arranque automático del N100 después de reiniciar Unraid | El PID activo del daemon coincidió con el registrado por el gancho `startup` en el tramo nuevo del log. `ENABLE` y la selección OLED coincidieron con la copia anterior. Con el array iniciado se verificaron los mismos seis discos en tres tomas consecutivas. |
+| Histórico, OLED y regulación después del reinicio | El histórico tenía 18 muestras de la nueva sesión, con un intervalo de 30 s. La OLED quedó lista y el mantenedor confirmó el Toshiba y las páginas elegidas en la pantalla física. La serie se conectó, Identity respondió y FAN1 y FAN2 alcanzaron sus objetivos de PWM del 38 % y el 33 %. |
+| Controles de la OLED en el N100 | El mantenedor verificó con RC4 los cuatro pasos en la pantalla física: apagar, recuperar apagada, encender y recuperar encendida. |
+| Reversión a `v0.8.1` | Se verificó el SHA-256 del PLG estable instalado. Se conservaron la configuración térmica, el puerto serie, la selección OLED y `ENABLE`. La serie se conectó con el fail-safe desactivado. FAN1 y FAN2 alcanzaron sus objetivos del 40 % y 33 %, con los mismos seis discos en tres tomas recientes. |
+| Vuelta a `0.8.1-rc4-integration` | Se verificó el SHA-256 del candidato reinstalado, la configuración preservada y los mismos seis discos en tres tomas recientes. Identity respondió, ambos ventiladores volvieron a sus objetivos y el histórico registró tres muestras de la nueva sesión. Las 56 muestras anteriores quedaron archivadas. El mantenedor comprobó que la OLED volvió a mostrar el Toshiba y que el equipo siguió funcionando tras iniciar el array. |
+| Publicación de la prerelease `v0.8.2-rc1` | Se publicó el PLG `0.8.1-rc4-integration` y su archivo SHA-256 el 2026-12-18. Se verificó que la etiqueta apunta al commit `cc7ebdf5d6c7c34588a2f81594413317625d53d3`, que pasó la CI. Los adjuntos descargados coincidieron con el PLG probado y su checksum. [Prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.2-rc1). |
+| Descarga de la prerelease desde NAS-PERO | El 2026-12-18 se descargaron directamente desde GitHub el PLG y su archivo `.sha256`. El archivo de checksum coincidió con el valor fijado del candidato y `sha256sum -c` devolvió `OK` para el PLG. |
+
+
 ## Reposo del ST1000NX y lectura SMART
 
 Captura pasiva en el N100 el 2026-12-17, con el array y el daemon en marcha. El script leyó `disks.ini` y el estado del plugin en cada toma de 5 s. Se observaron tres ciclos en dos horas. Horas locales del servidor (UTC+1).

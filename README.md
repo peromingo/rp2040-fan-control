@@ -2,7 +2,7 @@
 
 Controlador y WebUI para regular ventiladores mediante un RP2040. El firmware no devuelve confirmaciones serie (ACK): un comando correcto confirma que el daemon ha aceptado la solicitud y completado la escritura por serie; no confirma las RPM físicas de los ventiladores.
 
-La versión estable del plugin es **[v0.8.1](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1)**. Incluye asignación persistente de discos y CPU, selección del puerto serie, avisos sobre fuentes térmicas, arranque automático opcional y controles OLED cuando el firmware admite esas órdenes. [Descargar el PLG del canal estable](https://github.com/peromingo/rp2040-fan-control/releases/latest/download/rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg). La instalación y la consulta de actualizaciones se verificaron en el N100. Consulta el [registro de validación](docs/VALIDATION-STATUS.md) para ver el alcance y las pruebas de cada versión.
+Esta revisión genera el PLG **0.8.2**, basado en el [candidato v0.8.2-rc1](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.2-rc1). Incluye asignación persistente de discos y CPU, selección del puerto serie, avisos sobre fuentes térmicas, arranque automático opcional, Identity, histórico gráfico y controles y selección OLED con firmware compatible. El [canal estable](https://github.com/peromingo/rp2040-fan-control/releases/latest/download/rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg) sirve el PLG de la última versión estable publicada en GitHub. Consulta el [registro de validación](docs/VALIDATION-STATUS.md) para ver el alcance y las pruebas de cada versión.
 
 ## Estado de pruebas y tareas
 
@@ -86,11 +86,10 @@ El firmware recibe las tramas por `sys.stdin.buffer` y envía las solicitudes de
 
 El selector guarda la elección en `/boot/config/plugins/rp2040-fan-control/serial_port.conf`. En automático se exige un único candidato compatible: primero se buscan rutas `by-id` hacia un `ttyACM` y después dispositivos `ttyACM` directos. Si hay varios candidatos, hay que elegir uno explícitamente. La WebUI no ofrece los puertos `ttyS`.
 
-## Candidato de integración para v0.8.2
+## Funciones incorporadas en v0.8.2
 
-El PLG usa la versión interna `0.8.1-rc4-integration` para quedar entre el
-candidato OLED ya instalado y `0.8.2` en la comparación de versiones de Unraid.
-El candidato reúne la identidad USB del RP2040, el histórico de temperaturas y
+La versión interna `0.8.2` permite actualizar desde `0.8.1-rc4-integration`.
+Reúne la identidad USB del RP2040, el histórico de temperaturas y
 PWM de 1, 6 y 24 horas y la selección de discos y páginas en la OLED. El
 histórico toma una muestra cada 30 segundos y empieza una sesión nueva al
 reiniciar el daemon. La selección OLED se guarda aparte de la configuración
@@ -139,7 +138,7 @@ La ruta principal de la WebUI procesa los formularios que modifican el estado a 
 
 ## Publicación
 
-Los PLG históricos y sus SHA-256 se conservan en [el archivo de candidatos de `source-tree-review`](https://github.com/peromingo/rp2040-fan-control/tree/source-tree-review/plugin/candidates). El generador actual incorpora al PLG estable el enlace a la última versión publicada en GitHub. [Descargar el PLG del canal estable](https://github.com/peromingo/rp2040-fan-control/releases/latest/download/rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg) y consulta sus [notas de publicación](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.1).
+Los PLG históricos y sus SHA-256 se conservan en [el archivo de candidatos de `source-tree-review`](https://github.com/peromingo/rp2040-fan-control/tree/source-tree-review/plugin/candidates). El generador actual incorpora al PLG estable el enlace a la última versión publicada en GitHub. [Descargar el PLG del canal estable](https://github.com/peromingo/rp2040-fan-control/releases/latest/download/rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg) y consulta las [notas de publicación](https://github.com/peromingo/rp2040-fan-control/releases).
 
 Consulta `docs/SOURCE-PACKAGE-REVIEW.md`, `docs/GITHUB-PUBLICATION.md`, `CONTRIBUTING.md` y `SECURITY.md`. El procedimiento recoge las revisiones de autoría, licencias y seguridad para futuras publicaciones. El firmware se incluye como referencia; generar o instalar el paquete de Unraid no lo graba en el RP2040.
 

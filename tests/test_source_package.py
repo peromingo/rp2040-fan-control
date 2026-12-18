@@ -50,6 +50,7 @@ class SourcePackageTests(unittest.TestCase):
             # Unraid compares plugin versions with strcmp, so a plain 0.8.0
             # orders below its already installed 0.8.0-source-* builds.
             self.assertGreater(version, '0.8.0-source-rc7-status-display-r2')
+            self.assertGreater(version, '0.8.1-rc4-integration')
 
     def test_settings_entry_links_to_packaged_png(self):
         from tools.build_integration_plg import WEB
