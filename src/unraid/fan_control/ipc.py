@@ -37,6 +37,7 @@ class RuntimeIPC:
         self.runtime_dir = Path(runtime_dir)
         self.status_path = self.runtime_dir / "status.json"
         self.history_path = self.runtime_dir / "history.json"
+        self.smart_telemetry_path = self.runtime_dir / "smart-telemetry.json"
         self.command_path = self.runtime_dir / "command.json"
         self.result_path = self.runtime_dir / "command-result.json"
         self.seen_path = self.runtime_dir / "seen-requests.json"
@@ -103,6 +104,14 @@ class RuntimeIPC:
         """Expose the current daemon's samples via the same volatile IPC directory."""
         try:
             self._atomic_json(self.history_path, history)
+            return True
+        except (OSError, TypeError, ValueError):
+            return False
+
+    def publish_smart_telemetry(self, telemetry: dict[str, Any]) -> bool:
+        """Replace the private, volatile SMART diagnostics snapshot."""
+        try:
+            self._atomic_json(self.smart_telemetry_path, telemetry, mode=0o600)
             return True
         except (OSError, TypeError, ValueError):
             return False

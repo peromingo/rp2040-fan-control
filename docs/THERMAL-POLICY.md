@@ -115,3 +115,52 @@ lectura individual sigue pendiente de instrumentación. El resumen muestra los
 PWM y objetivos reales del daemon, los modos, los estados de serie y fail-safe,
 y la continuidad del histórico y la configuración. Se propone observar 120
 minutos a intervalos de 5 s con el array iniciado.
+
+## Instrumentación SMART individual del daemon
+
+El candidato de plugin `0.8.2-rc1-smart-telemetry` mide las consultas SMART
+que ya realiza el daemon. El mapa de temperaturas usado en la regulación
+conserva su comportamiento, incluida la desaparición inmediata del valor de
+un disco cuando falla su consulta. No se aplica todavía la política experimental.
+
+Cada ciclo de medición registra, por identidad persistente (modelo y serie), el
+instante monotónico al comenzar y terminar la lectura SMART existente. El
+archivo `/var/run/rp2040-fan-control/smart-telemetry.json` se reemplaza
+atómicamente, con permisos `0600`, después de publicar el estado y el histórico.
+Contiene el PID, la versión, la sesión del histórico y sendas marcas de tiempo
+monotónica y de calendario del snapshot. La prueba en el N100 deberá comprobar
+su coincidencia con el daemon y la sesión activos y la frescura del snapshot.
+
+| Campo individual | Significado |
+| --- | --- |
+| `state` | `pending` antes de una adquisición, `valid` si se aceptó la lectura, `no_temperature` si la lectura no devolvió un valor válido, `not_detected` si la identidad no se resolvió durante la detección |
+| `temperature_c` | Lectura válida del último ciclo, o `null` |
+| `reading_age_seconds` | Tiempo desde el comienzo de la consulta que aportó la lectura válida del último ciclo; `null` si no existe |
+| `result_age_seconds` | Tiempo desde la finalización de la consulta o desde la detección que no resolvió la identidad |
+| `read_duration_seconds` | Duración de la consulta SMART del ciclo, o `null` si no se realizó |
+| `last_valid_temperature_c` / `last_valid_age_seconds` | Última adquisición correcta en la misma instancia del daemon y su edad, conservadas con fines de diagnóstico |
+
+Se usa el inicio de la consulta como referencia conservadora dentro de la
+ventana de adquisición del host. El firmware del disco o el puente USB puede
+entregar su propia temperatura almacenada; su antigüedad interna sigue sin
+conocerse. La edad aumenta entre publicaciones del snapshot. Una nueva consulta
+fallida jamás renueva la edad de la última lectura correcta. El reloj monotónico
+evita que los ajustes del reloj de calendario cambien estas edades.
+
+La instrumentación no emite consultas SMART adicionales ni operaciones de energía,
+no cambia las curvas ni el protocolo del RP2040 y no requiere cambios en el
+firmware. El diagnóstico se conserva únicamente en el runtime en RAM; sus
+fallos de escritura se aíslan del estado principal y del histórico. La lectura
+privada de este archivo no se incorpora al endpoint de la WebUI.
+
+Diez pruebas nuevas simulan adquisición secuencial con tiempos distintos,
+lectura caducada, consulta fallida, identidad sin detectar, reaparición con
+ruta de dispositivo distinta, pérdida total de fuentes y restauración. Se ha
+verificado el bucle real del daemon con serie, CPU, SMART y estados de disco
+simulados. FAN1 alcanza el 100 % al perder todas sus fuentes, FAN2 mantiene
+su objetivo y la recuperación usa la rampa existente. Un fallo simulado de
+publicación del diagnóstico deja operativos el histórico y los envíos serie.
+
+La siguiente prueba en el N100 contrastará la edad medida en este archivo con
+las cachés de Unraid y los avisos y PWM del daemon. La clasificación de reposo y
+la caducidad que modificarían el control se evaluarán con esos datos.

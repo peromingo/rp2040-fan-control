@@ -58,6 +58,7 @@ from fan_control.utils import (
 )
 from fan_control.fan_controller import FanController
 from fan_control.history import FanHistory
+from fan_control.smart_telemetry import SmartTelemetry
 from fan_control.serial_manager import SerialManager
 from fan_control.ipc import RuntimeIPC, finalize_mode_request
 from fan_control.version import __version__
@@ -747,6 +748,7 @@ def main():
     runtime_ipc = None
     oled_ipc = None
     history = None
+    smart_telemetry = SmartTelemetry(ALL_DISKS)
     pending_mode_request = None
     try:
         runtime_ipc = RuntimeIPC()
@@ -889,7 +891,9 @@ def main():
         # SMART cada 10 segundos
         if now - last_smart >= SMART_INTERVAL:
 
-            disk_paths, newtemps = module_read_temperatures(ALL_DISKS)
+            observations = {}
+            disk_paths, newtemps = module_read_temperatures(ALL_DISKS, observations=observations)
+            smart_telemetry.update(observations)
 
             smart_last_read = time.time()
             smart_disk_count = len(disk_paths)
@@ -1255,6 +1259,15 @@ def main():
             except Exception as exc:
                 # Publicar estado es best-effort: nunca afecta a los ventiladores.
                 log_warning(LOGGER, "IPC", "No se pudo publicar el estado: %s" % exc)
+
+            try:
+                runtime_ipc.publish_smart_telemetry(smart_telemetry.snapshot(
+                    pid=os.getpid(), version=__version__,
+                    history_session=history.session if history is not None else None,
+                    clock=time.monotonic, wall_clock=time.time,
+                ))
+            except Exception as exc:
+                log_warning(LOGGER, "IPC", "No se pudo publicar el diagnóstico SMART: %s" % exc)
 
         print(
             "FAN1=%d%% FAN2=%d%% | "

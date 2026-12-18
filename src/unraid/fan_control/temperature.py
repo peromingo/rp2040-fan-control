@@ -1,7 +1,9 @@
 import re
+import time
 
 from .utils import run_cmd
 from .smart import get_disk_temp
+from .smart_telemetry import SmartObservation
 
 
 def get_candidate_disks():
@@ -92,9 +94,11 @@ def detect_disks(all_disks):
     return found
 
 
-def read_temperatures(all_disks):
+def read_temperatures(all_disks, *, observations=None, clock=time.monotonic):
     """
-    Detecta los discos conocidos y devuelve:
+    Detecta los discos conocidos y devuelve las rutas y temperaturas válidas.
+    Si se proporciona observations, registra los resultados y tiempos de cada
+    consulta SMART existente en un mapa diagnóstico independiente.
 
     {
         (modelo, serial): temperatura,
@@ -104,13 +108,27 @@ def read_temperatures(all_disks):
 
     disk_paths = detect_disks(all_disks)
     result = {}
+    if observations is not None:
+        discovered_at = clock()
+        observations.clear()
+        observations.update({
+            identity: SmartObservation("not_detected", completed_at=discovered_at)
+            for identity in all_disks if identity not in disk_paths
+        })
 
     for identity, device in disk_paths.items():
-
+        started_at = clock() if observations is not None else None
         temp = get_disk_temp(device)
-
-        if temp is not None and -20 <= temp <= 100:
+        valid = temp is not None and -20 <= temp <= 100
+        if valid:
             result[identity] = temp
+        if observations is not None:
+            observations[identity] = SmartObservation(
+                "valid" if valid else "no_temperature",
+                completed_at=clock(),
+                started_at=started_at,
+                temperature_c=temp if valid else None,
+            )
 
     return disk_paths, result
 

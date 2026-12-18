@@ -1,0 +1,6 @@
+{
+  "filename": "rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg",
+  "plg_sha256": "432f9efff47831be6f73b7cbf093bbb754a4f128423ff0db54bf9caca1386fc6",
+  "schema_version": 1,
+  "version": "0.8.2-rc1-smart-telemetry"
+}
