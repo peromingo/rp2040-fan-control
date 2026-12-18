@@ -5,12 +5,33 @@ PLUGIN_DIR=/boot/config/plugins/rp2040-fan-control
 APP_DIR="$PLUGIN_DIR/app"
 CONFIG="$PLUGIN_DIR/config.json"
 WRAPPER=/usr/local/sbin/rp2040-fan-control
-PYTHON="${RP2040_PYTHON:-$(command -v python3 || true)}"
+PYTHON_CONFIG="$PLUGIN_DIR/python-path"
 
+# Use trusted lookup paths for the sudo bridge and its Python subprocesses.
+cd /
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 [ "$(id -u)" -eq 0 ] || { echo 'error: root required' >&2; exit 1; }
-[ -n "$PYTHON" ] && [ -x "$PYTHON" ] || { echo 'error: python3 unavailable' >&2; exit 1; }
-export PYTHONPATH="$APP_DIR/vendor:$APP_DIR${PYTHONPATH:+:$PYTHONPATH}"
+unset PYTHONHOME PYTHONUSERBASE PYTHONSTARTUP
+export PYTHONNOUSERSITE=1
+export PYTHONPATH="$APP_DIR/vendor:$APP_DIR"
 export RP2040_FAN_CONFIG="$CONFIG"
+
+# Root can select an interpreter explicitly; WebUI calls use the persistent setting.
+if [ -n "${SUDO_USER:-}" ]; then
+    unset RP2040_PYTHON
+fi
+if [ -n "${RP2040_PYTHON:-}" ]; then
+    PYTHON="$RP2040_PYTHON"
+elif [ -r "$PYTHON_CONFIG" ]; then
+    IFS= read -r PYTHON < "$PYTHON_CONFIG" || true
+    case "${PYTHON:-}" in
+        /*) ;;
+        *) PYTHON="" ;;
+    esac
+else
+    PYTHON="$(command -v python3 || true)"
+fi
+[ -n "$PYTHON" ] && [ -x "$PYTHON" ] || { echo 'error: python3 unavailable' >&2; exit 1; }
 
 case "${1:-}" in
   status)

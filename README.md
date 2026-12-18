@@ -95,6 +95,13 @@ histórico toma una muestra cada 30 segundos y empieza una sesión nueva al
 reiniciar el daemon. La selección OLED se guarda aparte de la configuración
 térmica y requiere [firmware compatible](firmware/candidates/oled-selection-rc1/README.md).
 
+La validación en equipos reales corresponde a Unraid 7.4.1 con Python 3.11;
+la CI utiliza Python 3.11, 3.12 y PHP 8.2. El daemon requiere `smartctl` y un
+dispositivo serie USB compatible. Identity aparece cuando el firmware admite
+la consulta; los controles OLED se habilitan tras negociar sus capacidades.
+El auxiliar y el wrapper utilizan los módulos empaquetados y las rutas de
+Python configuradas por el administrador.
+
 ## Generar el PLG instalable
 
 Con Python 3.11 o posterior:

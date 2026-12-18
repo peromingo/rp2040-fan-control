@@ -5,6 +5,11 @@ set -eu
 
 PLUGIN_DIR="/boot/config/plugins/rp2040-fan-control"
 APP_DIR="$PLUGIN_DIR/app"
+# Use the packaged modules for diagnostics, configuration checks and the daemon.
+cd /
+unset PYTHONHOME PYTHONUSERBASE PYTHONSTARTUP
+export PYTHONNOUSERSITE=1
+export PYTHONPATH="$APP_DIR/vendor:$APP_DIR"
 DAEMON="$APP_DIR/rp2040_fan_control_webui_dev.py"
 LOCAL_CONFIG="$APP_DIR/fan_control/site_config_local.py"
 JSON_CONFIG="$PLUGIN_DIR/config.json"
@@ -85,7 +90,7 @@ check_dependencies() {
     if [ -n "$PYTHON" ] && [ -x "$PYTHON" ]; then
         say "Python: $PYTHON"
         "$PYTHON" --version 2>&1 || failed=1
-        if PYTHONPATH="$APP_DIR/vendor:$APP_DIR${PYTHONPATH:+:$PYTHONPATH}" "$PYTHON" -c 'import serial; print("pyserial:", getattr(serial, "__version__", "version desconocida"))' 2>&1; then
+        if "$PYTHON" -c 'import serial; print("pyserial:", getattr(serial, "__version__", "version desconocida"))' 2>&1; then
             :
         else
             say "pyserial no está disponible en el intérprete seleccionado"
@@ -109,8 +114,6 @@ start_service() {
     [ -f "$ENABLE_MARKER" ] || { say 'servicio desactivado; cree ENABLE solo después de configurar y revisar el sistema'; return 0; }
     [ -f "$DAEMON" ] || { say "no se encuentra el daemon: $DAEMON"; return 1; }
     check_dependencies || { say 'faltan dependencias; el servicio no se inicia'; return 1; }
-    # Use the pyserial copy bundled with this plugin; no global pip install is needed.
-    export PYTHONPATH="$APP_DIR/vendor:$APP_DIR${PYTHONPATH:+:$PYTHONPATH}"
     if [ -f "$JSON_CONFIG" ]; then
         if ! "$PYTHON" -c 'from fan_control.configuration import load_configuration; load_configuration()' >/dev/null 2>&1; then
             say 'config.json no es válida; revise los grupos HDD/CPU en la WebUI'

@@ -77,7 +77,7 @@ Publicación de `v0.8.1` cerrada con la comprobación del canal desde el N100. P
 - [x] Publicar la [prerelease v0.8.2-rc1](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.2-rc1) con el PLG `0.8.1-rc4-integration` y su SHA-256. Etiqueta verificada en `cc7ebdf5d6c7c34588a2f81594413317625d53d3`.
 - [x] Descargar ambos adjuntos desde la prerelease en NAS-PERO. El SHA-256 del PLG coincide con `94143ee14fe939618490ea9049dfe1639747ddfa518134c32639e698233661a0`.
 - [ ] Preparar el PLG exacto `0.8.2`, revisar su diff respecto al candidato aprobado y ejecutar CI sobre el commit de lanzamiento.
-- [ ] Completar la revisión final de seguridad, licencias, dependencias y compatibilidad documentada.
+- [x] Revisar seguridad, licencias, dependencias y compatibilidad de v0.8.2. Se han aislado las importaciones de Python del auxiliar privilegiado y del wrapper y se han añadido pruebas de regresión. El paquete conserva MIT y la licencia de pyserial; los mapas de píxeles de DejaVu incluyen su licencia en el árbol de firmware. El wheel de pyserial 3.5 coincide con PyPI y la consulta OSV para esa versión no devolvió avisos. El alcance físico registrado corresponde a Unraid 7.4.1 y los ensayos del candidato anterior; el PLG reconstruido debe verificarse en ambos equipos.
 - [ ] Comprobar el PLG estable preparado en NAS-PERO y el N100, incluida la actualización y el funcionamiento del histórico, la OLED y la regulación.
 - [ ] Publicar `v0.8.2` desde el commit aprobado, adjuntar el PLG con su checksum y verificar la consulta del canal estable desde el N100.
 
