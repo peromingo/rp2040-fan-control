@@ -76,9 +76,9 @@ Publicación de `v0.8.1` cerrada con la comprobación del canal desde el N100. P
 - [x] Comprobar los cuatro controles OLED, la reversión a `v0.8.1` y la vuelta a RC4 conservando la configuración.
 - [x] Publicar la [prerelease v0.8.2-rc1](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.2-rc1) con el PLG `0.8.1-rc4-integration` y su SHA-256. Etiqueta verificada en `cc7ebdf5d6c7c34588a2f81594413317625d53d3`.
 - [x] Descargar ambos adjuntos desde la prerelease en NAS-PERO. El SHA-256 del PLG coincide con `94143ee14fe939618490ea9049dfe1639747ddfa518134c32639e698233661a0`.
-- [ ] Preparar el PLG exacto `0.8.2`, revisar su diff respecto al candidato aprobado y ejecutar CI sobre el commit de lanzamiento.
-- [ ] Completar la revisión final de seguridad, licencias, dependencias y compatibilidad documentada.
-- [ ] Comprobar el PLG estable preparado en NAS-PERO y el N100, incluida la actualización y el funcionamiento del histórico, la OLED y la regulación.
+- [x] Preparar el PLG exacto `0.8.2` y verificar el diff. La [CI del commit `3676aa3`](https://github.com/peromingo/rp2040-fan-control/actions/runs/50191201681) aprobó 390 pruebas por entorno Python, MicroPython Unix y la reconstrucción del PLG.
+- [x] Completar la revisión de seguridad, licencias, dependencias y compatibilidad para el PLG `0.8.2`. Se aisló la ejecución de Python del auxiliar privilegiado y el wrapper, se añadieron pruebas de regresión y se reconstruyó el PLG con su SHA-256 definitivo.
+- [x] Comprobar el PLG `0.8.2` corregido en NAS-PERO y el N100. SHA-256: `4682bc7e012f3a36b9858fffb3b04e02571b2a14e61f0a849bae4d3efb94f72d`. En NAS-PERO se conservaron `ENABLE` ausente y daemon detenido; en el N100 se verificaron los scripts, permisos, configuración, serie, seis discos, histórico, OLED y regulación y el mantenedor confirmó el funcionamiento con el array iniciado. [Resultados](VALIDATION-STATUS.md#preparación-y-validación-de-v082).
 - [ ] Publicar `v0.8.2` desde el commit aprobado, adjuntar el PLG con su checksum y verificar la consulta del canal estable desde el N100.
 
 [Registro de validación de RC4](VALIDATION-STATUS.md#candidato-de-integración-rc4-en-nas-pero-y-n100).
