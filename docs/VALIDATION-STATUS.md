@@ -328,6 +328,8 @@ Pruebas del 2026-12-17 y el 2026-12-18 con Unraid 7.4.1. El PLG declara la versi
 | Controles de la OLED en el N100 | El mantenedor verificó con RC4 los cuatro pasos en la pantalla física: apagar, recuperar apagada, encender y recuperar encendida. |
 | Reversión a `v0.8.1` | Se verificó el SHA-256 del PLG estable instalado. Se conservaron la configuración térmica, el puerto serie, la selección OLED y `ENABLE`. La serie se conectó con el fail-safe desactivado. FAN1 y FAN2 alcanzaron sus objetivos del 40 % y 33 %, con los mismos seis discos en tres tomas recientes. |
 | Vuelta a `0.8.1-rc4-integration` | Se verificó el SHA-256 del candidato reinstalado, la configuración preservada y los mismos seis discos en tres tomas recientes. Identity respondió, ambos ventiladores volvieron a sus objetivos y el histórico registró tres muestras de la nueva sesión. Las 56 muestras anteriores quedaron archivadas. El mantenedor comprobó que la OLED volvió a mostrar el Toshiba y que el equipo siguió funcionando tras iniciar el array. |
+| Publicación de la prerelease `v0.8.2-rc1` | Se publicó el PLG `0.8.1-rc4-integration` y su archivo SHA-256 el 2026-12-18. Se verificó que la etiqueta apunta al commit `cc7ebdf5d6c7c34588a2f81594413317625d53d3`, que pasó la CI. Los adjuntos descargados coincidieron con el PLG probado y su checksum. [Prerelease](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.2-rc1). |
+| Descarga de la prerelease desde NAS-PERO | El 2026-12-18 se descargaron directamente desde GitHub el PLG y su archivo `.sha256`. El archivo de checksum coincidió con el valor fijado del candidato y `sha256sum -c` devolvió `OK` para el PLG. |
 
 
 ## Reposo del ST1000NX y lectura SMART
