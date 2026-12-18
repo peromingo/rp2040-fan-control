@@ -76,10 +76,14 @@ Publicación de `v0.8.1` cerrada con la comprobación del canal desde el N100. P
 - [x] Comprobar los cuatro controles OLED, la reversión a `v0.8.1` y la vuelta a RC4 conservando la configuración.
 - [x] Publicar la [prerelease v0.8.2-rc1](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.2-rc1) con el PLG `0.8.1-rc4-integration` y su SHA-256. Etiqueta verificada en `cc7ebdf5d6c7c34588a2f81594413317625d53d3`.
 - [x] Descargar ambos adjuntos desde la prerelease en NAS-PERO. El SHA-256 del PLG coincide con `94143ee14fe939618490ea9049dfe1639747ddfa518134c32639e698233661a0`.
-- [ ] Preparar el PLG exacto `0.8.2`, revisar su diff respecto al candidato aprobado y ejecutar CI sobre el commit de lanzamiento.
-- [x] Revisar seguridad, licencias, dependencias y compatibilidad de v0.8.2. Se han aislado las importaciones de Python del auxiliar privilegiado y del wrapper y se han añadido pruebas de regresión. El paquete conserva MIT y la licencia de pyserial; los mapas de píxeles de DejaVu incluyen su licencia en el árbol de firmware. El wheel de pyserial 3.5 coincide con PyPI y la consulta OSV para esa versión no devolvió avisos. El alcance físico registrado corresponde a Unraid 7.4.1 y los ensayos del candidato anterior; el PLG reconstruido debe verificarse en ambos equipos.
-- [ ] Comprobar el PLG estable preparado en NAS-PERO y el N100, incluida la actualización y el funcionamiento del histórico, la OLED y la regulación.
-- [ ] Publicar `v0.8.2` desde el commit aprobado, adjuntar el PLG con su checksum y verificar la consulta del canal estable desde el N100.
+- [x] Preparar el PLG exacto `0.8.2` y verificar el diff. La [CI del commit `3676aa3`](https://github.com/peromingo/rp2040-fan-control/actions/runs/50191201681) aprobó 390 pruebas por entorno Python, MicroPython Unix y la reconstrucción del PLG.
+- [x] Completar la revisión de seguridad, licencias, dependencias y compatibilidad para el PLG `0.8.2`. Se aisló la ejecución de Python del auxiliar privilegiado y el wrapper, se añadieron pruebas de regresión y se reconstruyó el PLG con su SHA-256 definitivo.
+- [x] Comprobar el PLG `0.8.2` corregido en NAS-PERO y el N100. SHA-256: `4682bc7e012f3a36b9858fffb3b04e02571b2a14e61f0a849bae4d3efb94f72d`. En NAS-PERO se conservaron `ENABLE` ausente y daemon detenido; en el N100 se verificaron los scripts, permisos, configuración, serie, seis discos, histórico, OLED y regulación y el mantenedor confirmó el funcionamiento con el array iniciado. [Resultados](VALIDATION-STATUS.md#preparación-y-validación-de-v082).
+- [x] Preparar el borrador estable `v0.8.2` con los dos adjuntos y el destino fijado al commit aprobado. La [ejecución de preparación](https://github.com/peromingo/rp2040-fan-control/actions/runs/50194092067) reconstruyó el paquete exacto y cotejó ambos adjuntos descargados. Durante la preparación, el canal estable permaneció en `v0.8.1`.
+- [x] Publicar la [estable `v0.8.2`](https://github.com/peromingo/rp2040-fan-control/releases/tag/v0.8.2). La [ejecución de publicación](https://github.com/peromingo/rp2040-fan-control/actions/runs/50194562122) confirmó la etiqueta en `3676aa30a17705b445b7319ab942bab564e4d5ae` y ambos adjuntos descargados desde la versión y el canal estable, con el SHA-256 probado.
+- [x] Verificar la consulta del canal estable desde el N100. El 2026-12-18 `plugin check` descargó el PLG e informó de `0.8.2`. El checksum del canal coincidió con el valor fijado y `sha256sum -c` devolvió `OK` para el PLG. [Resultados](VALIDATION-STATUS.md#preparación-y-validación-de-v082).
+
+Publicación estable `v0.8.2` cerrada el 2026-12-18 con la verificación del canal desde el N100.
 
 [Registro de validación de RC4](VALIDATION-STATUS.md#candidato-de-integración-rc4-en-nas-pero-y-n100).
 
