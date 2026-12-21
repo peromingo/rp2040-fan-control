@@ -46,7 +46,7 @@ from fan_control.diagnostics import (
     format_smart_summary,
     format_summary,
 )
-from fan_control.temperature import read_temperatures as module_read_temperatures, detect_disks as module_detect_disks, unraid_id_for_identity, group_source_warnings
+from fan_control.temperature import read_temperatures as module_read_temperatures, detect_disks as module_detect_disks, unraid_id_for_identity
 from fan_control.utils import (
     cpu_temperature,
     system_info,
@@ -59,6 +59,7 @@ from fan_control.utils import (
 from fan_control.fan_controller import FanController
 from fan_control.history import FanHistory
 from fan_control.smart_telemetry import SmartTelemetry
+from fan_control.thermal_policy import Reading, assess_cpu, assess_group
 from fan_control.serial_manager import SerialManager
 from fan_control.ipc import RuntimeIPC, finalize_mode_request
 from fan_control.version import __version__
@@ -139,6 +140,7 @@ DISK_STATE_INTERVAL = 10
 # ============================================================
 
 temps = {}
+control_cpu_temperature = None
 disk_paths = {}
 
 fan1_current = 40
@@ -148,7 +150,7 @@ fan1_target_previous = None
 fan2_target_previous = None
 fan2_current = 40
 
-last_smart = 0
+last_smart = None
 last_smart_diagnostic = 0
 
 # V3.0 - diagnostico SMART (solo observacion)
@@ -256,10 +258,8 @@ def disk_state(identity):
 def group_temperature(group, use_cpu=False):
     """Maximum valid temperature among selected HDDs and optional CPU."""
     values = [temps[identity] for identity in group if identity in temps]
-    if use_cpu:
-        cpu = cpu_temperature()
-        if cpu is not None:
-            values.append(cpu)
+    if use_cpu and control_cpu_temperature is not None:
+        values.append(control_cpu_temperature)
     # None is deliberately fail-safe: FanController commands 100% without a source.
     return max(values) if values else None
 
@@ -480,7 +480,7 @@ def thermal_alert():
 
     t1 = group_temperature(FAN1_DISKS, FAN1_USE_CPU)
     t2 = group_temperature(FAN2_DISKS, FAN2_USE_CPU)
-    cpu = cpu_temperature()
+    cpu = control_cpu_temperature
 
     # --------------------------------------------------------
     # CRITICAL HDD
@@ -539,17 +539,30 @@ def thermal_alert():
     return None
 
 
-def build_packet():
+def collect_display_metrics():
+    """Gather potentially slow display inputs before assessing SMART age."""
+    return {
+        "ram": ram_info(),
+        "ip": primary_ip(),
+        "up": uptime_text(),
+        "docker": docker_counts(),
+        "array": unraid_array_info(),
+        "system": system_info(),
+        "preferences": OLED_DISPLAY.current(),
+    }
 
-    t1 = group_temperature(FAN1_DISKS, FAN1_USE_CPU)
-    t2 = group_temperature(FAN2_DISKS, FAN2_USE_CPU)
 
-    cpu = cpu_temperature()
-    ram = ram_info()
-    ip = primary_ip()
-    up = uptime_text()
-    running, total = docker_counts()
-    array = unraid_array_info()
+def build_packet(display_metrics=None):
+    if display_metrics is None:
+        display_metrics = collect_display_metrics()
+        cpu = cpu_temperature()
+    else:
+        cpu = control_cpu_temperature
+    ram = display_metrics["ram"]
+    ip = display_metrics["ip"]
+    up = display_metrics["up"]
+    running, total = display_metrics["docker"]
+    array = display_metrics["array"]
 
     if ram is None:
         ram_line = "RAM --"
@@ -574,7 +587,7 @@ def build_packet():
 
     page0 = [
         "UNRAID SYSTEM",
-        system_info(),
+        display_metrics["system"],
         "FAN %d/%d" % (
             fan1_current,
             fan2_current
@@ -602,7 +615,7 @@ def build_packet():
 
     disk_pages = []
 
-    page0[0], selected_disks = packet_preferences(OLED_DISPLAY.current(), all_disks)
+    page0[0], selected_disks = packet_preferences(display_metrics["preferences"], all_disks)
     for index, item in enumerate(selected_disks):
 
         fan_name, identity = item
@@ -721,6 +734,7 @@ def main():
     global fan2_target_previous
 
     global temps
+    global control_cpu_temperature
     global disk_paths
     global fan1_current
     global fan2_current
@@ -888,8 +902,10 @@ def main():
             except Exception as exc:
                 log_warning(LOGGER, "OLED", "Error de IPC OLED: %s" % exc)
 
-        # SMART cada 10 segundos
-        if now - last_smart >= SMART_INTERVAL:
+        # Schedule and age SMART reads using the same monotonic clock.
+        smart_poll_started = time.monotonic()
+        polled_smart = last_smart is None or smart_poll_started - last_smart >= SMART_INTERVAL
+        if polled_smart:
 
             observations = {}
             disk_paths, newtemps = module_read_temperatures(ALL_DISKS, observations=observations)
@@ -910,58 +926,7 @@ def main():
                 )
                 last_smart_diagnostic = now
 
-            if newtemps:
-
-                temps = newtemps
-
-                # V2.8 - contar cada tendencia solo una vez por lectura SMART.
-                new_fan1_temperature = group_temperature(FAN1_DISKS, FAN1_USE_CPU)
-                new_fan2_temperature = group_temperature(FAN2_DISKS, FAN2_USE_CPU)
-
-                if fan1_temperature_previous is not None and new_fan1_temperature is not None:
-                    delta1 = new_fan1_temperature - fan1_temperature_previous
-                    if delta1 >= 2:
-                        v28_intelligent_plus10_count += 1
-                    elif delta1 >= 1:
-                        v28_intelligent_plus5_count += 1
-
-                if fan2_temperature_previous is not None and new_fan2_temperature is not None:
-                    delta2 = new_fan2_temperature - fan2_temperature_previous
-                    if delta2 >= 2:
-                        v28_intelligent_plus10_count += 1
-                    elif delta2 >= 1:
-                        v28_intelligent_plus5_count += 1
-
-                # V2.9 - guardar la temperatura anterior del grupo
-                # usando la lectura SMART ya calculada.
-                fan1_temperature_previous = new_fan1_temperature
-                fan2_temperature_previous = new_fan2_temperature
-
-                print("Discos detectados:")
-
-                for identity, device in disk_paths.items():
-
-                    temp = temps.get(identity, None)
-
-                    print(
-                        "  %-8s %-20s %s = %sC" % (
-                            device,
-                            identity[0][:20],
-                            identity[1],
-                            "--" if temp is None else temp
-                        )
-                    )
-
-            else:
-
-                print(
-                    "ERROR: no se han encontrado "
-                    "los 4 HDD configurados"
-                )
-
-                temps = {}
-
-            last_smart = now
+            last_smart = smart_poll_started
 
         # ====================================================
         # V2.4.19 - ESTADO STANDBY / ACTIVIDAD
@@ -970,8 +935,60 @@ def main():
             read_disk_states()
             last_disk_state_check = now
 
+        display_metrics = collect_display_metrics()
+
+        # Evaluate both groups after the potentially blocking acquisitions.
+        # A previous successful value is kept for diagnostics only.
+        cpu_started_at = time.monotonic()
+        cpu_value = cpu_temperature()
+        cpu_reading = Reading(cpu_value, cpu_started_at) if cpu_value is not None else None
+        evaluated_at = time.monotonic()
+        policy_observations = smart_telemetry.policy_observations()
+        group_assessments = {
+            fan: assess_group(group, policy_observations, now=evaluated_at,
+                              use_cpu=use_cpu, cpu_reading=cpu_reading)
+            for fan, group, use_cpu in (
+                ("fan1", FAN1_DISKS, FAN1_USE_CPU),
+                ("fan2", FAN2_DISKS, FAN2_USE_CPU),
+            )
+        }
+        disk_decisions = {
+            identity: decision
+            for assessment in group_assessments.values()
+            for identity, decision in assessment.disks.items()
+        }
+        temps = {identity: decision.temperature_c for identity, decision in disk_decisions.items()
+                 if decision.temperature_c is not None}
+        control_cpu_temperature = assess_cpu(cpu_reading, evaluated_at).temperature_c
+        t1 = group_assessments["fan1"].temperature_c
+        t2 = group_assessments["fan2"].temperature_c
+
+        if polled_smart and newtemps:
+            # Preserve the existing trend accounting for each SMART poll.
+            if fan1_temperature_previous is not None and t1 is not None:
+                delta1 = t1 - fan1_temperature_previous
+                if delta1 >= 2:
+                    v28_intelligent_plus10_count += 1
+                elif delta1 >= 1:
+                    v28_intelligent_plus5_count += 1
+            if fan2_temperature_previous is not None and t2 is not None:
+                delta2 = t2 - fan2_temperature_previous
+                if delta2 >= 2:
+                    v28_intelligent_plus10_count += 1
+                elif delta2 >= 1:
+                    v28_intelligent_plus5_count += 1
+            fan1_temperature_previous = t1
+            fan2_temperature_previous = t2
+            print("Discos detectados:")
+            for identity, device in disk_paths.items():
+                temp = temps.get(identity)
+                print("  %-8s %-20s %s = %sC" % (
+                    device, identity[0][:20], identity[1], "--" if temp is None else temp
+                ))
+        elif polled_smart:
+            print("ERROR: no hay temperaturas SMART válidas")
+
         # FAN1
-        t1 = group_temperature(FAN1_DISKS, FAN1_USE_CPU)
         raw_target1 = fan_controller.mode_temperature_to_fan(
             t1,
             CURRENT_MODE,
@@ -1015,7 +1032,6 @@ def main():
         fan1_target_previous = target1
 
         # FAN2
-        t2 = group_temperature(FAN2_DISKS, FAN2_USE_CPU)
         raw_target2 = fan_controller.mode_temperature_to_fan(
             t2,
             CURRENT_MODE,
@@ -1060,14 +1076,8 @@ def main():
 
         # Report source loss only when the warning set changes; partial HDD/CPU
         # source loss does not discard valid readings from the remaining sources.
-        cpu_for_warnings = cpu_temperature()
-        for fan_key, group, use_cpu in (
-            ("fan1", FAN1_DISKS, FAN1_USE_CPU),
-            ("fan2", FAN2_DISKS, FAN2_USE_CPU),
-        ):
-            current_warnings = tuple(group_source_warnings(
-                group, disk_paths, temps, use_cpu, cpu_for_warnings
-            ))
+        for fan_key, assessment in group_assessments.items():
+            current_warnings = assessment.warnings
             if current_warnings != source_warning_previous[fan_key]:
                 if current_warnings:
                     log_warning(LOGGER, "THERMAL_SOURCE", "%s: %s" % (
@@ -1107,7 +1117,7 @@ def main():
             fan1_current = 100
             fan2_current = 100
 
-        packet = build_packet()
+        packet = build_packet(display_metrics)
 
         # ========================================================
         # ========================================================
@@ -1212,18 +1222,14 @@ def main():
                     round(now_status - serial_manager.last_tx_ok, 1)
                     if serial_manager.last_tx_ok else None
                 )
-                status_cpu_temp = cpu_temperature()
+                status_cpu_temp = control_cpu_temperature
                 status = {
                     "schema_version": 1,
                     "timestamp": now_status,
                     "history_session": history.session if history is not None else None,
                     "source_warnings": {
-                        "fan1": group_source_warnings(
-                            FAN1_DISKS, disk_paths, temps, FAN1_USE_CPU, status_cpu_temp
-                        ),
-                        "fan2": group_source_warnings(
-                            FAN2_DISKS, disk_paths, temps, FAN2_USE_CPU, status_cpu_temp
-                        ),
+                        fan: list(assessment.warnings)
+                        for fan, assessment in group_assessments.items()
                     },
                     "daemon": {"state": "running", "version": __version__, "pid": os.getpid()},
                     "mode": CURRENT_MODE,
@@ -1265,6 +1271,7 @@ def main():
                     pid=os.getpid(), version=__version__,
                     history_session=history.session if history is not None else None,
                     clock=time.monotonic, wall_clock=time.time,
+                    decisions=disk_decisions, evaluated_at=evaluated_at,
                 ))
             except Exception as exc:
                 log_warning(LOGGER, "IPC", "No se pudo publicar el diagnóstico SMART: %s" % exc)

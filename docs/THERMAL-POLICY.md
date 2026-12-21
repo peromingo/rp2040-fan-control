@@ -1,8 +1,7 @@
 # Política experimental de fuentes térmicas (paso 10)
 
-Propuesta para una versión posterior a v0.8.2. La implementación de referencia
-está en `tools/thermal_policy.py`. Se ejecuta con datos simulados y se comprueba
-con el `FanController` de v0.8.2. El módulo queda fuera del PLG distribuido.
+Propuesta para una versión posterior a v0.8.2. La implementación de referencia inicial estaba en `tools/thermal_policy.py`; ahora el modelo compartido está en `src/unraid/fan_control/thermal_policy.py`. Se ejecuta con datos simulados y se comprueba
+con el `FanController` de v0.8.2. La versión experimental inicial quedaba fuera del PLG distribuido; la integración posterior se documenta al final.
 
 ## Evidencia y decisión
 
@@ -164,3 +163,52 @@ publicación del diagnóstico deja operativos el histórico y los envíos serie.
 La siguiente prueba en el N100 contrastará la edad medida en este archivo con
 las cachés de Unraid y los avisos y PWM del daemon. La clasificación de reposo y
 la caducidad que modificarían el control se evaluarán con esos datos.
+
+
+## Integración de la política con las edades SMART reales
+
+La prueba física de Smart Telemetry del 2026-12-18 registró 1408 tomas válidas
+en dos horas, 32 omitidas y 664 resultados distintos por HDD. En el ST1000NX,
+767 de las 768 tomas sin SMART coincidieron con el reposo indicado por la
+caché. La última temperatura válida alcanzó 1622,82 s de edad; ninguna
+lectura actual válida de ningún HDD alcanzó 30 s. Se verificaron la regulación,
+la conexión serie y la continuidad del histórico.
+
+El candidato `0.8.2-rc2-thermal-policy` incorpora el mismo módulo de decisión
+previamente simulado a `src/unraid/fan_control/thermal_policy.py`. En cada
+ciclo, evalúa los resultados SMART de la última adquisición con su instante
+monotónico de inicio, tras finalizar las consultas de discos y recopilar los
+datos de pantalla que pueden bloquear. La planificación de SMART usa también
+el reloj monotónico. Una lectura de edad igual o superior a 30 s queda excluida
+del máximo del grupo. Una consulta fallida deja el valor anterior disponible
+para diagnóstico exclusivamente. Un resultado sin identidad resuelta se trata
+como presencia sin verificar. La lectura válida de CPU se evalúa únicamente en
+los grupos que la tienen configurada para decidir la ventilación. Las rampas,
+la histéresis y el fail-safe serie mantienen su implementación.
+
+Los avisos de la WebUI, el PWM, el histórico y los valores de disco enviados a
+la OLED se originan en la misma evaluación. El diagnóstico privado añade
+`policy_state`, `policy_temperature_c` e `policy_monotonic_timestamp`, que
+permiten contrastar la decisión de control con la edad real y el último
+resultado SMART. El resultado SMART `valid` puede coexistir con la decisión
+`stale` cuando ha caducado al evaluar el grupo. El candidato conserva las
+consultas existentes y sus intervalos, sin comandos de energía adicionales.
+
+La adquisición USB de este montaje aún no permite acreditar el estado de
+energía por disco. El control deja la evidencia de energía como desconocida;
+con una lectura ausente conserva el aviso de reposo sin confirmar. La rama de
+reposo confirmado del modelo sigue cubierta por simulaciones y se habilitará
+cuando se valide una evidencia fiable. La caché permanece como indicación
+observacional. Con una fuente válida restante, el grupo sigue regulando; con
+cero fuentes válidas ordena el 100 % en el ciclo de control.
+
+El bucle real simulado comprueba que una consulta lenta puede caducar una
+fuente parcial o todas las de FAN1 mientras FAN2 regula, que la recuperación
+respeta la rampa, que se suma el tiempo de adquisición de los datos de OLED,
+que una CPU válida sigue disponible si caducan todos los HDD y que un salto
+del reloj de calendario no retrasa la adquisición SMART. Se verifican además
+la pérdida y recuperación de fuentes, el histórico y el contrato de los
+paquetes OLED con el firmware simulado.
+
+Queda probar este candidato en el N100. La versión estable 0.8.2 y el firmware
+instalado permanecen como referencia de recuperación.

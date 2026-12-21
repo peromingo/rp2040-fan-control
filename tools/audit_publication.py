@@ -20,6 +20,7 @@ FORBIDDEN_BASENAMES = {
     "daemon-console.log",
     "command.json",
     "status.json",
+    "smart-telemetry.json",
     "command-result.json",
 }
 

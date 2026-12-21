@@ -228,7 +228,8 @@ class FirmwareSafetyTests(unittest.TestCase):
                      'fan1_current': 35, 'fan2_current': 40,
                      'OLED_DISPLAY': types.SimpleNamespace(current=default_preferences),
                      'packet_preferences': packet_preferences}
-        exec(compile(ast.Module(body=[fn], type_ignores=[]), str(path), 'exec'), namespace)
+        metrics = next(n for n in ast.parse(path.read_text()).body if isinstance(n, ast.FunctionDef) and n.name == 'collect_display_metrics')
+        exec(compile(ast.Module(body=[metrics, fn], type_ignores=[]), str(path), 'exec'), namespace)
         body = namespace['build_packet']()
         for mode in self.fw.MODES:
             for alert in ('', '!ALERT|WARNING CPU|TEMP 60C|CPU HOT!'):

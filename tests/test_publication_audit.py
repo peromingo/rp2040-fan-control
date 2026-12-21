@@ -55,7 +55,12 @@ class PublicationAuditTests(unittest.TestCase):
                 private = Path(temp) / "site_config_local.py"
                 private.write_text("# local", encoding="utf-8")
                 tf.add(private, arcname="app/fan_control/site_config_local.py")
-            self.assertTrue(any("site_config_local.py" in issue for issue in audit_tar(archive)))
+                telemetry = Path(temp) / "smart-telemetry.json"
+                telemetry.write_text("{}", encoding="utf-8")
+                tf.add(telemetry, arcname="runtime/smart-telemetry.json")
+            issues = audit_tar(archive)
+            self.assertTrue(any("site_config_local.py" in issue for issue in issues))
+            self.assertTrue(any("smart-telemetry.json" in issue for issue in issues))
 
 
 if __name__ == "__main__":

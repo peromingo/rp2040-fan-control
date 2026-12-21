@@ -1,0 +1,6 @@
+{
+  "filename": "rp2040-fan-control-webui-integration-serial-v2-auditfix19.plg",
+  "plg_sha256": "8ad9495c953450025dd9e800a0d490be1d9835177f783257019da87a3e273454",
+  "schema_version": 1,
+  "version": "0.8.2-rc2-thermal-policy"
+}

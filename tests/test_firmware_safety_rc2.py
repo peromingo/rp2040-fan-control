@@ -86,7 +86,8 @@ class FirmwareSafetyRC2Tests(unittest.TestCase):
             'disk_temperature': lambda x: '35C', 'disk_state': lambda x: 'ACTIVE',
             'fan1_current': 35, 'fan2_current': 40,
         }
-        exec(compile(ast.Module(body=[fn], type_ignores=[]), str(path), 'exec'), fixture)
+        metrics = next(n for n in ast.parse(path.read_text()).body if isinstance(n, ast.FunctionDef) and n.name == 'collect_display_metrics')
+        exec(compile(ast.Module(body=[metrics, fn], type_ignores=[]), str(path), 'exec'), fixture)
         for mode in self.fw.MODES:
             for alert in (None, ('WARNING CPU', 'TEMP 60C', 'CPU HOT!')):
                 with self.subTest(mode=mode, alert=alert):
