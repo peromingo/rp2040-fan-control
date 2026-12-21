@@ -361,3 +361,26 @@ Captura pasiva en el N100 el 2026-12-17, con el array y el daemon en marcha. El 
 De 1438 tomas, 306 registraron reposo y 299 el aviso. Ambas condiciones coincidieron en 297 tomas. Durante los episodios, FAN1 mantuvo temperatura de grupo de 34–35 °C y PWM enviado y objetivo del 38 %. La serie siguió conectada.
 
 Las diferencias de 15 s hasta observar el aviso y de 0–5 s hasta observar su retirada se midieron entre tomas de dos cachés. El resultado documenta el comportamiento del ST1000NX en esta unidad. Queda definir y simular la política para lecturas caducadas, discos ausentes y discos activos sin temperatura.
+
+
+## Telemetría SMART individual y reposo (paso 10)
+
+El candidato `0.8.2-rc1-smart-telemetry` añade el diagnóstico SMART privado en RAM. Se construyó desde [`71a4124`](https://github.com/peromingo/rp2040-fan-control/commit/71a4124957d0285ecb24fd1c98a0ea87274d8d94), SHA-256 del PLG `432f9efff47831be6f73b7cbf093bbb754a4f128423ff0db54bf9caca1386fc6`. La [CI](https://github.com/peromingo/rp2040-fan-control/actions/runs/50277907917) aprobó 430 pruebas por entorno Python y MicroPython Unix.
+
+| Prueba | Resultado |
+| --- | --- |
+| Instalación en el N100, 2026-12-18 | PLG verificado, configuración y ENABLE conservados. Se archivaron 1806 muestras del histórico anterior. Se confirmaron los mismos seis discos por identidad, la OLED lista, Identity y enlace serie sin fail-safe. |
+| Telemetría individual | Se verificaron 26 snapshots recientes, seis resultados distintos para cada uno de los cinco HDD configurados y 100 incrementos de edad sobre la misma adquisición. Todas las lecturas finales eran válidas, con edades de 4,26–4,95 s. FAN1 y FAN2 alcanzaron 40 % y 33 %. |
+| Captura pasiva de 120 min con el array iniciado | 1408 tomas válidas, 32 omitidas. En todas las tomas válidas la serie estaba conectada en AUTO, sin fail-safe. Cada HDD registró 664 resultados distintos. |
+| ST1000NX | Se observaron seis transiciones en la caché, correspondientes a tres ciclos de reposo y actividad. De 768 tomas sin SMART, 767 coincidieron con reposo y una con actividad. La última lectura válida alcanzó 1622,82 s de edad; la edad máxima de lectura actual válida fue 17,75 s. |
+| HDD restantes | Ninguna toma sin SMART. Edades máximas de lecturas válidas de 19,67 s (Toshiba), 17,60 s (ST500LT012), 17,24 s (HGST) y 16,76 s (ST4000LM024). El estado de energía del último era desconocido en la caché. |
+| Caducidad y regulación | Ninguna lectura actual válida llegó a 30 s. FAN1 reguló a 34–45 % con 34–39 °C; FAN2 mantuvo 33 % con 32–33 °C. |
+| Continuidad del histórico | 41 → 281 muestras, avance de la última de 7202 s, misma sesión y PID; configuración conservada y array iniciado. |
+
+| Ciclo ST1000NX (hora local) | Reposo según caché | SMART ausente | Recuperación SMART |
+| --- | --- | --- | --- |
+| 1 | 17:03:11 | 17:03:26 | 17:30:11 |
+| 2 | 17:45:42 | 17:45:57 | 18:07:07 |
+| 3 | 18:22:07 | 18:22:17 | 18:40:57 |
+
+La edad medida corresponde a las consultas del host y los estados de energía de la caché son indicativos. La coincidencia observada permite contrastar la política experimental; la fiabilidad por disco del estado de reposo y la integración del control siguen pendientes de prueba física.
